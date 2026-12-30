@@ -1,0 +1,39 @@
+services:
+  lingua-video:
+    image: lingua-video:runtime
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lingua-video
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    ports:
+      - "${LINGUA_PORT:-8010}:8010"
+    environment:
+      DATA_DIR: /app/data
+      DICTIONARY_PATH: /app/data/dict/ecdict.sqlite
+      HOST: 0.0.0.0
+      PORT: 8010
+      TZ: ${TZ:-Asia/Shanghai}
+      PYTHONDONTWRITEBYTECODE: "1"
+      # The project folder (including data/lingua_video.db) is bind-mounted from the host.
+      # DELETE journal mode avoids SQLite WAL shared-memory mmap issues on Docker Desktop bind mounts
+      # (especially Windows); switch back to WAL on native/Linux/volume deployments if desired.
+      SQLITE_JOURNAL_MODE: ${SQLITE_JOURNAL_MODE:-DELETE}
+    # Optional: copy .env (AI keys, Merriam-Webster keys, WeChat login, admin password) next to
+    # this file. The app also reads /app/.env directly; the container starts offline without it.
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # External project folder: code + resources + data + .env are all mounted, nothing is baked in.
+      - type: bind
+        source: .
+        target: /app
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8010/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 5

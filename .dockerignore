@@ -1,0 +1,4 @@
+# Runtime-only image: the build context only needs the runtime dependency manifest.
+# Everything else (code, data, .env, uploads) is mounted from the host at runtime.
+*
+!requirements-runtime.txt

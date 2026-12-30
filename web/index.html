@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#143b34" />
+  <title>LINGUA 精听工坊 · 看视频，练听力</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#/home" aria-label="LINGUA 精听工坊 首页">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13v-2M8 16V8M12 19V5M16 15V9M20 13v-2"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">LINGUA</span>
+          <span class="brand-sub">精听工坊 · LISTEN LAB</span>
+        </span>
+      </a>
+      <nav>
+        <p class="nav-group-label">学习空间</p>
+        <div class="nav" id="sideNav">
+          <a class="nav-item" href="#/home" data-nav="home"><span data-ico="library"></span>视频库</a>
+          <a class="nav-item" href="#/series" data-nav="series"><span data-ico="layers"></span>系列课程</a>
+          <a class="nav-item" href="#/upload" data-nav="upload"><span data-ico="upload"></span>上传视频</a>
+          <a class="nav-item" href="#/tutor" data-nav="tutor"><span data-ico="sparkles"></span>AI 英语助手</a>
+          <a class="nav-item" href="#/memos" data-nav="memos"><span data-ico="bookmark"></span>备忘录</a>
+          <a class="nav-item" href="#/review" data-nav="review"><span data-ico="refresh"></span>今日复习<span class="nav-count" id="navReviewCount">0</span></a>
+          <a class="nav-item" href="#/wordbook" data-nav="wordbook"><span data-ico="book"></span>单词本<span class="nav-count" id="navWordCount">0</span></a>
+          <a class="nav-item" href="#/batch" data-nav="batch"><span data-ico="layers"></span>批量生成<span class="nav-badge">进阶</span></a>
+          <a class="nav-item" href="#/sources" data-nav="sources"><span data-ico="info"></span>词库与来源</a>
+          <a class="nav-item" href="#/admin" data-nav="admin" id="navAdminItem"><span data-ico="sliders"></span>管理端<span class="nav-badge">AI</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="side-tip">
+          <strong><span data-ico="headphones"></span>今日精听建议</strong>
+          <p id="sideTipText">先听发音、看单词、看意思，再逐句精听：遮住字幕听完一句，核对完再进下一句。</p>
+          <a href="#/home">去选一节精听课 <span data-ico="arrowRight"></span></a>
+        </div>
+        <div class="side-user">
+          <a class="side-user-link" href="#/account" title="账号设置">
+            <div class="avatar" id="sideUserAvatar">L</div>
+            <div>
+              <strong id="sideUserName">未登录</strong>
+              <small id="sideUserLevel">登录后同步学习进度</small>
+            </div>
+          </a>
+          <button class="icon-btn flat side-logout" id="sideLogoutBtn" type="button" title="退出登录" aria-label="退出登录"><span data-ico="arrowLeft"></span></button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="row" style="min-width:0;gap:10px">
+          <a class="icon-btn mobile-menu-btn" href="#/home" aria-label="首页"><span data-ico="wave"></span></a>
+          <div class="crumb" id="crumb"><span>视频库</span></div>
+        </div>
+        <div class="topbar-actions">
+          <a class="icon-btn hide-mobile" href="#/admin" title="管理端 · AI 模型" aria-label="管理端"><span data-ico="sliders"></span></a>
+          <a class="btn sm outline hide-mobile" href="#/batch"><span data-ico="layers"></span>批量生成</a>
+          <a class="btn sm" href="#/upload"><span data-ico="plus"></span>上传视频</a>
+        </div>
+      </header>
+      <main class="content" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom" aria-label="移动端导航">
+    <a href="#/home" data-nav="home"><span data-ico="library"></span>视频库</a>
+    <a href="#/series" data-nav="series"><span data-ico="layers"></span>系列</a>
+    <a href="#/upload" data-nav="upload"><span data-ico="upload"></span>上传</a>
+    <a href="#/tutor" data-nav="tutor"><span data-ico="sparkles"></span>AI</a>
+    <a href="#/memos" data-nav="memos"><span data-ico="bookmark"></span>备忘</a>
+    <a href="#/review" data-nav="review"><span data-ico="refresh"></span>复习</a>
+    <a href="#/wordbook" data-nav="wordbook"><span data-ico="book"></span>单词本</a>
+    <a href="#/batch" data-nav="batch"><span data-ico="layers"></span>批量</a>
+    <a href="#/sources" data-nav="sources"><span data-ico="info"></span>词库</a>
+  </nav>
+
+  <div id="modalRoot"></div>
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>

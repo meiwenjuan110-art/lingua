@@ -1,0 +1,34 @@
+{
+  "name": "LINGUA 项目文档库",
+  "description": "统一索引分散在 C:\\lingua-video、旧会话工作区与当前会话工作区的项目文档；库内自有 Markdown 由 build_index.py 自动扫描，本文件登记库外引用文档。",
+  "categories": [
+    {"id": "00-总览", "title": "项目总览", "description": "项目主文档、交接说明与库使用指引"},
+    {"id": "01-产品与设计", "title": "产品与设计", "description": "音频链路、滚动预取、句子切片、产品决策"},
+    {"id": "02-技术与部署", "title": "技术与部署", "description": "Windows Docker 迁移、容器运行、多端说明"},
+    {"id": "03-内容与课程", "title": "内容与课程", "description": "视频片单、课程清单、导入计划与 TODO"},
+    {"id": "04-会话归档", "title": "会话归档", "description": "从 WorkBuddy 分享页导入的历史会话归档"},
+    {"id": "05-上下文与日志", "title": "上下文与日志", "description": "阶段记忆、上下文日志与截图附件"}
+  ],
+  "references": [
+    {"title": "项目 README", "category": "00-总览", "path": "C:\\lingua-video\\README.md", "tags": ["总览", "使用说明"], "note": "工程根目录主文档"},
+    {"title": "项目交接 / 上下文说明", "category": "00-总览", "path": "C:\\lingua-video\\docs\\PROJECT-HANDOFF.md", "tags": ["交接", "架构", "技术栈"], "note": "接手必读；不含密钥明文"},
+    {"title": "Windows Docker 迁移文档", "category": "02-技术与部署", "path": "C:\\lingua-video\\docs\\MIGRATE-WINDOWS.md", "tags": ["Docker", "迁移", "Windows"], "note": "镜像与外挂工程目录说明"},
+    {"title": "UniApp 移动端 README", "category": "02-技术与部署", "path": "C:\\lingua-video\\mobile-uniapp\\README.md", "tags": ["移动端", "uni-app"], "note": "小程序/H5 端说明"},
+    {"title": "英语学习视频片单", "category": "03-内容与课程", "path": "C:\\lingua-video\\docs\\英语学习视频片单.md", "tags": ["片单", "YouTube", "B站"], "note": "待导入与已导入课程清单"},
+    {"title": "LINGUA 一周冲刺 TODO", "category": "03-内容与课程", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-18-00-45-45\\LINGUA-下一步TODO.md", "tags": ["TODO", "计划"], "note": "12.21–12.27 冲刺任务板，历史计划"},
+    {"title": "YouTube 系列课程清单", "category": "03-内容与课程", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-18-00-45-45\\YouTube系列课程清单.md", "tags": ["YouTube", "课程"], "note": "系列课程候选清单"},
+    {"title": "工作区长期记忆", "category": "05-上下文与日志", "path": "C:\\lingua-video\\docs\\context\\MEMORY.md", "tags": ["记忆", "配置"], "note": "含敏感配置说明，勿外传"},
+    {"title": "上下文日志 2026-12-16", "category": "05-上下文与日志", "path": "C:\\lingua-video\\docs\\context\\2026-12-16.md", "tags": ["日志"], "note": ""},
+    {"title": "上下文日志 2026-12-17", "category": "05-上下文与日志", "path": "C:\\lingua-video\\docs\\context\\2026-12-17.md", "tags": ["日志"], "note": ""},
+    {"title": "上下文日志 2026-12-18", "category": "05-上下文与日志", "path": "C:\\lingua-video\\docs\\context\\2026-12-18.md", "tags": ["日志"], "note": ""},
+    {"title": "LINGUA-项目关联说明", "category": "00-总览", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\LINGUA-项目关联说明.md", "tags": ["归档", "关联"], "note": "聊天导入与目录关联记录"},
+    {"title": "迁移 LINGUA 到 Windows Docker（原始脱敏 JSON）", "category": "04-会话归档", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data.sanitized.json", "tags": ["原始数据"], "note": "不参与全文索引"},
+    {"title": "完善 Lingua 后端产品设计（原始 JSON）", "category": "04-会话归档", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data-backend-design.json", "tags": ["原始数据"], "note": "不参与全文索引"}
+  ],
+  "assets": [
+    {"path": "C:\\lingua-video\\docs\\screenshots\\home.png", "note": "首页截图"},
+    {"path": "C:\\lingua-video\\docs\\screenshots\\journey-done.png", "note": "学习旅程完成页"},
+    {"path": "C:\\lingua-video\\docs\\screenshots\\upload.png", "note": "上传页"},
+    {"path": "C:\\lingua-video\\docs\\screenshots\\video.png", "note": "课程页"}
+  ]
+}

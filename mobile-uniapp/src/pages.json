@@ -1,0 +1,73 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "LINGUA 精听工坊",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/upload/upload",
+      "style": {
+        "navigationBarTitleText": "上传视频",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/video/detail",
+      "style": {
+        "navigationBarTitleText": "课程详情"
+      }
+    },
+    {
+      "path": "pages/journey/journey",
+      "style": {
+        "navigationBarTitleText": "精听之旅"
+      }
+    },
+    {
+      "path": "pages/wordbook/wordbook",
+      "style": {
+        "navigationBarTitleText": "单词本",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/me/me",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/sources/sources",
+      "style": {
+        "navigationBarTitleText": "词库与来源"
+      }
+    },
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#7a8a85",
+    "selectedColor": "#143b34",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "视频库" },
+      { "pagePath": "pages/upload/upload", "text": "上传" },
+      { "pagePath": "pages/wordbook/wordbook", "text": "单词本" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "LINGUA 精听工坊",
+    "navigationBarBackgroundColor": "#f4f7f2",
+    "backgroundColor": "#f4f7f2"
+  }
+}

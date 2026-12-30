@@ -1,0 +1,16 @@
+[project]
+name = "lingua-video"
+version = "1.0.0"
+description = "LINGUA 精听工坊 — 视频英语精听工具（字幕/翻译、四六级词汇、单词语音库、单词本、五步精听旅程、批量生成）"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::pytest.PytestDeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
