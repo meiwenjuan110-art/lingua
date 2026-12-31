@@ -64,7 +64,12 @@ def _migrate_sqlite(engine) -> None:
     """Add columns introduced after the first release to existing local databases."""
     additions = {
         "video_words": {"en_def": "TEXT", "usage_pattern": "TEXT"},
-        "wordbook_entries": {"en_def": "TEXT", "usage_pattern": "TEXT"},
+        "wordbook_entries": {
+            "en_def": "TEXT",
+            "usage_pattern": "TEXT",
+            "knowledge_type": "VARCHAR(20) NOT NULL DEFAULT 'word'",
+            "classify_source": "VARCHAR(12) NOT NULL DEFAULT 'auto'",
+        },
         "journey_sessions": {"levels": "JSON"},
         "users": {"prefs": "JSON"},
         "videos": {
@@ -77,6 +82,7 @@ def _migrate_sqlite(engine) -> None:
             "difficulty_level": "VARCHAR(8)",
         },
     }
+    knowledge_col_added = False
     with engine.begin() as conn:
         for table, columns in additions.items():
             try:
@@ -86,6 +92,33 @@ def _migrate_sqlite(engine) -> None:
             for name, ddl in columns.items():
                 if existing and name not in existing:
                     conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")
+                    if table == "wordbook_entries" and name == "knowledge_type":
+                        knowledge_col_added = True
+        # PROP-01 v2: 旧数据按形式回填（word→word / phrase→phrase，classify_source=legacy），
+        # 仅在新列首次添加时执行；同时每次启动做幂等修复，防止回滚再升级后约束错位。
+        try:
+            cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(wordbook_entries)")}
+        except Exception:
+            cols = set()
+        if {"knowledge_type", "classify_source", "item_type"}.issubset(cols):
+            if knowledge_col_added:
+                conn.exec_driver_sql(
+                    "UPDATE wordbook_entries SET "
+                    "knowledge_type=CASE WHEN item_type='phrase' THEN 'phrase' ELSE 'word' END, "
+                    "classify_source='legacy'"
+                )
+            conn.exec_driver_sql(
+                "UPDATE wordbook_entries SET knowledge_type='word', classify_source='legacy' "
+                "WHERE item_type='word' AND knowledge_type!='word'"
+            )
+            conn.exec_driver_sql(
+                "UPDATE wordbook_entries SET classify_source='legacy' "
+                "WHERE classify_source NOT IN ('auto', 'user', 'legacy')"
+            )
+            conn.exec_driver_sql(
+                "UPDATE wordbook_entries SET knowledge_type='phrase', classify_source='legacy' "
+                "WHERE item_type='phrase' AND knowledge_type='word' AND classify_source!='user'"
+            )
 
 
 def get_session_factory():

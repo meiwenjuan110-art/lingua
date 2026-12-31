@@ -4,9 +4,11 @@ import { openWordDetail } from "./word-detail.js";
 import {
   icon, esc, fmtTime, fmtDate, fmtDuration, toast, confirmDialog, audioButtons, wordBadges,
   AudioRecorder, RecorderError, extFromMime, highlightTerm, confusableHtml, usageHtml,
+  KNOWLEDGE_LABELS,
 } from "./ui.js";
 
 const STATUS_LABEL = { new: "新加入", learning: "学习中", mastered: "已掌握" };
+const PHRASE_KINDS = ["phrase", "collocation", "pattern", "expression", "phrasal_verb"];
 
 function hydrate(root) {
   root.querySelectorAll("[data-ico]").forEach((el) => { if (!el.dataset.icoDone) { el.innerHTML = icon(el.dataset.ico); el.dataset.icoDone = "1"; } });
@@ -15,12 +17,16 @@ function hydrate(root) {
 export async function renderWordbook(view, ctx, query = {}) {
   document.title = "单词本 · LINGUA 精听工坊";
   const PAGE = 30;
-  let data = await get(`/wordbook?limit=${PAGE}&offset=0`);
+  const initialKind = KNOWLEDGE_LABELS[query.kind] ? query.kind : "all";
+  const initialQs = new URLSearchParams({ limit: String(PAGE), offset: "0" });
+  if (initialKind !== "all") initialQs.set("knowledge_type", initialKind);
+  let data = await get(`/wordbook?${initialQs.toString()}`);
   let stopped = false;
   const state = {
-    q: "", type: query.type || "all", status: query.status || "all",
+    q: "", type: query.kind === "all" || !query.kind ? (query.type || "all") : "all",
+    kind: initialKind, status: query.status || "all",
     rec: null, // { entryId, recorder, busy }
-    hasMore: !!data.has_more, loadingMore: false,
+    hasMore: initialKind === "all" && !!data.has_more, loadingMore: false,
   };
 
   view.innerHTML = `
@@ -29,7 +35,7 @@ export async function renderWordbook(view, ctx, query = {}) {
         <div>
           <span class="eyebrow">${icon("book")} MY WORDBOOK</span>
           <h1>单词本</h1>
-          <p>从精听课程里挑选的初中 / 高中 / 四级 / 六级 / 专四 / 专八 / 进阶词汇与短语。给每个词录一遍自己的发音，把「看懂」变成「会说」。</p>
+          <p>按单词、短语、搭配、句型、表达与短语动词六类归档，收藏可回听来源；给每个词录一遍自己的发音，把「看懂」变成「会说」。</p>
         </div>
         <div class="row wrap">
           <a class="btn" href="#/review">${icon("refresh")} 今日复习</a>
@@ -59,12 +65,26 @@ export async function renderWordbook(view, ctx, query = {}) {
     };
   }
 
+  function syncKindHash() {
+    try {
+      const p = new URLSearchParams();
+      if (state.kind !== "all") p.set("kind", state.kind);
+      const qs = p.toString();
+      history.replaceState(null, "", `#/wordbook${qs ? "?" + qs : ""}`);
+    } catch (e) { /* noop */ }
+  }
+
   function renderToolbars() {
     const c = recalcCounts();
-    view.querySelector("#wbTypeChips").innerHTML = `
-      <button class="chip soft ${state.type === "all" ? "active" : ""}" data-type="all" type="button">全部 ${c.total}</button>
-      <button class="chip soft ${state.type === "word" ? "active" : ""}" data-type="word" type="button">单词 ${c.words}</button>
-      <button class="chip soft ${state.type === "phrase" ? "active" : ""}" data-type="phrase" type="button">短语 ${c.phrases}</button>`;
+    const meta = Array.isArray(data.knowledge_types) ? data.knowledge_types : null;
+    const chips = meta
+      ? [{ code: "all", label: "全部", count: c.total },
+         ...meta.map((m) => ({ code: m.code, label: m.label, count: (c.knowledge || {})[m.code] ?? 0 }))]
+      : [{ code: "all", label: "全部", count: c.total },
+         { code: "word", label: "单词", count: c.words },
+         { code: "phrase", label: "短语", count: c.phrases }];
+    view.querySelector("#wbTypeChips").innerHTML = chips.map((ch) => `
+      <button class="chip soft ${state.kind === ch.code ? "active" : ""}" data-kind="${esc(ch.code)}" type="button">${esc(ch.label)} ${ch.count}</button>`).join("");
     view.querySelector("#wbStatusChips").innerHTML = `
       <button class="chip soft ${state.status === "all" ? "active" : ""}" data-status="all" type="button">全部状态</button>
       <button class="chip soft ${state.status === "new" ? "active" : ""}" data-status="new" type="button">新加入 ${c.new}</button>
@@ -75,9 +95,11 @@ export async function renderWordbook(view, ctx, query = {}) {
       <span class="wb-stat">${icon("checkSquare")} 已掌握 <b>${c.mastered}</b></span>
       <span class="wb-stat">${icon("mic")} 发音录音 <b>${c.recordings}</b> 条</span>
       <span class="wb-stat">${icon("sparkles")} 新加入 <b>${c.new}</b> · 学习中 <b>${c.learning}</b></span>`;
-    view.querySelectorAll("#wbTypeChips [data-type]").forEach((b) => b.addEventListener("click", () => {
-      state.type = b.dataset.type;
-      if (state.type !== "all" || state.status !== "all" || state.q.trim()) loadFilteredFromServer();
+    view.querySelectorAll("#wbTypeChips [data-kind]").forEach((b) => b.addEventListener("click", () => {
+      state.kind = b.dataset.kind;
+      state.type = "all";
+      syncKindHash();
+      if (state.kind !== "all" || state.status !== "all" || state.q.trim()) loadFilteredFromServer();
       else { renderToolbars(); renderGrid(); }
     }));
     view.querySelectorAll("#wbStatusChips [data-status]").forEach((b) => b.addEventListener("click", () => {
@@ -91,6 +113,10 @@ export async function renderWordbook(view, ctx, query = {}) {
     const q = state.q.trim().toLowerCase();
     return data.items.filter((e) => {
       if (state.type !== "all" && e.item_type !== state.type) return false;
+      if (state.kind !== "all") {
+        const code = e.knowledge_type || (e.item_type === "word" ? "word" : "phrase");
+        if (code !== state.kind) return false;
+      }
       if (state.status !== "all" && e.status !== state.status) return false;
       if (q && !e.term.toLowerCase().includes(q) && !(e.meaning_zh || "").toLowerCase().includes(q) && !(e.en_def || "").toLowerCase().includes(q) && !(e.usage_pattern || "").toLowerCase().includes(q)) return false;
       return true;
@@ -111,16 +137,17 @@ export async function renderWordbook(view, ctx, query = {}) {
   // 筛选/搜索涉及全量数据：如果还有未加载的页，从服务端按条件拉取（服务端过滤），
   // 而不是只过滤已加载的这一页。
   async function loadFilteredFromServer() {
-    const p = new URLSearchParams();
+    const p = new URLSearchParams({ limit: String(PAGE), offset: "0" });
     if (state.q.trim()) p.set("q", state.q.trim());
     if (state.type !== "all") p.set("type", state.type);
+    if (state.kind !== "all") p.set("knowledge_type", state.kind);
     if (state.status !== "all") p.set("status", state.status);
     const qs = p.toString();
     try {
       const resp = await get(`/wordbook${qs ? "?" + qs : ""}`);
       if (stopped) return;
       // DEF-02：服务端 counts.total 是全量词本数（不受筛选影响），保留它即可区分「真的没词」与「筛选无匹配」。
-      data = { ...data, items: resp.items || [], counts: resp.counts || data.counts, has_more: false, filtered: !!qs };
+      data = { ...data, items: resp.items || [], counts: resp.counts || data.counts, knowledge_types: resp.knowledge_types || data.knowledge_types, total: resp.total ?? data.total, has_more: false, filtered: !!qs };
       state.hasMore = false;
       renderToolbars();
       renderGrid();
@@ -134,22 +161,23 @@ export async function renderWordbook(view, ctx, query = {}) {
       gridEl.innerHTML = `<div class="empty" style="padding:56px 24px">
         <span style="display:contents;color:var(--muted-2)">${icon("book")}</span>
         <strong>单词本还是空的</strong>
-        <div class="small" style="max-width:380px">打开任意一节精听课程，在右侧「重点词汇与短语」里勾选词汇加入单词本，再回来录下你的发音。</div>
+        <div class="small" style="max-width:380px">打开任意一节精听课程，在右侧「重点词汇与短语」里勾选词汇加入单词本，加入后可按六类归档并录下你的发音。</div>
         <a class="btn soft" href="#/home">${icon("sparkles")} 去挑一节精听课</a>
       </div>`;
       return;
     }
     if (!items.length) {
-      gridEl.innerHTML = `<div class="empty" style="padding:44px 24px"><span style="display:contents;color:var(--muted-2)">${icon("search")}</span><strong>没有匹配的单词</strong><div class="small">没有符合条件的词，换一个筛选条件或清空搜索关键词试试。</div><button class="btn soft sm" id="wbClearFilter" type="button">清空筛选</button></div>`;
+      gridEl.innerHTML = `<div class="empty" style="padding:44px 24px"><span style="display:contents;color:var(--muted-2)">${icon("search")}</span><strong>没有匹配的单词</strong><div class="small">${state.kind !== "all" ? "这一类还没有条目，可在词库卡片点类型徽标改分类，或换一个筛选条件。" : "没有符合条件的词，换一个筛选条件或清空搜索关键词试试。"}</div><button class="btn soft sm" id="wbClearFilter" type="button">清空筛选</button></div>`;
       const clear = gridEl.querySelector("#wbClearFilter");
       if (clear) clear.addEventListener("click", () => {
-        state.q = ""; state.type = "all"; state.status = "all"; searchEl.value = "";
+        state.q = ""; state.type = "all"; state.kind = "all"; state.status = "all"; searchEl.value = "";
+        syncKindHash();
         // 重新拉取全量第一页，避免只清空状态却仍显示上次筛选的空结果。
         loadFilteredFromServer();
       });
       return;
     }
-    const more = state.hasMore && state.type === "all" && state.status === "all" && !state.q.trim()
+    const more = state.hasMore && state.type === "all" && state.kind === "all" && state.status === "all" && !state.q.trim()
       ? `<div class="row" style="justify-content:center;margin:18px 0 6px"><button class="btn soft" id="wbLoadMore" type="button">${state.loadingMore ? "加载中…" : `加载更多（已显示 ${items.length} / ${data.total ?? data.counts?.total ?? items.length}）`}</button></div>`
       : "";
     gridEl.innerHTML = `<div class="wb-grid">${items.map(cardHtml).join("")}</div>${more}`;
@@ -183,7 +211,7 @@ export async function renderWordbook(view, ctx, query = {}) {
         <div style="min-width:0">
           <div class="wb-term-line">
             <button type="button" class="wb-term word-term-btn" data-word-card="${esc(e.term)}" data-word-type="${esc(e.item_type || "word")}" title="点击查看释义、例句并加入单词本">${esc(e.term)}</button>
-            ${wordBadges(e)}
+            ${wordBadges(e, { editable: e.item_type === "phrase" && Array.isArray(data.knowledge_types) })}
             <span class="badge status-${e.status}" data-status-badge>${STATUS_LABEL[e.status] || e.status}</span>
             <button type="button" class="wb-expand-btn" data-word-detail="${e.id}" title="扩展笔记：语气场景、日常用法、搭配、例句、派生词">${icon("bookOpen")} 扩展</button>
           </div>
@@ -299,6 +327,57 @@ export async function renderWordbook(view, ctx, query = {}) {
     }
   }
 
+  let kindMenu = null;
+  function closeKindMenu() {
+    if (!kindMenu) return;
+    kindMenu.remove();
+    kindMenu = null;
+    document.removeEventListener("keydown", onKindMenuKey);
+    document.removeEventListener("pointerdown", onKindMenuOutside);
+    view.querySelectorAll("[data-set-kind][aria-expanded]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  }
+  function onKindMenuKey(ev) { if (ev.key === "Escape") closeKindMenu(); }
+  function onKindMenuOutside(ev) { if (kindMenu && !kindMenu.contains(ev.target)) closeKindMenu(); }
+  function openKindMenu(btn, entry) {
+    closeKindMenu();
+    const rect = btn.getBoundingClientRect();
+    const cur = entry.knowledge_type || "phrase";
+    const menu = document.createElement("div");
+    menu.className = "wb-kind-menu";
+    menu.setAttribute("role", "menu");
+    menu.style.cssText = `position:fixed;z-index:80;min-width:136px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:2px`;
+    menu.innerHTML = PHRASE_KINDS.map((code) => `
+      <button type="button" role="menuitemradio" aria-checked="${code === cur}" data-pick-kind="${code}"
+        style="text-align:left;padding:7px 10px;border:0;border-radius:6px;background:${code === cur ? "var(--soft)" : "transparent"};color:var(--text);cursor:pointer;font-size:13px">${code === cur ? "✓ " : "　"}${KNOWLEDGE_LABELS[code]}</button>`).join("");
+    document.body.appendChild(menu);
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8));
+    const top = rect.bottom + menu.offsetHeight + 8 < window.innerHeight ? rect.bottom + 4 : Math.max(8, rect.top - menu.offsetHeight - 4);
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+    btn.setAttribute("aria-expanded", "true");
+    kindMenu = menu;
+    document.addEventListener("keydown", onKindMenuKey);
+    document.addEventListener("pointerdown", onKindMenuOutside);
+    menu.addEventListener("click", async (ev) => {
+      const pick = ev.target.closest("[data-pick-kind]");
+      if (!pick) return;
+      const next = pick.dataset.pickKind;
+      closeKindMenu();
+      if (next === cur) return;
+      try {
+        const resp = await patch(`/wordbook/${entry.id}`, { knowledge_type: next });
+        Object.assign(entry, resp.entry);
+        if (state.kind !== "all" && state.kind !== next) {
+          data.items = data.items.filter((x) => x.id !== entry.id);
+        }
+        await loadFilteredFromServer();
+        ctx.refreshStats();
+        toast(`已改为「${KNOWLEDGE_LABELS[next]}」`);
+      } catch (err) { toast(err.message || "修改类型失败", "err"); }
+    });
+    menu.querySelector("[aria-checked='true']")?.focus();
+  }
+
   gridEl.addEventListener("click", async (e) => {
     const playBtn = e.target.closest("[data-play-term]");
     if (playBtn) return; // handled globally in ui.js
@@ -307,6 +386,12 @@ export async function renderWordbook(view, ctx, query = {}) {
     if (wdBtn) {
       const entry = entryById(wdBtn.dataset.wordDetail);
       if (entry) openWordDetail(entry.term, { itemType: entry.item_type });
+      return;
+    }
+    const kindBtn = e.target.closest("[data-set-kind]");
+    if (kindBtn) {
+      const entry = entryById(kindBtn.dataset.setKind);
+      if (entry) openKindMenu(kindBtn, entry);
       return;
     }
     const recBtn = e.target.closest("[data-rec]");
@@ -366,7 +451,7 @@ export async function renderWordbook(view, ctx, query = {}) {
     state.q = searchEl.value;
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
-      if (state.q.trim() || state.type !== "all" || state.status !== "all") loadFilteredFromServer();
+      if (state.q.trim() || state.type !== "all" || state.kind !== "all" || state.status !== "all") loadFilteredFromServer();
       else renderGrid();
     }, 220);
   });
@@ -374,7 +459,7 @@ export async function renderWordbook(view, ctx, query = {}) {
     if (stopped) return;
     try {
       // 新词加入后重新拉第一页（保留当前筛选：若有筛选走服务端过滤）。
-      if (state.type !== "all" || state.status !== "all" || state.q.trim()) { await loadFilteredFromServer(); }
+      if (state.type !== "all" || state.kind !== "all" || state.status !== "all" || state.q.trim()) { await loadFilteredFromServer(); }
       else {
         data = await get(`/wordbook?limit=${PAGE}&offset=0`);
         state.hasMore = !!data.has_more;
@@ -388,6 +473,7 @@ export async function renderWordbook(view, ctx, query = {}) {
   ctx.onCleanup(() => {
     stopped = true;
     window.removeEventListener("lingua:wordbook-added", onWordbookAdded);
+    closeKindMenu();
     if (state.rec) { try { state.rec.recorder.cancel(); } catch (e) { /* noop */ } state.rec = null; }
   });
 

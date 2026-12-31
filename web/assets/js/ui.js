@@ -90,8 +90,18 @@ export function tagBadge(label, raw) {
   const cls = TAG_CLASS[raw] || "basic";
   return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
-export function wordBadges(item) {
-  if (item.item_type === "phrase") return `<span class="badge phrase">短语</span>`;
+// PROP-01 v2: 六类知识中文标签单一映射源（服务端仅下发 code 元数据）。
+export const KNOWLEDGE_LABELS = {
+  word: "单词", phrase: "短语", collocation: "搭配",
+  pattern: "句型", expression: "表达", phrasal_verb: "短语动词",
+};
+export function wordBadges(item, { editable = false } = {}) {
+  if (item.item_type === "phrase") {
+    const code = KNOWLEDGE_LABELS[item.knowledge_type] ? item.knowledge_type : "phrase";
+    const label = KNOWLEDGE_LABELS[code];
+    if (!editable) return `<span class="badge phrase">${esc(label)}</span>`;
+    return `<button type="button" class="badge phrase wb-kind-badge" data-set-kind="${esc(item.id)}" title="点击修改类型" aria-haspopup="menu" aria-expanded="false">${esc(label)}</button>`;
+  }
   const labels = item.tag_labels || [];
   const raws = item.cet_tags || [];
   if (!labels.length) return `<span class="badge extended">拓展</span>`;

@@ -276,6 +276,7 @@ def home_summary(user: User = Depends(get_current_user), db: Session = Depends(g
             "meaning_zh": e.meaning_zh or "",
             "status": e.status or "new",
             "item_type": e.item_type or "word",
+            "knowledge_type": getattr(e, "knowledge_type", "word") or "word",
         }
         for e in preview_entries
     ]

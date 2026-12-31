@@ -250,6 +250,7 @@ def entry_brief(entry: WordbookEntry) -> dict:
         "lemma": entry.lemma,
         "lemma_key": entry.lemma_key,
         "item_type": entry.item_type,
+        "knowledge_type": getattr(entry, "knowledge_type", "word") or "word",
         "ipa": entry.ipa,
         "meaning_zh": entry.meaning_zh,
         "en_def": entry.en_def,

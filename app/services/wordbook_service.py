@@ -4,6 +4,7 @@ from __future__ import annotations
 from sqlalchemy.orm import Session
 
 from app.models import Video, VideoWord, WordbookEntry, now_utc
+from app.services import knowledge
 from app.services.lexicon import get_lexicon
 
 
@@ -41,6 +42,7 @@ def add_words_to_wordbook(db: Session, video: Video, word_ids: list[int], user_i
             )
             .first()
         )
+        inferred = knowledge.infer(w.term, w.item_type, w.usage_pattern or "")
         if entry is not None:
             existing += 1
             # Refresh snapshot metadata without clobbering the learner's own status/recordings.
@@ -53,6 +55,14 @@ def add_words_to_wordbook(db: Session, video: Video, word_ids: list[int], user_i
             entry.audio_uk = entry.audio_uk or w.audio_uk
             entry.cet_tags = w.cet_tags or entry.cet_tags
             entry.level = w.level or entry.level
+            cur_type, cur_src = knowledge.resolve_conflict(
+                getattr(entry, "knowledge_type", None),
+                getattr(entry, "classify_source", None),
+                inferred,
+                "auto",
+            )
+            entry.knowledge_type = cur_type
+            entry.classify_source = cur_src
             entry.updated_at = now_utc()
             continue
         contexts = list(w.contexts or [])
@@ -62,6 +72,8 @@ def add_words_to_wordbook(db: Session, video: Video, word_ids: list[int], user_i
             lemma=w.term_key,
             lemma_key=w.term_key,
             item_type=w.item_type,
+            knowledge_type=inferred,
+            classify_source="auto",
             ipa=w.ipa,
             meaning_zh=w.meaning_zh,
             en_def=w.en_def,
@@ -134,6 +146,7 @@ def add_term_to_wordbook(
     contexts: list | None = None,
     source_video_id: str | None = None,
     source_title: str | None = None,
+    knowledge_type: str | None = None,
 ) -> tuple[WordbookEntry, bool]:
     """Add any clicked word / phrase (from subtitles, examples, related-word chips) to the wordbook.
 
@@ -144,6 +157,14 @@ def add_term_to_wordbook(
         raise WordbookError("缺少要加入单词本的单词或短语", 422)
     low = clean.lower().replace("’", "'")
     kind = "phrase" if item_type == "phrase" or " " in clean else "word"
+    if knowledge_type is not None:
+        if not knowledge.is_valid(knowledge_type):
+            raise WordbookError("类型仅支持 word / phrase / collocation / pattern / expression / phrasal_verb", 422)
+        if not knowledge.is_compatible(kind, knowledge_type):
+            raise WordbookError("该类型与条目形式（单词/短语）不匹配", 422)
+        inferred_kind, inferred_source = knowledge_type, "user"
+    else:
+        inferred_kind, inferred_source = knowledge.infer(clean, kind, usage_pattern), "auto"
     lexicon = get_lexicon()
     entry_lex = None
     lemma = low
@@ -215,6 +236,16 @@ def add_term_to_wordbook(
         if not existing.usage_pattern and usage_pattern:
             existing.usage_pattern = usage_pattern
             changed = True
+        cur_type, cur_src = knowledge.resolve_conflict(
+            getattr(existing, "knowledge_type", None),
+            getattr(existing, "classify_source", None),
+            inferred_kind,
+            inferred_source,
+        )
+        if cur_type != getattr(existing, "knowledge_type", None) or cur_src != getattr(existing, "classify_source", None):
+            existing.knowledge_type = cur_type
+            existing.classify_source = cur_src
+            changed = True
         if changed:
             existing.updated_at = now_utc()
             db.commit()
@@ -243,6 +274,8 @@ def add_term_to_wordbook(
         lemma=lemma if kind == "word" else display,
         lemma_key=key,
         item_type=kind,
+        knowledge_type=inferred_kind,
+        classify_source=inferred_source,
         ipa=ipa or None,
         meaning_zh=meaning_zh or "",
         en_def=en_def or None,

@@ -14,7 +14,7 @@ from app.db import get_db
 from app.deps import get_current_user
 from app.models import User, WordRecording, WordbookEntry, now_utc
 from app.schemas import WordbookUpdateRequest
-from app.services import media, serializers, wordbook_service
+from app.services import knowledge, media, serializers, srs, wordbook_service
 
 router = APIRouter(tags=["wordbook"])
 
@@ -38,6 +38,11 @@ def _get_entry(db: Session, entry_id: int, user: User) -> WordbookEntry:
 def list_wordbook(
     q: str = Query(default="", max_length=80),
     item_type: str = Query(default="", alias="type"),
+    knowledge_type: str = Query(
+        default="",
+        pattern="^(word|phrase|collocation|pattern|expression|phrasal_verb)$",
+        description="六类语言知识筛选",
+    ),
     status: str = Query(default=""),
     limit: int = Query(default=0, ge=0, le=500, description="分页大小（0 = 返回全部，兼容旧调用）"),
     offset: int = Query(default=0, ge=0),
@@ -52,13 +57,15 @@ def list_wordbook(
         .all()
     )
     total_recordings = sum(len(e.recordings or []) for e in entries)
-    from app.services import srs
-
     states = {s.entry_id: s for s in srs.ensure_state_for_entries(db, entries)} if entries else {}
     if states:
         db.commit()
     now = now_utc()
     due_count = sum(1 for e in entries if (states.get(e.id) and srs.is_due(states[e.id], now)))
+    knowledge_counts = {code: 0 for code in knowledge.KNOWLEDGE_TYPES}
+    for e in entries:
+        code = getattr(e, "knowledge_type", None) or ("word" if e.item_type == "word" else "phrase")
+        knowledge_counts[code] = knowledge_counts.get(code, 0) + 1
     counts = {
         "total": len(entries),
         "words": sum(1 for e in entries if e.item_type == "word"),
@@ -68,6 +75,7 @@ def list_wordbook(
         "mastered": sum(1 for e in entries if e.status == "mastered"),
         "recordings": total_recordings,
         "due": due_count,
+        "knowledge": knowledge_counts,
     }
     query = q.strip().lower()
     matched = []
@@ -76,6 +84,10 @@ def list_wordbook(
             continue
         if item_type and e.item_type != item_type:
             continue
+        if knowledge_type:
+            code = getattr(e, "knowledge_type", None) or ("word" if e.item_type == "word" else "phrase")
+            if code != knowledge_type:
+                continue
         if status and e.status != status:
             continue
         matched.append(e)
@@ -94,6 +106,7 @@ def list_wordbook(
     return {
         "items": filtered,
         "counts": counts,
+        "knowledge_types": knowledge.meta_list(),
         "total": filtered_total,
         "limit": limit,
         "offset": offset,
@@ -125,12 +138,11 @@ def add_wordbook_term(payload: dict = Body(...), user: User = Depends(get_curren
             contexts=[c for c in contexts if isinstance(c, dict)][:6],
             source_video_id=str(payload.get("source_video_id") or "") or None,
             source_title=str(payload.get("source_title") or "") or None,
+            knowledge_type=payload.get("knowledge_type"),
         )
     except wordbook_service.WordbookError as exc:
         raise HTTPException(exc.status_code, exc.message) from exc
     result = serializers.entry_to_dict(entry)
-    from app.services import srs
-
     result["review"] = srs.state_payload(srs.state_for_entry(db, entry))
     return {"added": 1 if added else 0, "existing": 0 if added else 1, "term": entry.term, "entry": result}
 
@@ -138,6 +150,14 @@ def add_wordbook_term(payload: dict = Body(...), user: User = Depends(get_curren
 @router.patch("/wordbook/{entry_id}")
 def update_wordbook_entry(entry_id: int, payload: WordbookUpdateRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     entry = _get_entry(db, entry_id, user)
+    if payload.knowledge_type is not None:
+        if entry.item_type == "word":
+            if payload.knowledge_type != "word":
+                raise HTTPException(422, "单词类条目不支持修改类型")
+        elif not knowledge.is_compatible(entry.item_type, payload.knowledge_type):
+            raise HTTPException(422, "该类型与条目形式（单词/短语）不匹配")
+        entry.knowledge_type = payload.knowledge_type
+        entry.classify_source = "user"
     if payload.status is not None:
         if payload.status not in VALID_STATUS:
             raise HTTPException(422, "状态仅支持 new / learning / mastered")
@@ -155,15 +175,15 @@ def update_wordbook_entry(entry_id: int, payload: WordbookUpdateRequest, user: U
         entry.mastery = 0
     entry.updated_at = now_utc()
     # Mirror an explicit status change into the SRS state so the review plan stays consistent.
-    from app.services import srs
-
-    st = srs.state_for_entry(db, entry)
-    if payload.status == "mastered":
-        st.learning_state = "mastered"
-        st.next_due_at = now_utc() + timedelta(days=srs.MASTERED_INTERVAL_DAYS)
-    elif payload.status in {"new", "learning"} and st.learning_state == "mastered":
-        st.learning_state = "learning"
-        st.next_due_at = now_utc()
+    # A pure knowledge_type change must never touch SRS / status / mastery.
+    if payload.status is not None or payload.mastery is not None:
+        st = srs.state_for_entry(db, entry)
+        if payload.status == "mastered":
+            st.learning_state = "mastered"
+            st.next_due_at = now_utc() + timedelta(days=srs.MASTERED_INTERVAL_DAYS)
+        elif payload.status in {"new", "learning"} and st.learning_state == "mastered":
+            st.learning_state = "learning"
+            st.next_due_at = now_utc()
     db.commit()
 
     def _reload_entry():

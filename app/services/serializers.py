@@ -233,6 +233,8 @@ def entry_to_dict(entry: WordbookEntry, *, include_recordings: bool = True) -> d
         "lemma": entry.lemma,
         "lemma_key": entry.lemma_key,
         "item_type": entry.item_type,
+        "knowledge_type": getattr(entry, "knowledge_type", "word") or "word",
+        "classify_source": getattr(entry, "classify_source", "auto") or "auto",
         "ipa": entry.ipa,
         "meaning_zh": entry.meaning_zh,
         "en_def": entry.en_def,

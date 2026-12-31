@@ -64,6 +64,10 @@ class WordbookAddRequest(BaseModel):
 class WordbookUpdateRequest(BaseModel):
     status: str | None = None
     mastery: int | None = Field(default=None, ge=0, le=100)
+    knowledge_type: str | None = Field(
+        default=None,
+        pattern="^(word|phrase|collocation|pattern|expression|phrasal_verb)$",
+    )
 
 
 class BatchItemRequest(BaseModel):

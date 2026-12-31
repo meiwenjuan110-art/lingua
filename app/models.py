@@ -203,6 +203,9 @@ class WordbookEntry(Base):
     lemma: Mapped[str] = mapped_column(String(120), nullable=False)
     lemma_key: Mapped[str] = mapped_column(String(140), nullable=False)
     item_type: Mapped[str] = mapped_column(String(20), nullable=False, default="word")
+    # 学习轴（与形式轴 item_type 正交）：六类语言知识 + 分类来源（PROP-01 v2）。
+    knowledge_type: Mapped[str] = mapped_column(String(20), nullable=False, default="word")
+    classify_source: Mapped[str] = mapped_column(String(12), nullable=False, default="auto")
     ipa: Mapped[str | None] = mapped_column(String(160), nullable=True)
     meaning_zh: Mapped[str] = mapped_column(Text, nullable=False, default="")
     en_def: Mapped[str | None] = mapped_column(Text, nullable=True)
