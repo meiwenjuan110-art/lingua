@@ -60,6 +60,7 @@ export async function renderWordbook(view, ctx, query = {}) {
     const c = data.counts || {};
     return {
       total: c.total ?? data.items.length, words: c.words ?? 0, phrases: c.phrases ?? 0,
+      knowledge: c.knowledge || {},
       new: c.new ?? 0, learning: c.learning ?? 0, mastered: c.mastered ?? 0,
       recordings: c.recordings ?? 0,
     };
