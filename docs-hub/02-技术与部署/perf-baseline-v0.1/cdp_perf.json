@@ -1,0 +1,3367 @@
+[
+  {
+    "label": "home_cold_fast4g_r0",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "fast4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 1869,
+    "ttfbMs": 42,
+    "fcpMs": 720,
+    "lcpMs": 2224,
+    "cls": 0.0028,
+    "dclMs": 706,
+    "loadMs": 711,
+    "totalTransfer": 808350,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 190612,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "other": {
+        "n": 1,
+        "transfer": 616,
+        "dec": 316
+      },
+      "img": {
+        "n": 9,
+        "transfer": 401500,
+        "dec": 398800
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 351,
+        "start": 73,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 79,
+        "start": 74,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 59,
+        "start": 157,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 167,
+        "start": 157,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 262,
+        "start": 158,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 119,
+        "start": 158,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 120,
+        "start": 159,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 88,
+        "start": 284,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 69,
+        "start": 705,
+        "rt": 40
+      },
+      {
+        "name": "/favicon.svg",
+        "type": "other",
+        "transfer": 616,
+        "enc": 316,
+        "dec": 316,
+        "dur": 70,
+        "start": 735,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 77,
+        "start": 824,
+        "rt": 59
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 182,
+        "start": 830,
+        "rt": 169
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 102,
+        "start": 832,
+        "rt": 95
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 69,
+        "start": 1020,
+        "rt": 44
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684506837",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 82,
+        "start": 1022,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 41856,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 89,
+        "start": 1170,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 53762,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 279,
+        "start": 1858,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 43421,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 248,
+        "start": 1858,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 55089,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 294,
+        "start": 1859,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 58523,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 301,
+        "start": 1859,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 61999,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 302,
+        "start": 1860,
+        "rt": 40
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 34529,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 216,
+        "start": 1860,
+        "rt": 40
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 36788,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 339,
+        "start": 1861,
+        "rt": 40
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 15533,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 323,
+        "start": 1861,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "home_cold_slow4g_r0",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "slow4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 3906,
+    "ttfbMs": 152,
+    "fcpMs": 2408,
+    "lcpMs": 4280,
+    "cls": 0.0028,
+    "dclMs": 2403,
+    "loadMs": 2407,
+    "totalTransfer": 807734,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 190612,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "img": {
+        "n": 9,
+        "transfer": 401500,
+        "dec": 398800
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 1921,
+        "start": 183,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 312,
+        "start": 200,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 293,
+        "start": 515,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 935,
+        "start": 516,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 1431,
+        "start": 516,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 563,
+        "start": 517,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 559,
+        "start": 517,
+        "rt": 150
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 419,
+        "start": 1079,
+        "rt": 150
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 170,
+        "start": 2403,
+        "rt": 150
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 206,
+        "start": 2616,
+        "rt": 150
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 262,
+        "start": 2623,
+        "rt": 150
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 229,
+        "start": 2624,
+        "rt": 150
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 198,
+        "start": 2891,
+        "rt": 174
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684514003",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 275,
+        "start": 2893,
+        "rt": 150
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 41856,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 368,
+        "start": 3218,
+        "rt": 150
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 53762,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 1603,
+        "start": 3894,
+        "rt": 150
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 43421,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 1372,
+        "start": 3894,
+        "rt": 150
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 55089,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 1665,
+        "start": 3895,
+        "rt": 150
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 58523,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 1758,
+        "start": 3895,
+        "rt": 150
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 61999,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 1806,
+        "start": 3896,
+        "rt": 150
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 34529,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 1162,
+        "start": 3896,
+        "rt": 150
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 36788,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 1916,
+        "start": 3897,
+        "rt": 150
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 15533,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 1851,
+        "start": 3897,
+        "rt": 150
+      }
+    ]
+  },
+  {
+    "label": "home_cold_unthrottled_r0",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "unthrottled",
+    "cache": false,
+    "ready": true,
+    "readyMs": 382,
+    "ttfbMs": 12,
+    "fcpMs": 124,
+    "lcpMs": 728,
+    "cls": 0.0028,
+    "dclMs": 98,
+    "loadMs": 98,
+    "totalTransfer": 807734,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 190612,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "img": {
+        "n": 9,
+        "transfer": 401500,
+        "dec": 398800
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 8,
+        "start": 17,
+        "rt": 5
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 7,
+        "start": 17,
+        "rt": 4
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 17,
+        "start": 27,
+        "rt": 10
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 14,
+        "start": 27,
+        "rt": 7
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 14,
+        "start": 27,
+        "rt": 10
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 13,
+        "start": 27,
+        "rt": 9
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 11,
+        "start": 27,
+        "rt": 7
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 7,
+        "start": 39,
+        "rt": 5
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 6,
+        "start": 97,
+        "rt": 5
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 41,
+        "start": 113,
+        "rt": 39
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 133,
+        "start": 114,
+        "rt": 132
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 65,
+        "start": 114,
+        "rt": 63
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 15,
+        "start": 249,
+        "rt": 15
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684518694",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 5,
+        "start": 249,
+        "rt": 4
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 41856,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 7,
+        "start": 268,
+        "rt": 5
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 53762,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 34,
+        "start": 376,
+        "rt": 28
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 43421,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 37,
+        "start": 376,
+        "rt": 27
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 55089,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 37,
+        "start": 376,
+        "rt": 28
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 58523,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 37,
+        "start": 376,
+        "rt": 28
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 34529,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 36,
+        "start": 376,
+        "rt": 27
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 61999,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 43,
+        "start": 376,
+        "rt": 30
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 36788,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 46,
+        "start": 376,
+        "rt": 5
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 15533,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 49,
+        "start": 376,
+        "rt": 5
+      }
+    ]
+  },
+  {
+    "label": "video_big_fast4g_r0",
+    "url": "http://127.0.0.1:8077/#/video/v_de56c0bf6c1b",
+    "profile": "fast4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 5564,
+    "ttfbMs": 42,
+    "fcpMs": 752,
+    "lcpMs": 5776,
+    "cls": 0.0028,
+    "dclMs": 741,
+    "loadMs": 746,
+    "totalTransfer": 613404,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 268773,
+        "dec": 266073
+      },
+      "fetch": {
+        "n": 5,
+        "transfer": 124670,
+        "dec": 500127
+      },
+      "video": {
+        "n": 2,
+        "transfer": 48395,
+        "dec": 47795
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 376,
+        "start": 76,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 94,
+        "start": 76,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 58,
+        "start": 173,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 196,
+        "start": 174,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 272,
+        "start": 175,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 118,
+        "start": 175,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 117,
+        "start": 176,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 89,
+        "start": 296,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 69,
+        "start": 740,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 60,
+        "start": 857,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-video.js",
+        "type": "script",
+        "transfer": 70563,
+        "enc": 70263,
+        "dec": 70263,
+        "dur": 119,
+        "start": 860,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 59,
+        "start": 984,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/journey/prefs",
+        "type": "fetch",
+        "transfer": 381,
+        "enc": 81,
+        "dec": 81,
+        "dur": 66,
+        "start": 1053,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/videos/v_de56c0bf6c1b",
+        "type": "fetch",
+        "transfer": 97786,
+        "enc": 97486,
+        "dec": 451003,
+        "dur": 1228,
+        "start": 1056,
+        "rt": 1134
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684524565",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 80,
+        "start": 2298,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/cover.jpg?access_token=REDACTED",
+        "type": "video",
+        "transfer": 48095,
+        "enc": 47795,
+        "dec": 47795,
+        "dur": 88,
+        "start": 2650,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/video.mp4?access_token=REDACTED",
+        "type": "video",
+        "transfer": 300,
+        "enc": 0,
+        "dec": 0,
+        "dur": 1750,
+        "start": 5534,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "video_big_unthrottled_r0",
+    "url": "http://127.0.0.1:8077/#/video/v_de56c0bf6c1b",
+    "profile": "unthrottled",
+    "cache": false,
+    "ready": true,
+    "readyMs": 1654,
+    "ttfbMs": 13,
+    "fcpMs": 132,
+    "lcpMs": 1764,
+    "cls": 0.0028,
+    "dclMs": 131,
+    "loadMs": 132,
+    "totalTransfer": 613404,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 268773,
+        "dec": 266073
+      },
+      "fetch": {
+        "n": 5,
+        "transfer": 124670,
+        "dec": 500127
+      },
+      "video": {
+        "n": 2,
+        "transfer": 48395,
+        "dec": 47795
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 11,
+        "start": 19,
+        "rt": 6
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 9,
+        "start": 19,
+        "rt": 5
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 21,
+        "start": 98,
+        "rt": 12
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 18,
+        "start": 98,
+        "rt": 11
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 21,
+        "start": 98,
+        "rt": 11
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 20,
+        "start": 98,
+        "rt": 11
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 17,
+        "start": 98,
+        "rt": 10
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 8,
+        "start": 117,
+        "rt": 5
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 7,
+        "start": 131,
+        "rt": 5
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 40,
+        "start": 148,
+        "rt": 37
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-video.js",
+        "type": "script",
+        "transfer": 70563,
+        "enc": 70263,
+        "dec": 70263,
+        "dur": 12,
+        "start": 149,
+        "rt": 8
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 16,
+        "start": 162,
+        "rt": 14
+      },
+      {
+        "name": "/api/v1/journey/prefs",
+        "type": "fetch",
+        "transfer": 381,
+        "enc": 81,
+        "dec": 81,
+        "dur": 12,
+        "start": 181,
+        "rt": 10
+      },
+      {
+        "name": "/api/v1/videos/v_de56c0bf6c1b",
+        "type": "fetch",
+        "transfer": 97786,
+        "enc": 97486,
+        "dec": 451003,
+        "dur": 785,
+        "start": 182,
+        "rt": 782
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684532263",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 4,
+        "start": 971,
+        "rt": 3
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/cover.jpg?access_token=REDACTED",
+        "type": "video",
+        "transfer": 48095,
+        "enc": 47795,
+        "dec": 47795,
+        "dur": 8,
+        "start": 1030,
+        "rt": 6
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/video.mp4?access_token=REDACTED",
+        "type": "video",
+        "transfer": 300,
+        "enc": 0,
+        "dec": 0,
+        "dur": 193,
+        "start": 1644,
+        "rt": 9
+      }
+    ]
+  },
+  {
+    "label": "journey_fast4g_r0",
+    "url": "http://127.0.0.1:8077/#/journey/j_78e2d2a55aea",
+    "profile": "fast4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 2978,
+    "ttfbMs": 41,
+    "fcpMs": 732,
+    "lcpMs": 3320,
+    "cls": 0.0028,
+    "dclMs": 713,
+    "loadMs": 717,
+    "totalTransfer": 929999,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 297562,
+        "dec": 294862
+      },
+      "fetch": {
+        "n": 3,
+        "transfer": 101572,
+        "dec": 476632
+      },
+      "audio": {
+        "n": 2,
+        "transfer": 359299,
+        "dec": 358699
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 360,
+        "start": 77,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 75,
+        "start": 78,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 53,
+        "start": 156,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 183,
+        "start": 156,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 278,
+        "start": 157,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 136,
+        "start": 157,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 136,
+        "start": 157,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 91,
+        "start": 297,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 64,
+        "start": 713,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 67,
+        "start": 819,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-journey.js",
+        "type": "script",
+        "transfer": 99352,
+        "enc": 99052,
+        "dec": 99052,
+        "dur": 143,
+        "start": 820,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 74,
+        "start": 969,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/journey/j_78e2d2a55aea",
+        "type": "fetch",
+        "transfer": 96452,
+        "enc": 96152,
+        "dec": 448672,
+        "dur": 1677,
+        "start": 1058,
+        "rt": 1583
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/clips_audio/s006.m4a?access_token=REDACTED",
+        "type": "audio",
+        "transfer": 175071,
+        "enc": 174771,
+        "dec": 174771,
+        "dur": 336,
+        "start": 2978,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/clips_audio/s007.m4a?access_token=REDACTED",
+        "type": "audio",
+        "transfer": 184228,
+        "enc": 183928,
+        "dec": 183928,
+        "dur": 349,
+        "start": 2981,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "journey_unthrottled_r0",
+    "url": "http://127.0.0.1:8077/#/journey/j_78e2d2a55aea",
+    "profile": "unthrottled",
+    "cache": false,
+    "ready": true,
+    "readyMs": 1064,
+    "ttfbMs": 14,
+    "fcpMs": 112,
+    "lcpMs": 1396,
+    "cls": 0.0028,
+    "dclMs": 116,
+    "loadMs": 117,
+    "totalTransfer": 929999,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 297562,
+        "dec": 294862
+      },
+      "fetch": {
+        "n": 3,
+        "transfer": 101572,
+        "dec": 476632
+      },
+      "audio": {
+        "n": 2,
+        "transfer": 359299,
+        "dec": 358699
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 9,
+        "start": 20,
+        "rt": 5
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 7,
+        "start": 20,
+        "rt": 4
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 14,
+        "start": 84,
+        "rt": 9
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 18,
+        "start": 84,
+        "rt": 10
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 18,
+        "start": 84,
+        "rt": 10
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 15,
+        "start": 84,
+        "rt": 8
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 17,
+        "start": 84,
+        "rt": 10
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 7,
+        "start": 102,
+        "rt": 4
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 8,
+        "start": 116,
+        "rt": 6
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 37,
+        "start": 138,
+        "rt": 35
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-journey.js",
+        "type": "script",
+        "transfer": 99352,
+        "enc": 99052,
+        "dec": 99052,
+        "dur": 13,
+        "start": 138,
+        "rt": 9
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 12,
+        "start": 154,
+        "rt": 10
+      },
+      {
+        "name": "/api/v1/journey/j_78e2d2a55aea",
+        "type": "fetch",
+        "transfer": 96452,
+        "enc": 96152,
+        "dec": 448672,
+        "dur": 825,
+        "start": 169,
+        "rt": 822
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/clips_audio/s006.m4a?access_token=REDACTED",
+        "type": "audio",
+        "transfer": 175071,
+        "enc": 174771,
+        "dec": 174771,
+        "dur": 18,
+        "start": 1060,
+        "rt": 10
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/clips_audio/s007.m4a?access_token=REDACTED",
+        "type": "audio",
+        "transfer": 184228,
+        "enc": 183928,
+        "dec": 183928,
+        "dur": 21,
+        "start": 1060,
+        "rt": 10
+      }
+    ]
+  },
+  {
+    "label": "home_cold_fast4g_r1",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "fast4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 1154,
+    "ttfbMs": 41,
+    "fcpMs": 704,
+    "lcpMs": 2192,
+    "cls": 0.0028,
+    "dclMs": 694,
+    "loadMs": 700,
+    "totalTransfer": 807734,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 190612,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "img": {
+        "n": 9,
+        "transfer": 401500,
+        "dec": 398800
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 353,
+        "start": 72,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 74,
+        "start": 73,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 68,
+        "start": 150,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 177,
+        "start": 151,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 270,
+        "start": 151,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 128,
+        "start": 151,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 128,
+        "start": 152,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 90,
+        "start": 283,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 58,
+        "start": 693,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 69,
+        "start": 808,
+        "rt": 62
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 187,
+        "start": 815,
+        "rt": 168
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 91,
+        "start": 815,
+        "rt": 70
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 69,
+        "start": 1011,
+        "rt": 42
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684548312",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 82,
+        "start": 1014,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 41856,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 76,
+        "start": 1145,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 53762,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 254,
+        "start": 1771,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 43421,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 232,
+        "start": 1772,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 55089,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 296,
+        "start": 1772,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 58523,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 310,
+        "start": 1772,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 61999,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 321,
+        "start": 1773,
+        "rt": 40
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 34529,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 218,
+        "start": 1773,
+        "rt": 40
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 36788,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 341,
+        "start": 1774,
+        "rt": 40
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 15533,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 325,
+        "start": 1774,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "home_cold_slow4g_r1",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "slow4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 4043,
+    "ttfbMs": 1,
+    "fcpMs": 1044,
+    "lcpMs": 1044,
+    "cls": 0,
+    "dclMs": 1598,
+    "loadMs": 1607,
+    "totalTransfer": 0,
+    "byType": {},
+    "resources": []
+  },
+  {
+    "label": "home_cold_unthrottled_r1",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "unthrottled",
+    "cache": false,
+    "ready": true,
+    "readyMs": 513,
+    "ttfbMs": 15,
+    "fcpMs": 160,
+    "lcpMs": 880,
+    "cls": 0.0028,
+    "dclMs": 174,
+    "loadMs": 175,
+    "totalTransfer": 807734,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 190612,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "img": {
+        "n": 9,
+        "transfer": 401500,
+        "dec": 398800
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 11,
+        "start": 21,
+        "rt": 6
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 9,
+        "start": 22,
+        "rt": 6
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 24,
+        "start": 117,
+        "rt": 21
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 40,
+        "start": 118,
+        "rt": 30
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 26,
+        "start": 118,
+        "rt": 17
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 31,
+        "start": 118,
+        "rt": 24
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 14,
+        "start": 118,
+        "rt": 6
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 6,
+        "start": 161,
+        "rt": 4
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 8,
+        "start": 174,
+        "rt": 6
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 61,
+        "start": 194,
+        "rt": 59
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 162,
+        "start": 196,
+        "rt": 160
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 93,
+        "start": 196,
+        "rt": 91
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 18,
+        "start": 360,
+        "rt": 17
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684559722",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 7,
+        "start": 361,
+        "rt": 6
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 41856,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 7,
+        "start": 381,
+        "rt": 5
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 53762,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 21,
+        "start": 505,
+        "rt": 15
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 43421,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 30,
+        "start": 505,
+        "rt": 20
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 58523,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 25,
+        "start": 505,
+        "rt": 18
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 55089,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 30,
+        "start": 505,
+        "rt": 20
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 61999,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 28,
+        "start": 505,
+        "rt": 19
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 34529,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 30,
+        "start": 505,
+        "rt": 19
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 36788,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 34,
+        "start": 505,
+        "rt": 10
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 15533,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 36,
+        "start": 506,
+        "rt": 7
+      }
+    ]
+  },
+  {
+    "label": "video_big_fast4g_r1",
+    "url": "http://127.0.0.1:8077/#/video/v_de56c0bf6c1b",
+    "profile": "fast4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 5583,
+    "ttfbMs": 42,
+    "fcpMs": 804,
+    "lcpMs": 5808,
+    "cls": 0.0028,
+    "dclMs": 807,
+    "loadMs": 811,
+    "totalTransfer": 613404,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 268773,
+        "dec": 266073
+      },
+      "fetch": {
+        "n": 5,
+        "transfer": 124670,
+        "dec": 500127
+      },
+      "video": {
+        "n": 2,
+        "transfer": 48395,
+        "dec": 47795
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 357,
+        "start": 173,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 87,
+        "start": 175,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 62,
+        "start": 265,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 169,
+        "start": 265,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 263,
+        "start": 266,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 122,
+        "start": 266,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 121,
+        "start": 266,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 75,
+        "start": 391,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 66,
+        "start": 807,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 66,
+        "start": 918,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-video.js",
+        "type": "script",
+        "transfer": 70563,
+        "enc": 70263,
+        "dec": 70263,
+        "dur": 127,
+        "start": 919,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 59,
+        "start": 1049,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/journey/prefs",
+        "type": "fetch",
+        "transfer": 381,
+        "enc": 81,
+        "dec": 81,
+        "dur": 63,
+        "start": 1121,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/videos/v_de56c0bf6c1b",
+        "type": "fetch",
+        "transfer": 97786,
+        "enc": 97486,
+        "dec": 451003,
+        "dur": 949,
+        "start": 1124,
+        "rt": 858
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684565385",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 68,
+        "start": 2087,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/cover.jpg?access_token=REDACTED",
+        "type": "video",
+        "transfer": 48095,
+        "enc": 47795,
+        "dec": 47795,
+        "dur": 89,
+        "start": 2494,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/video.mp4?access_token=REDACTED",
+        "type": "video",
+        "transfer": 300,
+        "enc": 0,
+        "dec": 0,
+        "dur": 1723,
+        "start": 5586,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "video_big_unthrottled_r1",
+    "url": "http://127.0.0.1:8077/#/video/v_de56c0bf6c1b",
+    "profile": "unthrottled",
+    "cache": false,
+    "ready": true,
+    "readyMs": 1543,
+    "ttfbMs": 20,
+    "fcpMs": 104,
+    "lcpMs": 1652,
+    "cls": 0.0028,
+    "dclMs": 121,
+    "loadMs": 121,
+    "totalTransfer": 613404,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 268773,
+        "dec": 266073
+      },
+      "fetch": {
+        "n": 5,
+        "transfer": 124670,
+        "dec": 500127
+      },
+      "video": {
+        "n": 2,
+        "transfer": 48395,
+        "dec": 47795
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 8,
+        "start": 24,
+        "rt": 5
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 7,
+        "start": 24,
+        "rt": 4
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 13,
+        "start": 82,
+        "rt": 7
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 26,
+        "start": 82,
+        "rt": 19
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 29,
+        "start": 82,
+        "rt": 19
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 25,
+        "start": 82,
+        "rt": 19
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 26,
+        "start": 83,
+        "rt": 18
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 6,
+        "start": 110,
+        "rt": 3
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 7,
+        "start": 121,
+        "rt": 5
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 34,
+        "start": 136,
+        "rt": 32
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-video.js",
+        "type": "script",
+        "transfer": 70563,
+        "enc": 70263,
+        "dec": 70263,
+        "dur": 9,
+        "start": 137,
+        "rt": 7
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 13,
+        "start": 148,
+        "rt": 11
+      },
+      {
+        "name": "/api/v1/journey/prefs",
+        "type": "fetch",
+        "transfer": 381,
+        "enc": 81,
+        "dec": 81,
+        "dur": 13,
+        "start": 163,
+        "rt": 10
+      },
+      {
+        "name": "/api/v1/videos/v_de56c0bf6c1b",
+        "type": "fetch",
+        "transfer": 97786,
+        "enc": 97486,
+        "dec": 451003,
+        "dur": 796,
+        "start": 163,
+        "rt": 793
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684573295",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 4,
+        "start": 963,
+        "rt": 3
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/cover.jpg?access_token=REDACTED",
+        "type": "video",
+        "transfer": 48095,
+        "enc": 47795,
+        "dec": 47795,
+        "dur": 7,
+        "start": 1014,
+        "rt": 5
+      },
+      {
+        "name": "/media/videos/v_de56c0bf6c1b/video.mp4?access_token=REDACTED",
+        "type": "video",
+        "transfer": 300,
+        "enc": 0,
+        "dec": 0,
+        "dur": 114,
+        "start": 1534,
+        "rt": 7
+      }
+    ]
+  },
+  {
+    "label": "journey_fast4g_r1",
+    "url": "http://127.0.0.1:8077/#/journey/j_78e2d2a55aea",
+    "profile": "fast4g",
+    "cache": false,
+    "ready": true,
+    "readyMs": 2041,
+    "ttfbMs": 42,
+    "fcpMs": 736,
+    "lcpMs": 2380,
+    "cls": 0.0028,
+    "dclMs": 703,
+    "loadMs": 704,
+    "totalTransfer": 929999,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 171566,
+        "dec": 171266
+      },
+      "script": {
+        "n": 9,
+        "transfer": 297562,
+        "dec": 294862
+      },
+      "fetch": {
+        "n": 3,
+        "transfer": 101572,
+        "dec": 476632
+      },
+      "audio": {
+        "n": 2,
+        "transfer": 359299,
+        "dec": 358699
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 171566,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 364,
+        "start": 92,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 15257,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 77,
+        "start": 93,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 4747,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 59,
+        "start": 174,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 38577,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 183,
+        "start": 175,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 86209,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 276,
+        "start": 175,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 15223,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 124,
+        "start": 176,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 15816,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 119,
+        "start": 176,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 14783,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 90,
+        "start": 298,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 79,
+        "start": 703,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 70,
+        "start": 838,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-journey.js",
+        "type": "script",
+        "transfer": 99352,
+        "enc": 99052,
+        "dec": 99052,
+        "dur": 145,
+        "start": 838,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/sentence-view.js",
+        "type": "script",
+        "transfer": 7598,
+        "enc": 7298,
+        "dec": 7298,
+        "dur": 58,
+        "start": 987,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/journey/j_78e2d2a55aea",
+        "type": "fetch",
+        "transfer": 96452,
+        "enc": 96152,
+        "dec": 448672,
+        "dur": 744,
+        "start": 1051,
+        "rt": 657
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/clips_audio/s006.m4a?access_token=REDACTED",
+        "type": "audio",
+        "transfer": 175071,
+        "enc": 174771,
+        "dec": 174771,
+        "dur": 336,
+        "start": 2039,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/clips_audio/s007.m4a?access_token=REDACTED",
+        "type": "audio",
+        "transfer": 184228,
+        "enc": 183928,
+        "dec": 183928,
+        "dur": 348,
+        "start": 2042,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "journey_unthrottled_r1",
+    "url": "http://127.0.0.1:8077/#/journey/j_78e2d2a55aea",
+    "profile": "unthrottled",
+    "cache": false,
+    "ready": true,
+    "readyMs": 924,
+    "ttfbMs": 1,
+    "fcpMs": 336,
+    "lcpMs": 336,
+    "cls": 0,
+    "dclMs": 291,
+    "loadMs": 368,
+    "totalTransfer": 0,
+    "byType": {},
+    "resources": []
+  },
+  {
+    "label": "home_reload_fast4g_cache_on",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "fast4g",
+    "cache": true,
+    "ready": true,
+    "readyMs": 1668,
+    "ttfbMs": 43,
+    "fcpMs": 452,
+    "lcpMs": 1864,
+    "cls": 0.001,
+    "dclMs": 598,
+    "loadMs": 602,
+    "totalTransfer": 100191,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 300,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 2100,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "img": {
+        "n": 12,
+        "transfer": 53735,
+        "dec": 451635
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 300,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 64,
+        "start": 89,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 61,
+        "start": 90,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 72,
+        "start": 424,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 73,
+        "start": 424,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 73,
+        "start": 424,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 72,
+        "start": 424,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 72,
+        "start": 424,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 72,
+        "start": 501,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 71,
+        "start": 597,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 65,
+        "start": 761,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 181,
+        "start": 771,
+        "rt": 158
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 92,
+        "start": 771,
+        "rt": 82
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 71,
+        "start": 959,
+        "rt": 44
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684588076",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 85,
+        "start": 960,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 1,
+        "start": 1090,
+        "rt": 0
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 2,
+        "start": 1642,
+        "rt": 1
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 2,
+        "start": 1643,
+        "rt": 0
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 3,
+        "start": 1643,
+        "rt": 2
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 3,
+        "start": 1644,
+        "rt": 1
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 3,
+        "start": 1644,
+        "rt": 1
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 3,
+        "start": 1645,
+        "rt": 1
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 4,
+        "start": 1645,
+        "rt": 2
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 4,
+        "start": 1646,
+        "rt": 2
+      },
+      {
+        "name": "/media/videos/v_87d8da9485ac/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 17455,
+        "enc": 17155,
+        "dec": 17155,
+        "dur": 85,
+        "start": 1646,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_34bd78b755f4/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 16551,
+        "enc": 16251,
+        "dec": 16251,
+        "dur": 84,
+        "start": 1646,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_8dfa8b2e3c41/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 19729,
+        "enc": 19429,
+        "dec": 19429,
+        "dur": 87,
+        "start": 1646,
+        "rt": 40
+      }
+    ]
+  },
+  {
+    "label": "home_reload_fast4g_cache_on_2",
+    "url": "http://127.0.0.1:8077/",
+    "profile": "fast4g",
+    "cache": true,
+    "ready": true,
+    "readyMs": 997,
+    "ttfbMs": 42,
+    "fcpMs": 396,
+    "lcpMs": 2076,
+    "cls": 0.0028,
+    "dclMs": 526,
+    "loadMs": 529,
+    "totalTransfer": 46456,
+    "byType": {
+      "link": {
+        "n": 1,
+        "transfer": 300,
+        "dec": 171266
+      },
+      "script": {
+        "n": 7,
+        "transfer": 2100,
+        "dec": 188512
+      },
+      "fetch": {
+        "n": 6,
+        "transfer": 44056,
+        "dec": 193864
+      },
+      "img": {
+        "n": 9,
+        "transfer": 0,
+        "dec": 398800
+      }
+    },
+    "resources": [
+      {
+        "name": "/assets/v/cdb67489932b/styles.css",
+        "type": "link",
+        "transfer": 300,
+        "enc": 171266,
+        "dec": 171266,
+        "dur": 65,
+        "start": 73,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/app.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 14957,
+        "dec": 14957,
+        "dur": 64,
+        "start": 75,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/api.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 4447,
+        "dec": 4447,
+        "dur": 67,
+        "start": 368,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/ui.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 38277,
+        "dec": 38277,
+        "dur": 67,
+        "start": 369,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-library.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 85909,
+        "dec": 85909,
+        "dur": 68,
+        "start": 369,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/pages-auth.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 14923,
+        "dec": 14923,
+        "dur": 65,
+        "start": 370,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-card.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 15516,
+        "dec": 15516,
+        "dur": 65,
+        "start": 371,
+        "rt": 40
+      },
+      {
+        "name": "/assets/v/cdb67489932b/js/word-detail.js",
+        "type": "script",
+        "transfer": 300,
+        "enc": 14483,
+        "dec": 14483,
+        "dur": 68,
+        "start": 443,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/auth/me",
+        "type": "fetch",
+        "transfer": 596,
+        "enc": 296,
+        "dec": 296,
+        "dur": 64,
+        "start": 525,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/stats",
+        "type": "fetch",
+        "transfer": 4524,
+        "enc": 4224,
+        "dec": 27664,
+        "dur": 74,
+        "start": 633,
+        "rt": 40
+      },
+      {
+        "name": "/api/v1/videos",
+        "type": "fetch",
+        "transfer": 12462,
+        "enc": 12162,
+        "dec": 116899,
+        "dur": 197,
+        "start": 642,
+        "rt": 177
+      },
+      {
+        "name": "/api/v1/home/summary",
+        "type": "fetch",
+        "transfer": 4777,
+        "enc": 4477,
+        "dec": 27908,
+        "dur": 102,
+        "start": 643,
+        "rt": 83
+      },
+      {
+        "name": "/api/v1/events",
+        "type": "fetch",
+        "transfer": 314,
+        "enc": 14,
+        "dec": 14,
+        "dur": 69,
+        "start": 848,
+        "rt": 45
+      },
+      {
+        "name": "/assets/data/difficulty.json?t=1798684593081",
+        "type": "fetch",
+        "transfer": 21383,
+        "enc": 21083,
+        "dec": 21083,
+        "dur": 81,
+        "start": 852,
+        "rt": 40
+      },
+      {
+        "name": "/media/videos/v_81e0e97c67b7/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 41556,
+        "dec": 41556,
+        "dur": 1,
+        "start": 987,
+        "rt": 0
+      },
+      {
+        "name": "/media/videos/v_03a59ab9ca79/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 53462,
+        "dec": 53462,
+        "dur": 1,
+        "start": 1671,
+        "rt": 0
+      },
+      {
+        "name": "/media/videos/v_ba2bd1a712f0/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 43121,
+        "dec": 43121,
+        "dur": 2,
+        "start": 1671,
+        "rt": 1
+      },
+      {
+        "name": "/media/videos/v_2f48e8e3eacf/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 54789,
+        "dec": 54789,
+        "dur": 2,
+        "start": 1672,
+        "rt": 1
+      },
+      {
+        "name": "/media/videos/v_18afc610436b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 58223,
+        "dec": 58223,
+        "dur": 3,
+        "start": 1672,
+        "rt": 1
+      },
+      {
+        "name": "/media/videos/v_7b654160993b/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 61699,
+        "dec": 61699,
+        "dur": 3,
+        "start": 1673,
+        "rt": 1
+      },
+      {
+        "name": "/media/seed/ai-risks/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 34229,
+        "dec": 34229,
+        "dur": 3,
+        "start": 1673,
+        "rt": 2
+      },
+      {
+        "name": "/media/seed/how-language-works/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 36488,
+        "dec": 36488,
+        "dur": 3,
+        "start": 1673,
+        "rt": 2
+      },
+      {
+        "name": "/media/seed/power-of-listening/cover.jpg?access_token=REDACTED",
+        "type": "img",
+        "transfer": 0,
+        "enc": 15233,
+        "dec": 15233,
+        "dur": 3,
+        "start": 1674,
+        "rt": 2
+      }
+    ]
+  }
+]

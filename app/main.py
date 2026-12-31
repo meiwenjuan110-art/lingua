@@ -79,18 +79,25 @@ class _ProtectedMediaStaticFiles(StaticFiles):
         from app.services import auth_service, media_access
 
         is_public = media_access.is_public_media(path)
+        share_cover = False
         if not is_public:
             request = Request(scope)
             token = token_from_headers(request.headers, request.query_params, allow_query=True)
-            if not token:
-                return JSONResponse({"detail": "请先登录"}, status_code=401)
             db = get_session_factory()()
             try:
-                user = auth_service.user_from_token(db, token)
-                if user is None:
-                    return JSONResponse({"detail": "登录已失效，请重新登录"}, status_code=401)
-                if not media_access.can_access_media(db, user, path):
-                    return JSONResponse({"detail": "文件不存在或无权访问"}, status_code=404)
+                # 公开分享课程的封面（仅 cover.jpg）允许匿名访客访问，与 /api/v1/share/lesson/{id} 口径一致；
+                # 课程视频 / 切片 / 字幕等私有资源仍走下面的登录 + 所有权校验。
+                if media_access.is_public_share_cover(db, path):
+                    is_public = True
+                    share_cover = True
+                else:
+                    if not token:
+                        return JSONResponse({"detail": "请先登录"}, status_code=401)
+                    user = auth_service.user_from_token(db, token)
+                    if user is None:
+                        return JSONResponse({"detail": "登录已失效，请重新登录"}, status_code=401)
+                    if not media_access.can_access_media(db, user, path):
+                        return JSONResponse({"detail": "文件不存在或无权访问"}, status_code=404)
             finally:
                 db.close()
         response = await super().get_response(path, scope)
@@ -100,9 +107,11 @@ class _ProtectedMediaStaticFiles(StaticFiles):
         # 句子切片/单词音频可能被重新生成覆盖（字幕编辑后重切片、重新合成），因此保留 1 天
         # 普通 max-age（允许浏览器/私有缓存复用，重听几乎零等待）；只对确定不会变的路径加
         # immutable。Cloudflare 只对 public 素材缓存，私有仍 private（同用户浏览器本地缓存）。
-        response.headers["Cache-Control"] = (
-            "public, max-age=86400" if is_public else "private, max-age=86400"
-        )
+        if is_public:
+            # 分享封面可能在课程撤回公开后失效，给较短的公共缓存时间；演示素材/共享音频仍缓存 1 天。
+            response.headers["Cache-Control"] = "public, max-age=600" if share_cover else "public, max-age=86400"
+        else:
+            response.headers["Cache-Control"] = "private, max-age=86400"
         return response
 
 

@@ -44,6 +44,18 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
+def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """Resolve the signed-in user when a valid session exists; anonymous visitors get ``None``.
+
+    Used by endpoints that must work without login (e.g. public share tracking) but still want to
+    attribute the action to a user when a token/cookie is present. Never raises 401.
+    """
+    token = extract_request_token(request)
+    if not token:
+        return None
+    return auth_service.user_from_token(db, token)
+
+
 def require_admin(user: User = Depends(get_current_user)) -> User:
     if (user.role or "user") != "admin":
         raise HTTPException(403, "需要管理员权限")

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
-from app.deps import get_current_user, require_admin
+from app.deps import get_current_user, get_optional_user, require_admin
 from app.models import AppEvent, JourneySession, Video, User
 from app.schemas import EventBatchRequest, ShareTrackRequest
 from app.services import access, events as events_service, journey as journey_service, serializers, srs
@@ -395,8 +395,9 @@ def share_lesson(
 def track_share(
     payload: ShareTrackRequest,
     db: Session = Depends(get_db),
-    user: User | None = Depends(get_current_user),
+    user: User | None = Depends(get_optional_user),
 ) -> dict:
+    """Record a share-page open. Anonymous visitors are allowed (``user_id`` stays NULL)."""
     events_service.safe_log(
         db,
         user.id if user else None,

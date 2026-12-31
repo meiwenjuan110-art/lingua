@@ -1,0 +1,415 @@
+{
+  "endpoints": {
+    "/api/v1/videos": {
+      "status": 200,
+      "resp_bytes": 116899,
+      "median_ms": 121.1,
+      "queries_per_request": 138.0,
+      "distinct_sql_patterns": 9,
+      "top_repeated": [
+        {
+          "count_per_req": 123.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        },
+        {
+          "count_per_req": 3.3,
+          "sql": "SELECT video_words.id, video_words.video_id, video_words.term, video_words.term_key, video_words.item_type, video_words.ipa, video_words.meaning_zh, video_words.en_def, video_words.usage_pattern, video_words.pos, video_w"
+        },
+        {
+          "count_per_req": 3.3,
+          "sql": "SELECT word_details.id AS word_details_id, word_details.term_key AS word_details_term_key, word_details.term AS word_details_term, word_details.item_type AS word_details_item_type, word_details.source AS word_details_sou"
+        },
+        {
+          "count_per_req": 3.0,
+          "sql": "SELECT confusable_cache.term_key, confusable_cache.version, confusable_cache.payload, confusable_cache.created_at, confusable_cache.updated_at FROM confusable_cache WHERE confusable_cache.term_key = ?"
+        }
+      ],
+      "db_time_ms_per_request": 59.2
+    },
+    "/api/v1/home/summary": {
+      "status": 200,
+      "resp_bytes": 27908,
+      "median_ms": 39.5,
+      "queries_per_request": 12.0,
+      "distinct_sql_patterns": 10,
+      "top_repeated": [
+        {
+          "count_per_req": 3.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        }
+      ],
+      "db_time_ms_per_request": 7.8
+    },
+    "/api/v1/stats": {
+      "status": 200,
+      "resp_bytes": 27664,
+      "median_ms": 28.1,
+      "queries_per_request": 8.0,
+      "distinct_sql_patterns": 7,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT videos.id AS videos_id, videos.title AS videos_title, videos.subtitle AS videos_subtitle, videos.description AS videos_description, videos.source_name AS videos_source_name, videos.source_url AS videos_source_url,"
+        }
+      ],
+      "db_time_ms_per_request": 4.0
+    },
+    "/api/v1/series": {
+      "status": 200,
+      "resp_bytes": 27659,
+      "median_ms": 16.5,
+      "queries_per_request": 3.0,
+      "distinct_sql_patterns": 3,
+      "top_repeated": [
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT videos.id AS videos_id, videos.title AS videos_title, videos.subtitle AS videos_subtitle, videos.description AS videos_description, videos.source_name AS videos_source_name, videos.source_url AS videos_source_url,"
+        }
+      ],
+      "db_time_ms_per_request": 1.3
+    },
+    "/api/v1/videos/v_demo_language": {
+      "status": 200,
+      "resp_bytes": 121030,
+      "median_ms": 142.4,
+      "queries_per_request": 9.0,
+      "distinct_sql_patterns": 8,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT videos.id, videos.title, videos.subtitle, videos.description, videos.source_name, videos.source_url, videos.source_type, videos.input_mode, videos.status, videos.progress, videos.stage, videos.error, videos.origin"
+        }
+      ],
+      "db_time_ms_per_request": 7.9
+    },
+    "/api/v1/videos/v_de56c0bf6c1b": {
+      "status": 200,
+      "resp_bytes": 448427,
+      "median_ms": 1003.4,
+      "queries_per_request": 9.0,
+      "distinct_sql_patterns": 8,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT videos.id, videos.title, videos.subtitle, videos.description, videos.source_name, videos.source_url, videos.source_type, videos.input_mode, videos.status, videos.progress, videos.stage, videos.error, videos.origin"
+        }
+      ],
+      "db_time_ms_per_request": 7.2
+    },
+    "/api/v1/videos/v_00a24fd1d8c0": {
+      "status": 200,
+      "resp_bytes": 453205,
+      "median_ms": 796.0,
+      "queries_per_request": 9.0,
+      "distinct_sql_patterns": 8,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT videos.id, videos.title, videos.subtitle, videos.description, videos.source_name, videos.source_url, videos.source_type, videos.input_mode, videos.status, videos.progress, videos.stage, videos.error, videos.origin"
+        }
+      ],
+      "db_time_ms_per_request": 9.6
+    },
+    "/api/v1/videos/v_db65b7c6ee31": {
+      "status": 200,
+      "resp_bytes": 229206,
+      "median_ms": 241.3,
+      "queries_per_request": 9.0,
+      "distinct_sql_patterns": 8,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT journey_sessions.id AS journey_sessions_id, journey_sessions.user_id AS journey_sessions_user_id, journey_sessions.video_id AS journey_sessions_video_id, journey_sessions.level AS journey_sessions_level, journey_s"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT videos.id, videos.title, videos.subtitle, videos.description, videos.source_name, videos.source_url, videos.source_type, videos.input_mode, videos.status, videos.progress, videos.stage, videos.error, videos.origin"
+        }
+      ],
+      "db_time_ms_per_request": 7.4
+    },
+    "/api/v1/wordbook": {
+      "status": 200,
+      "resp_bytes": 293872,
+      "median_ms": 118.8,
+      "queries_per_request": 5.0,
+      "distinct_sql_patterns": 5,
+      "top_repeated": [
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT word_recordings.entry_id, word_recordings.id, word_recordings.file_path, word_recordings.mime, word_recordings.duration_ms, word_recordings.size_bytes, word_recordings.created_at FROM word_recordings WHERE word_re"
+        }
+      ],
+      "db_time_ms_per_request": 3.1
+    },
+    "/api/v1/wordbook?limit=20": {
+      "status": 200,
+      "resp_bytes": 38183,
+      "median_ms": 30.1,
+      "queries_per_request": 5.0,
+      "distinct_sql_patterns": 5,
+      "top_repeated": [
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT word_recordings.entry_id, word_recordings.id, word_recordings.file_path, word_recordings.mime, word_recordings.duration_ms, word_recordings.size_bytes, word_recordings.created_at FROM word_recordings WHERE word_re"
+        }
+      ],
+      "db_time_ms_per_request": 2.4
+    },
+    "/api/v1/review/daily-plan": {
+      "status": 200,
+      "resp_bytes": 418,
+      "median_ms": 42.2,
+      "queries_per_request": 14.0,
+      "distinct_sql_patterns": 9,
+      "top_repeated": [
+        {
+          "count_per_req": 4.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT review_states.entry_id AS review_states_entry_id FROM review_states WHERE review_states.entry_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?"
+        },
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT review_states.id AS review_states_id, review_states.user_id AS review_states_user_id, review_states.entry_id AS review_states_entry_id, review_states.learning_state AS review_states_learning_state, review_states.i"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        }
+      ],
+      "db_time_ms_per_request": 6.4
+    },
+    "/api/v1/review/schedule": {
+      "status": 200,
+      "resp_bytes": 81,
+      "median_ms": 18.4,
+      "queries_per_request": 6.0,
+      "distinct_sql_patterns": 5,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT review_states.entry_id AS review_states_entry_id FROM review_states WHERE review_states.entry_id IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?"
+        }
+      ],
+      "db_time_ms_per_request": 1.9
+    },
+    "/api/v1/words/detail?term=example": {
+      "status": 200,
+      "resp_bytes": 6094,
+      "median_ms": 33.7,
+      "queries_per_request": 9.0,
+      "distinct_sql_patterns": 8,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT video_words.id AS video_words_id, video_words.video_id AS video_words_video_id, video_words.term AS video_words_term, video_words.term_key AS video_words_term_key, video_words.item_type AS video_words_item_type, v"
+        }
+      ],
+      "db_time_ms_per_request": 16.0
+    },
+    "/api/v1/words/detail?term=abandon": {
+      "status": 200,
+      "resp_bytes": 6196,
+      "median_ms": 97.1,
+      "queries_per_request": 10.0,
+      "distinct_sql_patterns": 8,
+      "top_repeated": [
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT wordbook_entries.id AS wordbook_entries_id, wordbook_entries.user_id AS wordbook_entries_user_id, wordbook_entries.term AS wordbook_entries_term, wordbook_entries.lemma AS wordbook_entries_lemma, wordbook_entries."
+        },
+        {
+          "count_per_req": 2.0,
+          "sql": "SELECT video_words.id AS video_words_id, video_words.video_id AS video_words_video_id, video_words.term AS video_words_term, video_words.term_key AS video_words_term_key, video_words.item_type AS video_words_item_type, v"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        }
+      ],
+      "db_time_ms_per_request": 72.5
+    },
+    "/api/v1/words/quick?terms=example,abandon": {
+      "status": 422,
+      "resp_bytes": 154,
+      "median_ms": 8.3,
+      "queries_per_request": 2.0,
+      "distinct_sql_patterns": 2,
+      "top_repeated": [
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        }
+      ],
+      "db_time_ms_per_request": 0.9
+    },
+    "/api/v1/auth/me": {
+      "status": 200,
+      "resp_bytes": 296,
+      "median_ms": 9.9,
+      "queries_per_request": 2.0,
+      "distinct_sql_patterns": 2,
+      "top_repeated": [
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT auth_tokens.id AS auth_tokens_id, auth_tokens.user_id AS auth_tokens_user_id, auth_tokens.token_hash AS auth_tokens_token_hash, auth_tokens.created_at AS auth_tokens_created_at, auth_tokens.expires_at AS auth_toke"
+        },
+        {
+          "count_per_req": 1.0,
+          "sql": "SELECT users.id, users.email, users.phone, users.password_hash, users.nickname, users.avatar_url, users.role, users.status, users.wechat_openid, users.wechat_unionid, users.prefs, users.created_at, users.updated_at, user"
+        }
+      ],
+      "db_time_ms_per_request": 0.9
+    },
+    "/api/v1/meta": {
+      "status": 200,
+      "resp_bytes": 3796,
+      "median_ms": 24.4,
+      "queries_per_request": 0.0,
+      "distinct_sql_patterns": 0,
+      "top_repeated": [],
+      "db_time_ms_per_request": 0.0
+    }
+  },
+  "profiles": {
+    "video_big": "         26765345 function calls (26764424 primitive calls) in 17.067 seconds\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        5    0.005    0.001   16.900    3.380 C:\\lingua-video\\app\\routers\\videos.py:286(get_video)\n        5    0.049    0.010   15.911    3.182 C:\\lingua-video\\app\\services\\sentence_view.py:25(build_sentence_payloads)\n     1725    0.594    0.000   15.414    0.009 C:\\lingua-video\\app\\services\\collocations.py:265(sentence_annotations)\n    63745    1.624    0.000   12.299    0.000 C:\\lingua-video\\app\\services\\collocations.py:95(_tokens)\n    30930    0.289    0.000   11.962    0.000 C:\\lingua-video\\app\\services\\collocations.py:247(_find_phrase_occurrences)\n   523620    1.192    0.000    9.671    0.000 C:\\lingua-video\\app\\services\\collocations.py:85(_token_info)\n   705165    1.513    0.000    6.675    0.000 C:\\lingua-video\\app\\services\\lexicon.py:332(lemmatize)\n   671340    1.179    0.000    3.361    0.000 C:\\lingua-video\\app\\services\\lexicon.py:265(morph_base_candidates)\n  1376505    1.916    0.000    3.346    0.000 C:\\lingua-video\\app\\services\\textutil.py:89(normalize_token)\n   523620    1.074    0.000    3.334    0.000 C:\\lingua-video\\app\\services\\collocations.py:30(_pos_tag)\n     2030    0.019    0.000    1.146    0.001 C:\\lingua-video\\app\\services\\audio.py:377(serialize_audio)\n     2030    0.013    0.000    1.009    0.000 C:\\lingua-video\\app\\services\\audio.py:348(audio_info)\n     4060    0.021    0.000    0.995    0.000 C:\\lingua-video\\app\\services\\audio.py:328(_lookup_cached)\n     1725    0.076    0.000    0.832    0.000 C:\\lingua-video\\app\\services\\collocations.py:160(_key_phrase_spans)\n      550    0.014    0.000    0.801    0.001 C:\\lingua-video\\app\\services\\serializers.py:189(word_to_dict)",
+    "videos_list": "         407035 function calls (397258 primitive calls) in 1.398 seconds\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        5    0.018    0.004    1.293    0.259 C:\\lingua-video\\app\\routers\\videos.py:104(list_videos)",
+    "wordbook": "         970943 function calls (970216 primitive calls) in 1.290 seconds\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        5    0.006    0.001    1.151    0.230 C:\\lingua-video\\app\\routers\\wordbook.py:37(list_wordbook)\n      620    0.020    0.000    0.991    0.002 C:\\lingua-video\\app\\services\\serializers.py:227(entry_to_dict)\n     1805    0.018    0.000    0.926    0.001 C:\\lingua-video\\app\\services\\audio.py:377(serialize_audio)\n     1805    0.010    0.000    0.788    0.000 C:\\lingua-video\\app\\services\\audio.py:348(audio_info)\n     3610    0.018    0.000    0.777    0.000 C:\\lingua-video\\app\\services\\audio.py:328(_lookup_cached)\n      620    0.010    0.000    0.546    0.001 C:\\lingua-video\\app\\services\\audio.py:403(attach_confusable_audio)\n     4795    0.023    0.000    0.339    0.000 C:\\lingua-video\\app\\services\\audio.py:57(_file_ready)\n     3610    0.015    0.000    0.329    0.000 C:\\lingua-video\\app\\services\\audio.py:266(_index_get)\n     3610    0.015    0.000    0.295    0.000 C:\\lingua-video\\app\\services\\audio.py:184(_load_index)\n     3610    0.007    0.000    0.109    0.000 C:\\lingua-video\\app\\config.py:111(audio_words_path)",
+    "home_summary": "         152089 function calls (151066 primitive calls) in 0.270 seconds\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        5    0.000    0.000    0.209    0.042 C:\\lingua-video\\app\\routers\\analytics.py:230(home_summary)\n        5    0.000    0.000    0.185    0.037 C:\\lingua-video\\app\\services\\srs.py:563(short_plan)\n        5    0.002    0.000    0.185    0.037 C:\\lingua-video\\app\\services\\srs.py:525(get_or_create_daily_plan)\n        5    0.003    0.001    0.095    0.019 C:\\lingua-video\\app\\services\\srs.py:418(_compute_daily_plan)\n     10/5    0.000    0.000    0.063    0.013 <sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>:1(commit)"
+  }
+}

@@ -25,6 +25,23 @@ def is_public_media(path: str) -> bool:
     return clean.startswith("seed/") or clean.startswith("audio/")
 
 
+def is_public_share_cover(db: Session, path: str) -> bool:
+    """Whether ``path`` is the cover image of a publicly shareable lesson (BUG-03).
+
+    Only ``videos/{id}/cover.jpg`` qualifies, and only when the lesson is ready and exposed by the
+    public share endpoint (``is_demo`` / ``is_shared`` / ``shared_approved``). Everything else under
+    the lesson folder (video, clips, subtitles) stays behind the login + ownership guard.
+    """
+    clean = _normalize_media_path(path)
+    parts = clean.split("/")
+    if len(parts) != 3 or parts[0] != "videos" or parts[2].lower() != "cover.jpg":
+        return False
+    video = db.get(Video, parts[1])
+    if video is None or video.status != "ready":
+        return False
+    return bool(video.is_demo or video.is_shared or video.shared_approved)
+
+
 def can_access_media(db: Session, user: User | None, path: str) -> bool:
     clean = _normalize_media_path(path)
     if is_public_media(clean):

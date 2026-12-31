@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T10:40:27",
+  "generated_at": "2026-12-31T10:43:57",
   "categories": [
     {
       "id": "00-总览",
@@ -227,6 +227,20 @@
       "size": 27238,
       "mtime": "2026-12-31 10:37",
       "words": 5733,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 精听工坊 · 性能基线与优化路线（v0.1）",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-性能基线与优化路线-v0.1.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-%E6%80%A7%E8%83%BD%E5%9F%BA%E7%BA%BF%E4%B8%8E%E4%BC%98%E5%8C%96%E8%B7%AF%E7%BA%BF-v0.1.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 服务端本身很快，首屏慢在三件事上：本机 HTML 2–12ms、已缓存单词语音 12–14ms、句切片音频 Range TTFB 16–22ms；但（a）首屏静态资源 CSS 171KB + JS 190KB 完全",
+      "size": 39842,
+      "mtime": "2026-12-31 10:43",
+      "words": 8274,
       "indexable": true
     },
     {
