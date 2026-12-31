@@ -195,6 +195,23 @@
   .bd-actions .b-accept{background:#16a34a}.bd-actions .b-note{background:#2563eb}
   .bd-ack{font-size:11px;color:#065f46;margin-left:auto}
   .bd-source{font-size:10.5px;color:#1d4ed8;text-decoration:none}
+  .head-btn{background:#fbbf24;color:#3b2a14;border:2px solid #b45309;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #7a4e22}
+  .head-btn:hover{background:#fcd34d}
+  .head-btn b{background:#b45309;color:#fff;border-radius:999px;padding:1px 6px;margin-left:4px;font-size:11px}
+  .rd-block.history{margin-top:10px;border-top:2px dashed #d6c3a1;padding-top:8px}
+  .history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:8px;max-height:340px;overflow:auto;padding-right:4px}
+  .history-item{background:#fff;border:1.5px solid #e5c98b;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#4b5563}
+  .history-item .hi-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+  .history-item .hi-name{font-weight:800;color:#3b2a14;font-size:12.5px}
+  .history-item .hi-badge{font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px}
+  .hi-badge.boss{background:#fef3c7;color:#92400e}.hi-badge.lead{background:#dbeafe;color:#1d4ed8}
+  .hi-badge.accept{background:#dcfce7;color:#166534}.hi-badge.reject{background:#ffedd5;color:#9a3412}.hi-badge.note{background:#e0e7ff;color:#3730a3}
+  .history-item .hi-msg{background:#fffbeb;border-left:3px solid #f59e0b;border-radius:6px;padding:5px 7px;color:#7a2e00;font-weight:700;line-height:1.4}
+  .history-item .hi-sum{margin-top:5px;line-height:1.45;color:#4b5563}
+  .history-item .hi-meta{margin-top:5px;font-size:10.5px;color:#8a5a2b;line-height:1.45}
+  .history-item .hi-btn{margin-top:6px;background:#1e3a8a;color:#fff;border:0;border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer}
+  .report-desk.flash{animation:deskFlash 1.3s ease}
+  @keyframes deskFlash{0%,100%{box-shadow:none}20%,60%{box-shadow:0 0 0 4px #fbbf24}}
   @media(max-width:860px){.amenities{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -205,6 +222,7 @@
     <span>老板：<b style="color:#ffd166">大虎虎</b></span>
     <span>老大：AI 调度</span>
     <span id="updated">加载中…</span>
+    <button class="head-btn" onclick="jumpToReports()" title="查看待审批与已审批的全部汇报情况">📥 汇报情况 <b id="reportCount">0</b></button>
     <a class="nav" href="/">← Agent Hub</a>
     <a class="nav" href="/docs">文档库</a>
   </div>
@@ -654,6 +672,7 @@ function reviewControls(ag){
   </div>`;
 }
 async function submitReview(id, action, btn){
+  if (btn && btn.disabled) return;
   const msg = (DRAFTS[id] || "").trim();
   if (btn) btn.disabled = true;
   try {
@@ -666,7 +685,7 @@ async function submitReview(id, action, btn){
     if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP " + r.status));
     DRAFTS[id] = "";
     openDecor("notice", action === "accept"
-      ? "✅ 已验收通过：" + j.agent + " 离开老板工位，回到座位"
+      ? "✅ 已验收通过：" + j.agent + " 离开汇报工位回到座位（汇报已归档，可在下方「历史汇报情况」查看）"
       : action === "reject"
         ? "🔧 已打回返工：" + j.agent + " 返回工位继续处理"
         : "💬 批注已记入 " + j.agent + " 的运行日志");
@@ -757,11 +776,44 @@ function renderReportDesk(bossRs, leadRs){
     <div class="rd-head"><span>${title}</span><span style="font-size:11px;font-weight:400;color:#6b5233">${sub}</span></div>
     ${rs.length ? `<div class="report-cards">${rs.map(reportCard).join("")}</div>` : `<div class="rd-empty">${empty}</div>`}
   </div>`;
+  const hist = (STATE.report_history || []).slice().reverse();
+  const countEl = document.getElementById("reportCount");
+  if (countEl) countEl.textContent = String(bossRs.length + leadRs.length + hist.length);
+  const histItems = hist.map(h => {
+    const tid = h.tasks || [];
+    const tLine = tid.length ? "#" + tid.join("、#") : "无关联任务";
+    const act = { accept: "✅ 验收通过", reject: "🔧 打回返工", note: "💬 批注" }[h.action] || "待审批";
+    return `<div class="history-item">
+      <div class="hi-top">
+        <span class="hi-name">${esc(h.name || h.agent_id)}</span>
+        <span class="hi-badge ${h.report_to === "boss" ? "boss" : "lead"}">${h.report_to === "boss" ? "🐯 大虎虎" : "🦉 猫头鹰"}</span>
+        <span class="hi-badge ${esc(h.action || "pending")}">${act}</span>
+        ${h.rating_avg != null ? `<span class="m-score">五方 ${esc(h.rating_avg)}</span>` : ""}
+      </div>
+      <div class="hi-msg">${esc(h.report_msg || "（无汇报语）")}</div>
+      ${h.summary ? `<div class="hi-sum">${esc(h.summary.length > 260 ? h.summary.slice(0, 260) + "…" : h.summary)}</div>` : ""}
+      <div class="hi-meta">📌 ${esc(tLine)} · ${esc((h.at || "").replace("T", " ").slice(0, 16))}${h.approver ? " · " + esc(h.approver) : ""}${h.message ? "：「" + esc(h.message) + "」" : ""}</div>
+      ${h.agent_id ? `<button class="hi-btn" onclick="openAgent('${esc(h.agent_id)}')">查看完整汇报与日志 ›</button>` : ""}
+    </div>`;
+  }).join("");
   desk.innerHTML =
     block("boss", "📥 老板大虎虎 · 版本/上线审批台", `${bossRs.length} 条待老板决策 · 仅新版本上线 / 版本方案`, bossRs,
       "暂无版本级汇报 · 只有新版本上线或版本方案才来大虎虎工位")
     + block("lead", "🦉 老大猫头鹰 · 日常验收台", `${leadRs.length} 条待老大验收 · 其余全部任务`, leadRs,
-      "暂无待老大验收的日常汇报");
+      "暂无待老大验收的日常汇报")
+    + `<div class="rd-block history">
+        <div class="rd-head"><span>📋 已审批 / 历史汇报情况</span><span style="font-size:11px;font-weight:400;color:#6b5233">共 ${hist.length} 条 · 点「查看完整汇报与日志」可看全部内容</span></div>
+        ${hist.length ? `<div class="history-list">${histItems}</div>` : `<div class="rd-empty">暂无已审批汇报记录</div>`}
+      </div>`;
+}
+function jumpToReports(){
+  closeModal();
+  const el = document.getElementById("reportDesk");
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
 }
 
 let STATE = { agents: [], updated_at: "-" };
@@ -814,11 +866,17 @@ function drawModal(){
       <div class="m-sub">${ag.started_at ? "开始 " + ag.started_at.replace("T", " ").slice(5, 16) : ""}${ag.finished_at ? " · 完成 " + ag.finished_at.replace("T", " ").slice(5, 16) : ""}</div>
       ${ag.summary ? `<div style="font-size:13px;color:#cbd5e1">${esc(ag.summary)}</div>` : ""}
     </div>`;
-  if (ag.reporting === true || ag.status === "reporting"){
+  const pending = isReporting(ag);
+  const rv = ag.review || {};
+  if (pending || ag.report_msg || ag.last_report || rv.action){
+    const targetName = (rv.report_to || reportTarget(ag)) === "boss" ? "老板大虎虎" : "老大猫头鹰";
+    const actTxt = { accept: "✅ 验收通过", reject: "🔧 打回返工", note: "💬 批注" }[rv.action] || "";
     html += `<div class="m-sec" style="background:#fffbeb;color:#3b2a14;border-radius:10px;padding:10px 12px">
-      <h3 style="color:#b45309">📥 ${reportTarget(ag) === "boss" ? "老板大虎虎" : "老大猫头鹰"}审批 · ${esc(ag.name)} 的汇报</h3>
-      <div style="font-size:13px;font-weight:700;line-height:1.45">${esc(ag.report_msg || ("老板，#" + (ag.tasks || []).join("、") + " 已交付，请过目！"))}</div>
-      ${reviewControls(ag)}
+      <h3 style="color:#b45309">📥 ${pending ? targetName + "审批 · " + esc(ag.name) + " 的汇报" : esc(ag.name) + " 的汇报情况"}</h3>
+      <div style="font-size:13px;font-weight:700;line-height:1.45">${esc(ag.report_msg || ag.last_report || ("#" + (ag.tasks || []).join("、") + " 已交付，请过目！"))}</div>
+      ${ag.summary ? `<div style="font-size:12px;margin-top:6px;color:#4b5563;line-height:1.45">交付摘要：${esc(ag.summary)}</div>` : ""}
+      ${rv.action ? `<div style="font-size:11.5px;margin-top:6px;color:#065f46">${esc(rv.by || targetName)} ${actTxt} · ${esc(String(rv.at || "").replace("T", " ").slice(0, 16))}${rv.message ? "：「" + esc(rv.message) + "」" : ""}</div>` : ""}
+      ${pending ? reviewControls(ag) : ""}
     </div>`;
   }
   const tids = ag.tasks || [];

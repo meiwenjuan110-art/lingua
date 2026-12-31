@@ -128,6 +128,31 @@ def save_registry(reg):
     os.replace(tmp, REGISTRY)
 
 
+def build_history(reg):
+    """Return persisted report history, falling back to synthesized records from reviewed agents."""
+    hist = reg.get("report_history")
+    if isinstance(hist, list) and hist:
+        return hist
+    out = []
+    for ag in reg.get("agents", []):
+        rv = ag.get("review")
+        msg = ag.get("report_msg") or ag.get("last_report")
+        if not rv and not msg:
+            continue
+        out.append({
+            "agent_id": ag.get("id"), "name": ag.get("name"), "role": ag.get("role"),
+            "report_to": (rv or {}).get("report_to") or ag.get("report_to") or "lead",
+            "report_msg": msg or "", "summary": ag.get("summary") or "",
+            "tasks": ag.get("tasks") or [],
+            "action": (rv or {}).get("action") or "pending",
+            "approver": (rv or {}).get("by") or "待审批",
+            "message": (rv or {}).get("message") or "",
+            "at": (rv or {}).get("at") or "",
+            "logs_tail": (ag.get("logs") or [])[-4:],
+        })
+    return out[-60:]
+
+
 def parse_briefing():
     """Extract the latest product version and changelog from the version roadmap doc."""
     path = os.path.join(DOCS_DIR, "00-总览", "LINGUA-版本规划.md")
@@ -271,6 +296,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "agents": reg.get("agents", []),
                 "ratings": load_ratings(),
                 "tasks": fetch_tasks(),
+                "report_history": build_history(reg),
             }
             self._send(200, json.dumps(state, ensure_ascii=False), "application/json")
             return
@@ -355,6 +381,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 verb = {"accept": "验收通过", "reject": "打回返工", "note": "批注"}[action]
                 target = "boss" if ag.get("report_to") == "boss" else "lead"
                 approver = "老板大虎虎" if target == "boss" else "老大猫头鹰"
+                if action in ("accept", "reject") and not (ag.get("reporting") is True or ag.get("status") == "reporting"):
+                    self._send(200, json.dumps({"ok": False, "error": "already_reviewed",
+                                                "agent": ag.get("name")}, ensure_ascii=False), "application/json")
+                    return
+                report_msg_before = ag.get("report_msg") or ""
                 logs = ag.setdefault("logs", [])
                 logs.append(f"{now} {approver}{verb}" + (f"：{message}" if message else ""))
                 ag["review"] = {
@@ -364,6 +395,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "at": datetime.now().isoformat(timespec="seconds"),
                     "message": message,
                 }
+                ratings = load_ratings()
+                rt = next((e for e in (ratings.get("entries") or [])
+                           if e.get("agent") == ag.get("name")), None)
+                hist = list(reg.get("report_history") or [])
+                hist.append({
+                    "agent_id": ag.get("id"), "name": ag.get("name"), "role": ag.get("role"),
+                    "report_to": target, "report_msg": report_msg_before,
+                    "summary": ag.get("summary") or "", "tasks": list(ag.get("tasks") or []),
+                    "rating_avg": rt.get("avg") if rt else None,
+                    "action": action, "approver": approver, "message": message,
+                    "at": datetime.now().isoformat(timespec="seconds"),
+                    "logs_tail": list(logs)[-4:],
+                })
+                reg["report_history"] = hist[-80:]
                 if action == "accept":
                     ag["reporting"] = False
                     ag["status"] = "done"
