@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LINGUA 办公室 · 工位图</title>
+<style>
+  :root{--bg:#131a2a;--panel:#1d2742;--line:#33456f;--txt:#f1f5f9;--dim:#9fb0d0;--accent:#ffd166;--ok:#34d399;--run:#fbbf24;--warn:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#27355a,#131a2a 70%);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1px solid #2a3a5f;position:sticky;top:0;background:rgba(19,26,42,.95);z-index:9}
+  h1{margin:0;font-size:19px}
+  h1 span{color:var(--accent)}
+  .head-right{display:flex;align-items:center;gap:14px;color:var(--dim);font-size:12px;flex-wrap:wrap}
+  a.nav{color:#7dd3fc;text-decoration:none}
+  main{max-width:1180px;margin:0 auto;padding:18px 18px 50px}
+  /* 卡通办公室 */
+  .office{position:relative;border:8px solid #0b1220;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45);background:#c9935b}
+  .wall{height:74px;background:linear-gradient(#5b6b8f,#46557a);border-bottom:6px solid #34405e;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative}
+  .wall .win{width:120px;height:40px;border-radius:6px;background:linear-gradient(160deg,#9bd7ff,#5aa9e6);border:4px solid #e6edf7;box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
+  .wall .win::after{content:"";position:absolute}
+  .wall .sign{background:#fff5d6;color:#7a4a00;border-radius:8px;padding:5px 12px;font-weight:700;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+  .wall .plant{font-size:26px}
+  .boss-zone{position:relative;background:linear-gradient(#b9824b,#a8723e);border-bottom:4px dashed rgba(255,255,255,.35);padding:16px 20px 22px;display:grid;grid-template-columns:1.15fr 1fr 1.15fr;gap:14px;align-items:center}
+  .boss-desk{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .desk{position:relative;width:100%;background:linear-gradient(#e0b277,#c78f4f);border:3px solid #8a5a2b;border-radius:12px;padding:10px 12px 8px;box-shadow:0 6px 0 #7a4e22}
+  .desk .monitor{display:inline-block;background:#1e293b;color:#7dd3fc;border:3px solid #0f172a;border-radius:6px;padding:2px 8px;font:11px Consolas,monospace;min-height:26px}
+  .desk .plate{background:#fff;color:#7a2e00;font-weight:700;border-radius:6px;padding:2px 8px;font-size:12px;margin-top:6px;display:inline-block}
+  .desk .role-tag{font-size:11px;color:#5b3a12;font-weight:600}
+  .center-lead{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .boss-bubble{position:relative;background:#fff;color:#5b2b00;border-radius:14px;padding:8px 12px;font-size:12.5px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  .boss-bubble::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+  .reporters{min-height:56px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:center}
+  .reporter{display:flex;align-items:flex-end;gap:2px;animation:walkBob .55s ease-in-out infinite alternate}
+  .reporter .speech{background:#fff;color:#123;border-radius:10px;padding:4px 8px;font-size:11.5px;max-width:190px;line-height:1.4;margin-bottom:26px;box-shadow:0 3px 0 rgba(0,0,0,.18);position:relative}
+  .reporter .speech::after{content:"";position:absolute;left:10px;bottom:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+  @keyframes walkBob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)}}
+  .floor{padding:18px 20px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;background:
+    repeating-linear-gradient(90deg,#c9935b 0 60px,#bf8a50 60px 120px)}
+  .station{position:relative;background:rgba(255,255,255,.88);border:3px solid #8a5a2b;border-radius:14px;padding:10px 10px 8px;box-shadow:0 6px 0 #7a4e22;display:flex;flex-direction:column;align-items:center;min-height:190px}
+  .station .who{display:flex;align-items:center;gap:6px;font-weight:700;color:#3b2a14;font-size:13px}
+  .station .sub{font-size:11px;color:#6b5233;margin-top:1px;text-align:center;min-height:28px;line-height:1.35}
+  .status{font-size:11px;padding:1px 8px;border-radius:999px;font-weight:600}
+  .status.running{background:#fef3c7;color:#92400e}
+  .status.done{background:#d1fae5;color:#065f46}
+  .status.paused{background:#e2e8f0;color:#475569}
+  .status.idle{background:#ede9fe;color:#6d28d9}
+  .status.reporting{background:#dbeafe;color:#1d4ed8}
+  .sprite{width:66px;height:86px;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.15))}
+  .boss-tiger{width:96px;height:120px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.2))}
+  .tiger-badge{background:#fff7ed;border:2px solid #c2410c;color:#9a3412;font-weight:800;border-radius:8px;padding:1px 8px;font-size:12px}
+  .station.working .sprite{animation:typeBob .9s ease-in-out infinite alternate}
+  .station.resting .sprite{opacity:.72}
+  @keyframes typeBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+  .bubble{position:absolute;top:6px;right:6px;background:#fff;border:1px solid #d6c3a1;border-radius:9px;font-size:10.5px;padding:2px 6px;color:#5b3a12;max-width:96px;line-height:1.3;opacity:.95}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:12px;margin-top:12px;padding:0 6px}
+  .legend b{color:var(--txt)}
+  @media(max-width:860px){.floor{grid-template-columns:1fr}.boss-zone{grid-template-columns:1fr;gap:10px}}
+
+  /* 工区（同一岗位的多个 Agent 坐在一起，各有配色/配饰） */
+  .floor{grid-template-columns:repeat(2,1fr)}
+  .zone{background:rgba(255,255,255,.82);border:3px solid #8a5a2b;border-radius:16px;padding:10px 12px 12px;box-shadow:0 6px 0 #7a4e22}
+  .zone.has-working{background:rgba(255,251,235,.9)}
+  .zone-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;cursor:pointer}
+  .zone-title{font-weight:800;color:#3b2a14;font-size:14px}
+  .zone-sub{font-size:11px;color:#6b5233}
+  .zone-tag{font-size:10.5px;color:#8a5a2b;margin:1px 0 8px}
+  .seats{display:flex;flex-wrap:wrap;gap:8px}
+  .seat{position:relative;width:92px;background:rgba(255,255,255,.8);border:2px solid #c9a06a;border-radius:12px;padding:7px 4px 5px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .seat:hover{transform:translateY(-2px);box-shadow:0 5px 0 rgba(122,78,34,.45)}
+  .seat .sprite-wrap{line-height:0}
+  .seat .sprite{width:46px;height:60px;display:block;filter:drop-shadow(1.5px 2px 0 rgba(0,0,0,.15))}
+  .seat .seat-name{font-size:10.5px;font-weight:700;color:#3b2a14;margin-top:2px;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat .seat-task{font-size:9.5px;color:#6b5233;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat .acc{position:absolute;top:4px;left:5px;font-size:13px;line-height:1}
+  .seat .dotx{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#94a3b8}
+  .seat .dotx.running{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25);animation:pulse 1.2s ease-in-out infinite}
+  .seat .dotx.reporting{background:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+  .seat .dotx.done{background:#10b981}
+  .seat .dotx.paused{background:#64748b}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .seat.running{border-color:#f59e0b;background:#fffbea}
+  .seat.running .sprite-wrap{animation:typeBob .9s ease-in-out infinite alternate}
+  .seat.reporting{border-color:#3b82f6;background:#eff6ff}
+  .seat.done{opacity:.9}
+  .seat.paused{opacity:.75}
+  /* 点击工位/汇报气泡 → 运行日志弹窗 */
+  .station{cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .station:hover{transform:translateY(-2px);box-shadow:0 9px 0 #7a4e22}
+  .station .hint{font-size:10px;color:#8a5a2b;margin-top:2px;opacity:.85}
+  .reporter{cursor:pointer}
+  .modal-mask{position:fixed;inset:0;background:rgba(8,12,22,.62);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+  .modal-mask.open{display:flex}
+  .modal{background:#1d2742;color:#f1f5f9;border:2px solid #3b4f7d;border-radius:16px;max-width:640px;width:100%;max-height:84vh;overflow:auto;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .modal h2{margin:0 0 2px;font-size:18px}
+  .modal .m-sub{color:#9fb0d0;font-size:12px;margin-bottom:6px}
+  .modal .m-sec{margin-top:14px}
+  .modal .m-sec h3{font-size:12px;letter-spacing:.5px;color:#93c5fd;margin:0 0 6px}
+  .modal .m-chip{display:inline-block;background:#28355a;border:1px solid #3b4f7d;border-radius:999px;padding:3px 10px;font-size:12px;margin:0 6px 6px 0;cursor:pointer}
+  .modal .m-chip.on{background:#fbbf24;color:#1f2937;border-color:#fbbf24;font-weight:700}
+  .modal .log-item{position:relative;padding:0 0 10px 16px;margin-left:4px;border-left:2px solid #3b4f7d;font-size:13px}
+  .modal .log-item:before{content:"";position:absolute;left:-5px;top:4px;width:8px;height:8px;border-radius:50%;background:#60a5fa}
+  .modal .m-task{font-size:13px;padding:4px 0;border-bottom:1px dashed #33456f}
+  .modal .m-close{float:right;background:#33456f;color:#fff;border:0;border-radius:8px;padding:4px 10px;cursor:pointer}
+  .modal .m-score{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:8px;padding:2px 8px;font-size:12px;margin-left:6px}
+  .modal .m-quote{margin-top:8px;background:#28355a;border-left:3px solid #fbbf24;padding:8px 10px;border-radius:8px;font-size:13px}
+
+  /* 摸鱼状态与趣味气泡 */
+  .seat.idle,.seat.done{border-color:#c4b5fd;background:rgba(250,248,255,.9)}
+  .seat .dotx.idle,.seat .dotx.done{background:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.25)}
+  .seat.idle .sprite-wrap,.seat.done .sprite-wrap{animation:fishSway 2.4s ease-in-out infinite alternate}
+  @keyframes fishSway{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-1px)}}
+  .fish-bubble{margin-top:3px;background:#f5f3ff;border:1px dashed #c4b5fd;color:#6d28d9;border-radius:8px;padding:2px 4px;font-size:9px;line-height:1.25;max-width:86px;min-height:26px;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .25s}
+  .fish-bubble.blink{opacity:.25}
+
+  /* 办公设施：绿植 / 饮水机 / 茶水角 / 洗手间 / 公告栏 */
+  .wall .clock{background:#fffbeb;border:3px solid #94a3b8;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#334155;box-shadow:0 2px 0 rgba(0,0,0,.2);font-family:Consolas,monospace}
+  .wall .plant{display:flex;align-items:flex-end;gap:4px;font-size:24px;cursor:pointer}
+  .amenities{display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr 1.45fr;gap:12px;padding:12px 20px 18px;background:linear-gradient(#b7844d,#a9733e);border-top:4px dashed rgba(255,255,255,.3);align-items:end}
+  .amenity{position:relative;background:rgba(255,255,255,.84);border:3px solid #8a5a2b;border-radius:14px;padding:8px 10px;box-shadow:0 6px 0 #7a4e22;cursor:pointer;transition:transform .12s}
+  .amenity:hover{transform:translateY(-2px)}
+  .amenity .a-title{font-size:11px;font-weight:800;color:#3b2a14;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+  .amenity .a-sub{font-size:10px;color:#6b5233;line-height:1.35}
+  .amenity svg{display:block;margin:0 auto}
+  .dispenser{width:54px;height:66px}
+  .bubble-water{animation:waterRise 2s ease-in infinite;opacity:.8}
+  @keyframes waterRise{0%{transform:translateY(0);opacity:.15}50%{opacity:.9}100%{transform:translateY(-8px);opacity:0}}
+  .plant-row{display:flex;align-items:flex-end;justify-content:space-around;gap:2px}
+  .plant-row svg{width:42px;height:58px;animation:leafSway 3s ease-in-out infinite alternate}
+  .plant-row svg:nth-child(2){animation-delay:.7s}
+  .plant-row svg:nth-child(3){animation-delay:1.4s}
+  @keyframes leafSway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+  .wc-door{width:56px;height:62px;margin:0 auto;display:block}
+  .wc-sign{background:#0ea5e9;color:#fff;border-radius:5px;padding:1px 6px;font-size:9px;font-weight:800}
+  .notice{background:#fffbeb;border:1px solid #e7c98b;border-radius:8px;padding:6px 8px;margin-top:5px;font-size:10.5px;color:#7a4a00;min-height:36px;display:flex;align-items:center;line-height:1.35}
+  .corner-plant{position:absolute;bottom:10px;font-size:34px;pointer-events:none;opacity:.9;z-index:1}
+  .corner-plant.left{left:8px}.corner-plant.right{right:8px}
+  .decor-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2742;color:#f1f5f9;border:2px solid #fbbf24;border-radius:12px;padding:9px 16px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:min(90vw,520px)}
+  .decor-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .zone.lounge{background:linear-gradient(160deg,rgba(245,243,255,.95),rgba(255,247,229,.92));border-style:dashed}
+  .lounge-body{display:flex;flex-direction:column;gap:8px;padding:6px 4px 2px;flex:1}
+  .lounge-quote{background:#fff;border:1px dashed #c4b5fd;border-radius:10px;padding:8px 10px;font-size:13px;color:#6d28d9;font-weight:700}
+  .lounge-rank{font-size:11px;color:#7a4a00}
+  .lounge-art{font-size:26px;letter-spacing:8px;text-align:center;margin-top:auto;padding-bottom:6px}
+  @media(max-width:860px){.amenities{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>LINGUA <span>办公室</span> · 工位图</h1>
+  <div class="head-right">
+    <span>老板：<b style="color:#ffd166">大虎虎</b></span>
+    <span>老大：AI 调度</span>
+    <span id="updated">加载中…</span>
+    <a class="nav" href="/">← Agent Hub</a>
+    <a class="nav" href="/docs">文档库</a>
+  </div>
+</header>
+<main>
+  <section class="office">
+    <div class="wall">
+      <div class="win"></div>
+      <div class="sign">LINGUA · 大虎虎工作室 · 汇报请到老板工位 · 摸鱼请低调</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="clock" id="wallClock">--:--</div>
+        <div class="plant" onclick="openDecor('plant')" title="看看绿植角">🪴🌿</div>
+      </div>
+    </div>
+    <div class="boss-zone">
+      <div class="boss-desk">
+        <div class="desk" style="max-width:230px">
+          <div class="monitor">🐯 老板 · 大虎虎</div>
+          <div class="plate">🐯 大老虎 · 大虎虎 · 虎啸风生</div>
+        </div>
+        <div id="bossSprite" style="margin-top:-6px"></div>
+      </div>
+      <div class="center-lead">
+        <div class="boss-bubble">活干完了？来我工位汇报！</div>
+        <div id="reporters" class="reporters"></div>
+      </div>
+      <div class="boss-desk">
+        <div class="desk" style="max-width:230px">
+          <div class="monitor">🦉 老大 · 猫头鹰 · 调度中</div>
+          <div class="plate">LEAD · 派单 / 验收</div>
+        </div>
+        <div id="leadSprite" style="margin-top:-6px"></div>
+      </div>
+    </div>
+    <div id="floor" class="floor"></div>
+    <div class="amenities">
+      <div class="amenity" onclick="openDecor('water')" title="饮水机 · 点一下看看">
+        <div class="a-title"><span>🚰 饮水机</span><span class="a-sub">咕噜咕噜</span></div>
+        <svg class="dispenser" viewBox="0 0 54 66" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="2" width="26" height="20" rx="5" fill="#7dd3fc" stroke="#0284c7" stroke-width="2"/>
+          <path d="M15 10 h24" stroke="#bae6fd" stroke-width="2"/>
+          <rect x="16" y="21" width="22" height="5" rx="2" fill="#38bdf8"/>
+          <rect x="10" y="25" width="34" height="36" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="14" y="30" width="26" height="8" rx="2" fill="#e2e8f0"/>
+          <rect x="20" y="41" width="4" height="5" rx="1" fill="#3b82f6"/><rect x="30" y="41" width="4" height="5" rx="1" fill="#ef4444"/>
+          <rect x="23" y="46" width="8" height="3" rx="1" fill="#475569"/>
+          <path d="M22 49 h10 l-1.5 9 h-7 z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1"/>
+          <circle class="bubble-water" cx="27" cy="36" r="2" fill="#38bdf8"/>
+        </svg>
+        <div class="a-sub" style="text-align:center">补水 · 顺便摸会儿鱼</div>
+      </div>
+      <div class="amenity" onclick="openDecor('coffee')" title="茶水角 · 点一下看看">
+        <div class="a-title"><span>☕ 茶水角</span><span class="a-sub">续命区</span></div>
+        <svg class="dispenser" viewBox="0 0 54 66" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="46" width="38" height="5" rx="2" fill="#8a5a2b"/>
+          <rect x="12" y="51" width="4" height="10" fill="#7a4e22"/><rect x="38" y="51" width="4" height="10" fill="#7a4e22"/>
+          <rect x="14" y="18" width="20" height="28" rx="4" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+          <rect x="16" y="22" width="16" height="5" rx="2" fill="#475569"/>
+          <rect x="21" y="34" width="6" height="4" rx="1" fill="#fbbf24"/>
+          <rect x="18" y="41" width="12" height="4" rx="1" fill="#0f172a"/>
+          <path d="M38 38 h9 v8 a4 4 0 0 1 -4 4 h-1 a4 4 0 0 1 -4 -4 z" fill="#fff" stroke="#94a3b8" stroke-width="1.4"/>
+          <path d="M47 40 q4 1 0 5" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+          <path d="M40 36 q-2 -3 0 -6 M44 36 q-2 -3 0 -6" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <div class="a-sub" style="text-align:center">咖啡续命 · 需求别加</div>
+      </div>
+      <div class="amenity" onclick="openDecor('plant')" title="绿植角 · 点一下看看">
+        <div class="a-title"><span>🪴 绿植角</span><span class="a-sub">吸只 Bug</span></div>
+        <div class="plant-row">
+          <svg viewBox="0 0 42 58" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 36 Q8 28 10 12 Q20 14 21 36 Z" fill="#22c55e"/><path d="M21 36 Q34 28 32 12 Q22 14 21 36 Z" fill="#16a34a"/>
+            <path d="M21 36 Q18 18 21 5 Q26 18 21 36 Z" fill="#4ade80"/>
+            <path d="M11 36 h20 l-3 17 h-14 z" fill="#d97706"/><rect x="9" y="34" width="24" height="4" rx="2" fill="#f59e0b"/>
+          </svg>
+          <svg viewBox="0 0 42 58" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="21" cy="27" r="10" fill="#4ade80"/><circle cx="14" cy="33" r="7" fill="#22c55e"/><circle cx="28" cy="33" r="7" fill="#16a34a"/>
+            <circle cx="21" cy="22" r="4" fill="#86efac"/>
+            <path d="M12 40 h18 l-2 13 h-14 z" fill="#fb923c"/><rect x="10" y="38" width="22" height="4" rx="2" fill="#fdba74"/>
+          </svg>
+          <svg viewBox="0 0 42 58" xmlns="http://www.w3.org/2000/svg">
+            <rect x="17" y="8" width="8" height="32" rx="4" fill="#16a34a"/>
+            <circle cx="21" cy="8" r="4" fill="#f472b6"/>
+            <path d="M17 22 l-5 -3 M25 26 l5 -3" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 40 h18 l-2 13 h-14 z" fill="#a16207"/><rect x="10" y="38" width="22" height="4" rx="2" fill="#d97706"/>
+          </svg>
+        </div>
+      </div>
+      <div class="amenity" onclick="openDecor('wc')" title="洗手间 · 摸鱼圣地">
+        <div class="a-title"><span>🚻 洗手间</span><span class="wc-sign">摸鱼通道</span></div>
+        <svg class="wc-door" viewBox="0 0 56 62" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="4" width="44" height="56" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+          <rect x="10" y="8" width="36" height="48" rx="2" fill="#93c5fd" stroke="#475569" stroke-width="1.5"/>
+          <rect x="15" y="13" width="26" height="12" rx="2" fill="#0ea5e9"/>
+          <text x="28" y="22" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">WC</text>
+          <circle cx="40" cy="38" r="2.6" fill="#fbbf24"/>
+          <rect x="12" y="52" width="32" height="3" fill="#64748b"/>
+        </svg>
+        <div class="a-sub" style="text-align:center">带薪放空 · 限时往返</div>
+      </div>
+      <div class="amenity" onclick="openDecor('notice')" title="摸鱼公告栏">
+        <div class="a-title"><span>📋 摸鱼公告栏</span><span class="a-sub" id="fishCount">--</span></div>
+        <div class="notice" id="fishNotice">正在加载今日摸鱼风向…</div>
+        <div class="a-sub" style="margin-top:4px">摸鱼不耽误交付，交付完随便摸 😎</div>
+      </div>
+    </div>
+  </section>
+  <div class="legend">
+    <span><b>状态</b>：工作中（黄圈点头敲键盘）· 汇报中（蓝圈跑到老板工位）· 摸鱼（紫圈，轮播趣味文案）· 暂停（趴桌休息）</span>
+    <span><b>设施</b>：饮水机 · 茶水角 · 绿植角 · 洗手间 · 摸鱼公告栏（点一下有彩蛋）</span>
+    <span><b>工区</b>：同一岗位的 Agent 坐在一起，各自的配色（色相偏转）与配饰（🎧 👓 🧢 🎀 🧣 🥽 🎩）不同</span>
+    <span><b>形象</b>：老板=大老虎 · 老大=猫头鹰 · 工程师：狐狸/小熊/柴犬/猫咪/青蛙/企鹅/兔子</span>
+    <span><b>规则</b>：每个工程师完成后要到老板工位汇报，老板/老大验收后回工位；点任意工位小人或工区标题看运行日志</span>
+  </div>
+</main>
+<script>
+const ROLE_STYLE = {
+  "前端工程师":   {shirt:"#ec4899", fur:"#fb923c", light:"#ffedd5", tag:"界面与交互 / web/"},
+  "后端开发工程师":{shirt:"#2563eb", fur:"#a16207", light:"#fde68a", tag:"FastAPI / 数据 / 接口"},
+  "产品经理":     {shirt:"#f97316", fur:"#fbbf24", light:"#fff7ed", tag:"需求 / 版本 / 验收口径"},
+  "用户体验设计": {shirt:"#a855f7", fur:"#c084fc", light:"#faf5ff", tag:"走查 / 交互原型"},
+  "测试开发":     {shirt:"#10b981", fur:"#4ade80", light:"#ecfdf5", tag:"发布测试 / 回归 / GO"},
+  "代码管理进程": {shirt:"#475569", fur:"#1f2937", light:"#f8fafc", tag:"Git / 文档归档 / 发布"},
+  "性能优化设计师":{shirt:"#0ea5e9", fur:"#bae6fd", light:"#f0f9ff", tag:"性能预算 / 组件选型"}
+};
+const ANIMAL = { "前端工程师":"狐狸", "后端开发工程师":"小熊", "产品经理":"柴犬", "用户体验设计":"猫咪", "测试开发":"青蛙", "代码管理进程":"企鹅", "性能优化设计师":"兔子", "老大":"猫头鹰", "老板":"大老虎" };
+
+function bodyBase(st){
+  return `<rect x="12" y="31" width="24" height="18" rx="7" fill="${st.shirt}"/>
+    <rect x="7" y="32" width="6" height="12" rx="3" fill="${st.shirt}"/>
+    <rect x="35" y="32" width="6" height="12" rx="3" fill="${st.shirt}"/>
+    <circle cx="9.5" cy="45" r="3" fill="${st.light}"/><circle cx="38.5" cy="45" r="3" fill="${st.light}"/>
+    <rect x="15" y="47" width="7" height="10" rx="3" fill="#1f2937"/>
+    <rect x="26" y="47" width="7" height="10" rx="3" fill="#1f2937"/>
+    <rect x="13" y="55" width="10" height="3.5" rx="1.7" fill="#0f172a"/><rect x="25" y="55" width="10" height="3.5" rx="1.7" fill="#0f172a"/>
+    <ellipse cx="24" cy="42" rx="6.5" ry="7.5" fill="${st.light}"/>`;
+}
+
+function sprite(role){
+  const st = ROLE_STYLE[role];
+  if (!st) return "";
+  const base = bodyBase(st);
+  if (role === "前端工程师") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">${base}
+      <path d="M9 15 L6 2 L19 9 Z" fill="#fb923c"/><path d="M39 15 L42 2 L29 9 Z" fill="#fb923c"/>
+      <path d="M10.5 12 L9.5 5.5 L15.5 9 Z" fill="#fecaca"/><path d="M37.5 12 L38.5 5.5 L32.5 9 Z" fill="#fecaca"/>
+      <path d="M8 19 Q8 9 24 8 Q40 9 40 19 Q40 30 24 33 Q8 30 8 19 Z" fill="#fb923c"/>
+      <path d="M24 23 Q14 21 12 29 Q18 34 24 33 Q30 34 36 29 Q34 21 24 23 Z" fill="#fff7ed"/>
+      <circle cx="16" cy="18" r="2" fill="#111827"/><circle cx="32" cy="18" r="2" fill="#111827"/>
+      <circle cx="16.7" cy="17.3" r=".6" fill="#fff"/><circle cx="32.7" cy="17.3" r=".6" fill="#fff"/>
+      <path d="M22.4 25 h3.2 l-1.6 1.7 z" fill="#1f2937"/>
+      <path d="M24 26.7 q-2 1.8 -4 .5 M24 26.7 q2 1.8 4 .5" fill="none" stroke="#1f2937" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M15 31 l9 3 l9 -3 l-2 5 l-7 2 l-7 -2 z" fill="#ec4899"/>
+    </svg>`;
+  }
+  if (role === "后端开发工程师") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">${base}
+      <circle cx="11" cy="9" r="5" fill="#a16207"/><circle cx="37" cy="9" r="5" fill="#a16207"/>
+      <circle cx="11" cy="9" r="2.4" fill="#fcd34d"/><circle cx="37" cy="9" r="2.4" fill="#fcd34d"/>
+      <rect x="8" y="8" width="32" height="25" rx="13" fill="#a16207"/>
+      <ellipse cx="24" cy="25" rx="9" ry="6.5" fill="#fde68a"/>
+      <circle cx="16.5" cy="18" r="2.1" fill="#111827"/><circle cx="31.5" cy="18" r="2.1" fill="#111827"/>
+      <circle cx="17.2" cy="17.2" r=".6" fill="#fff"/><circle cx="32.2" cy="17.2" r=".6" fill="#fff"/>
+      <ellipse cx="24" cy="22.6" rx="2.4" ry="1.6" fill="#111827"/>
+      <path d="M24 24.2 q-2.5 2 -4.5 .6 M24 24.2 q2.5 2 4.5 .6" fill="none" stroke="#78350f" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M7 13 Q24 1 41 13" fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="5.5" y="12" width="4.5" height="8" rx="2" fill="#1d4ed8"/><rect x="38" y="12" width="4.5" height="8" rx="2" fill="#1d4ed8"/>
+    </svg>`;
+  }
+  if (role === "产品经理") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">${base}
+      <path d="M10 15 L9 4 L18 10 Z" fill="#f59e0b"/><path d="M38 15 L39 4 L30 10 Z" fill="#f59e0b"/>
+      <path d="M11 12 L10.5 7 L15 10 Z" fill="#fef3c7"/><path d="M37 12 L37.5 7 L33 10 Z" fill="#fef3c7"/>
+      <rect x="8" y="9" width="32" height="24" rx="12" fill="#f59e0b"/>
+      <ellipse cx="24" cy="26" rx="9" ry="6.2" fill="#fff7ed"/>
+      <circle cx="16.5" cy="18.5" r="2" fill="#111827"/><circle cx="31.5" cy="18.5" r="2" fill="#111827"/>
+      <circle cx="17.1" cy="17.8" r=".6" fill="#fff"/><circle cx="32.1" cy="17.8" r=".6" fill="#fff"/>
+      <ellipse cx="24" cy="23.4" rx="2.2" ry="1.5" fill="#111827"/>
+      <path d="M24 25 q-2 2 -4 .7 M24 25 q2 2 4 .7" fill="none" stroke="#78350f" stroke-width=".9" stroke-linecap="round"/>
+      <rect x="31" y="35" width="9" height="12" rx="1.4" fill="#fff7ed" stroke="#9a3412" stroke-width="1.2"/>
+      <rect x="33" y="38" width="5" height="1" fill="#9a3412"/><rect x="33" y="41" width="5" height="1" fill="#9a3412"/><rect x="33" y="44" width="3.5" height="1" fill="#9a3412"/>
+    </svg>`;
+  }
+  if (role === "用户体验设计") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">${base}
+      <path d="M11 14 L12 4 L21 10 Z" fill="#c084fc"/><path d="M37 14 L36 4 L27 10 Z" fill="#c084fc"/>
+      <path d="M12.5 12 L13 7 L17.5 10 Z" fill="#f5d0fe"/><path d="M35.5 12 L35 7 L30.5 10 Z" fill="#f5d0fe"/>
+      <rect x="8" y="9" width="32" height="23" rx="12" fill="#c084fc"/>
+      <ellipse cx="24" cy="26" rx="8" ry="5.8" fill="#faf5ff"/>
+      <circle cx="16.5" cy="18.5" r="2" fill="#111827"/><circle cx="31.5" cy="18.5" r="2" fill="#111827"/>
+      <circle cx="17.1" cy="17.8" r=".6" fill="#fff"/><circle cx="32.1" cy="17.8" r=".6" fill="#fff"/>
+      <path d="M22.6 23.6 h2.8 l-1.4 1.5 z" fill="#f472b6"/>
+      <path d="M24 25.1 q-1.8 1.5 -3.6 .3 M24 25.1 q1.8 1.5 3.6 .3" fill="none" stroke="#6b21a8" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M15 24 l-5 -1.4 M15 26 l-5 .4 M33 24 l5 -1.4 M33 26 l5 .4" stroke="#6b21a8" stroke-width=".8" stroke-linecap="round"/>
+      <ellipse cx="24" cy="6.5" rx="12" ry="4" fill="#7e22ce"/><circle cx="24" cy="2.6" r="1.5" fill="#f472b6"/>
+    </svg>`;
+  }
+  if (role === "测试开发") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">${base}
+      <circle cx="15" cy="8" r="5.5" fill="#4ade80"/><circle cx="33" cy="8" r="5.5" fill="#4ade80"/>
+      <circle cx="15" cy="8" r="3.2" fill="#fff"/><circle cx="33" cy="8" r="3.2" fill="#fff"/>
+      <circle cx="15.5" cy="8.5" r="1.6" fill="#111827"/><circle cx="32.5" cy="8.5" r="1.6" fill="#111827"/>
+      <rect x="7" y="10" width="34" height="20" rx="11" fill="#4ade80"/>
+      <ellipse cx="24" cy="21" rx="13" ry="7" fill="#ecfdf5"/>
+      <circle cx="20" cy="18" r=".9" fill="#166534"/><circle cx="28" cy="18" r=".9" fill="#166534"/>
+      <path d="M15 23 q9 6 18 0" fill="none" stroke="#166534" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="17" cy="16" r="1" fill="#fca5a5"/><circle cx="31" cy="16" r="1" fill="#fca5a5"/>
+    </svg>`;
+  }
+  if (role === "代码管理进程") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="24" rx="15" ry="18" fill="#1f2937"/>
+      <ellipse cx="24" cy="40" rx="10" ry="12" fill="#f8fafc"/>
+      <ellipse cx="17" cy="19" rx="6" ry="7.5" fill="#fff"/><ellipse cx="31" cy="19" rx="6" ry="7.5" fill="#fff"/>
+      <circle cx="17.5" cy="19.5" r="2" fill="#111827"/><circle cx="30.5" cy="19.5" r="2" fill="#111827"/>
+      <circle cx="18" cy="18.8" r=".6" fill="#fff"/><circle cx="31" cy="18.8" r=".6" fill="#fff"/>
+      <path d="M20.5 23.5 L27.5 23.5 L24 28 Z" fill="#fbbf24"/>
+      <ellipse cx="8" cy="30" rx="4" ry="9" fill="#111827"/><ellipse cx="40" cy="30" rx="4" ry="9" fill="#111827"/>
+      <rect x="14" y="38" width="20" height="5" rx="2.5" fill="#475569"/>
+      <rect x="15" y="45" width="7" height="10" rx="3" fill="#111827"/><rect x="14" y="54" width="9" height="3.5" rx="1.7" fill="#f59e0b"/>
+      <rect x="26" y="45" width="7" height="10" rx="3" fill="#111827"/><rect x="25" y="54" width="9" height="3.5" rx="1.7" fill="#f59e0b"/>
+    </svg>`;
+  }
+  if (role === "性能优化设计师") {
+    return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">${base}
+      <ellipse cx="17" cy="4" rx="4" ry="10" fill="#bae6fd"/><ellipse cx="31" cy="4" rx="4" ry="10" fill="#bae6fd"/>
+      <ellipse cx="17" cy="5" rx="1.8" ry="6.5" fill="#fbcfe8"/><ellipse cx="31" cy="5" rx="1.8" ry="6.5" fill="#fbcfe8"/>
+      <rect x="9" y="12" width="30" height="20" rx="12" fill="#e0f2fe"/>
+      <circle cx="17" cy="21" r="2" fill="#111827"/><circle cx="31" cy="21" r="2" fill="#111827"/>
+      <circle cx="17.6" cy="20.3" r=".6" fill="#fff"/><circle cx="31.6" cy="20.3" r=".6" fill="#fff"/>
+      <path d="M22.7 25 h2.6 l-1.3 1.4 z" fill="#f472b6"/>
+      <path d="M24 26.4 q-1.6 1.4 -3.2 .3 M24 26.4 q1.8 1.4 3.4 .3" fill="none" stroke="#0c4a6e" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M26 34 l-4 6 h3 l-2 6 l7 -8 h-3 l2.5 -4 z" fill="#fde047" stroke="#ca8a04" stroke-width=".6"/>
+    </svg>`;
+  }
+  return "";
+}
+
+function leadOwl(){
+  return `<svg class="sprite" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="24" cy="30" rx="16" ry="20" fill="#4338ca"/>
+    <ellipse cx="24" cy="43" rx="9" ry="10" fill="#e0e7ff"/>
+    <path d="M9 12 L7 2 L18 8 Z" fill="#4338ca"/><path d="M39 12 L41 2 L30 8 Z" fill="#4338ca"/>
+    <circle cx="16.5" cy="18" r="6.5" fill="#fff"/><circle cx="31.5" cy="18" r="6.5" fill="#fff"/>
+    <circle cx="17" cy="18.5" r="2.6" fill="#111827"/><circle cx="31" cy="18.5" r="2.6" fill="#111827"/>
+    <circle cx="17.8" cy="17.7" r=".8" fill="#fff"/><circle cx="31.8" cy="17.7" r=".8" fill="#fff"/>
+    <path d="M21.5 24 L26.5 24 L24 29 Z" fill="#fb923c"/>
+    <path d="M8 12 Q24 2 40 12" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+    <rect x="5" y="12" width="4.5" height="9" rx="2" fill="#fbbf24"/><rect x="38.5" y="12" width="4.5" height="9" rx="2" fill="#fbbf24"/>
+    <path d="M33 29 q4 2 3 7" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round"/>
+    <ellipse cx="35.5" cy="37" rx="2.4" ry="1.8" fill="#fbbf24"/>
+  </svg>`;
+}
+
+function bossTiger(){
+  return `<svg class="sprite boss-tiger" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">
+    <path d="M39 46 q10 3 6 12" fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M42 50 l4 1 M43 55 l4 0" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+    <rect x="15" y="46" width="7" height="11" rx="3" fill="#ea580c"/>
+    <rect x="26" y="46" width="7" height="11" rx="3" fill="#ea580c"/>
+    <rect x="13" y="55" width="10" height="4" rx="2" fill="#7c2d12"/>
+    <rect x="25" y="55" width="10" height="4" rx="2" fill="#7c2d12"/>
+    <rect x="12" y="30" width="24" height="20" rx="8" fill="#fb923c"/>
+    <ellipse cx="24" cy="41" rx="7" ry="8" fill="#fffbeb"/>
+    <rect x="12" y="34" width="5" height="2" fill="#1f2937"/>
+    <rect x="12" y="39" width="5" height="2" fill="#1f2937"/>
+    <rect x="31" y="34" width="5" height="2" fill="#1f2937"/>
+    <rect x="31" y="39" width="5" height="2" fill="#1f2937"/>
+    <rect x="7" y="32" width="6" height="12" rx="3" fill="#fb923c"/>
+    <rect x="35" y="32" width="6" height="12" rx="3" fill="#fb923c"/>
+    <circle cx="9.5" cy="45" r="3" fill="#fff7ed"/>
+    <circle cx="38.5" cy="45" r="3" fill="#fff7ed"/>
+    <path d="M24 31 l-3 3 l3 10 l3 -10z" fill="#dc2626"/>
+    <circle cx="9.5" cy="9" r="5.5" fill="#fb923c"/><circle cx="9.5" cy="9" r="2.6" fill="#fecaca"/>
+    <circle cx="38.5" cy="9" r="5.5" fill="#fb923c"/><circle cx="38.5" cy="9" r="2.6" fill="#fecaca"/>
+    <rect x="7" y="4" width="34" height="28" rx="14" fill="#fb923c"/>
+    <rect x="19" y="8" width="10" height="2" fill="#1f2937"/>
+    <rect x="21" y="11" width="6" height="2" fill="#1f2937"/>
+    <rect x="19" y="14" width="10" height="2" fill="#1f2937"/>
+    <rect x="7" y="13" width="4" height="2" fill="#1f2937"/>
+    <rect x="8" y="18" width="4" height="2" fill="#1f2937"/>
+    <rect x="37" y="13" width="4" height="2" fill="#1f2937"/>
+    <rect x="36" y="18" width="4" height="2" fill="#1f2937"/>
+    <circle cx="17" cy="19" r="3.4" fill="#fff"/><circle cx="31" cy="19" r="3.4" fill="#fff"/>
+    <circle cx="17.8" cy="19.4" r="1.7" fill="#111827"/><circle cx="30.2" cy="19.4" r="1.7" fill="#111827"/>
+    <circle cx="16.6" cy="18.2" r="0.6" fill="#fff"/><circle cx="29" cy="18.2" r="0.6" fill="#fff"/>
+    <ellipse cx="24" cy="27" rx="10" ry="6.4" fill="#fffbeb"/>
+    <path d="M21 24.5 h6 l-3 3 z" fill="#f472b6" stroke="#7f1d1d" stroke-width="0.6"/>
+    <path d="M24 27.5 v1.8 M24 29.3 q-3 2 -5 0 M24 29.3 q3 2 5 0" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-linecap="round"/>
+    <path d="M14 26 l-6 -2 M14 28 l-6 0 M14 30 l-5 2 M34 26 l6 -2 M34 28 l6 0 M34 30 l5 2" stroke="#1f2937" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+    <path d="M17 5 l0 -5 l4 3 l3 -5 l3 5 l4 -3 l0 5 z" fill="#fbbf24" stroke="#b45309" stroke-width="0.8"/>
+    <circle cx="24" cy="2" r="1.4" fill="#ef4444"/>
+  </svg>`;
+}
+
+const STATUS = { running:"工作中", done:"摸鱼", paused:"暂停", idle:"摸鱼", reporting:"去老板工位汇报" };
+const FISH_QUOTES = [
+  "中午吃什么？🍜", "元旦节去哪里玩？🎆", "再刷五分钟就开工～",
+  "这杯咖啡能续命吗 ☕", "饮水机排队了吗 🚰", "刷会儿招聘网站…遣遣闷",
+  "老板在看吗？假装敲键盘 ⌨️", "求别再加需求了 🙏", "带薪发呆，理直气壮 😌",
+  "摸鱼也要摸得专业 🐟", "午饭点外卖还是下楼？", "今天能准点下班吗 🌙",
+  "去洗手间放空一下 🚻", "给绿植浇浇水顺带摸鱼 🪴", "BUG 先放着，让它在日志里冷静冷静",
+  "周报写完了，可以喘口气", "看看竞品又更新了啥 👀", "茶水间的饼干是谁拿的 🍪"
+];
+let FISH_STEP = 0;
+const DECOR_TOASTS = {
+  water: ["饮水机：刚补满新水，后端开发-02 已经接了第 3 杯 🚰", "饮水机：咕噜咕噜…摸鱼队伍排到茶水角了 🐟", "饮水机：提示：多喝水，少背锅 💧"],
+  coffee: ["茶水角：浓缩咖啡余量充足，续命无压力 ☕", "茶水角：谁又把速溶喝成了意式？😄", "茶水角：咖啡香飘到老板工位了，大虎虎深吸一口 🐯"],
+  plant: ["绿植角：龟背竹今天精神得很，已吸收 3 个 Bug 🪴", "绿植角：多肉表示：需求别加，我也撑不住了 🌵", "绿植角：仙人掌负责镇宅，绿萝负责净化焦虑 🌿"],
+  wc: ["洗手间：通道畅通，限时摸鱼 5 分钟 🚻", "洗手间：当前 0 人排队，适合带薪放空", "洗手间：温馨提示：回来记得把 working 状态打开～"],
+  notice: ["公告栏：摸鱼不等于摆烂，交付完随便摸 😎", "公告栏：本工位图由大虎虎赞助，压力全部由猫头鹰扛 🦉"]
+};
+
+const LOOK_HUES = [0, 22, -18, 38, -34, 52, -48, 30];
+const LOOK_ACCS = ["", "🎧", "👓", "🧢", "🎀", "🧣", "🥽", "🎩", "🪄", "📎"];
+function agentLook(role, idx){
+  return { hue: LOOK_HUES[idx % LOOK_HUES.length], acc: LOOK_ACCS[idx % LOOK_ACCS.length] };
+}
+function latestAgentFor(role){
+  const list = (STATE.agents || []).filter(a => a.role === role);
+  const rank = st => ({ running:0, reporting:1, paused:2, done:3 }[st] ?? 9);
+  list.sort((a,b)=>{ const ra=rank(effRank(a)), rb=rank(effRank(b)); if(ra!==rb) return ra-rb; return (b.id||"").localeCompare(a.id||""); });
+  return list[0] || null;
+}
+function effRank(a){ return a.reporting === true ? "reporting" : (a.status || "idle"); }
+
+function render(){
+  const allAg = STATE.agents || [];
+  const nRun = allAg.filter(a => a.status === "running" && a.reporting !== true).length;
+  const nRep = allAg.filter(a => a.reporting === true || a.status === "reporting").length;
+  document.getElementById("updated").textContent = "更新于 " + STATE.updated_at + " · 在岗 " + nRun + " 人 · 来汇报 " + nRep + " 人";
+  document.getElementById("bossSprite").innerHTML = bossTiger();
+  document.getElementById("leadSprite").innerHTML = leadOwl();
+
+  const floor = document.getElementById("floor");
+  floor.innerHTML = "";
+  for (const role of Object.keys(ROLE_STYLE)){
+    const st = ROLE_STYLE[role];
+    const list = agentsOfRole(role);
+    const runningN = list.filter(a => a.status === "running" && a.reporting !== true).length;
+    const reportingN = list.filter(a => a.reporting === true || a.status === "reporting").length;
+    const seats = list.map((a, idx) => {
+      const look = agentLook(role, idx);
+      const rawSt = (a.reporting === true || a.status === "reporting") ? "reporting" : (a.status || "idle");
+      const stt = (rawSt === "done" || rawSt === "idle") ? "idle" : rawSt;
+      const isFish = stt === "idle";
+      const label = stt === "running" ? "typing…" : stt === "reporting" ? "→ 老板工位" : stt === "paused" ? "zzz…" : "摸鱼 🐟";
+      return `<div class="seat ${stt}" onclick="openAgent('${a.id}')" title="${esc(a.name)} · ${esc(a.summary || "")}（点击看日志）">
+        ${look.acc ? `<span class="acc" title="配饰">${look.acc}</span>` : ""}
+        <span class="dotx ${stt}"></span>
+        <div class="sprite-wrap" style="filter:hue-rotate(${look.hue}deg)">${sprite(role)}</div>
+        <div class="seat-name">${esc(a.name)}</div>
+        <div class="seat-task">${esc(label)}</div>
+        ${isFish ? `<div class="fish-bubble" data-fish-idx="${idx}">${esc(FISH_QUOTES[(FISH_STEP + idx) % FISH_QUOTES.length])}</div>` : ""}
+      </div>`;
+    }).join("");
+    const zone = document.createElement("div");
+    zone.className = "zone" + (runningN ? " has-working" : "");
+    zone.innerHTML = `<div class="zone-head" onclick="openRole('${role}')" title="点击查看工区 ${role} 的全部日志">
+        <div class="zone-title">${role} <span style="color:#8a5a2b;font-size:12px">${ANIMAL[role] || ""}</span></div>
+        <div class="zone-sub">${runningN ? `<b style="color:#b45309">${runningN} 人工作中</b>` : ""}${runningN && reportingN ? " · " : ""}${reportingN ? `<b style="color:#1d4ed8">${reportingN} 人去汇报</b>` : ""}${(runningN || reportingN) ? " · " : ""}共 ${list.length} 位 · 看日志 ›</div>
+      </div>
+      <div class="zone-tag">${st.tag}</div>
+      <div class="seats">${seats || "<span class='zone-sub'>暂无 Agent</span>"}</div>`;
+    floor.appendChild(zone);
+  }
+  const fishByRole = Object.keys(ROLE_STYLE)
+    .map(r => ({ r, n: agentsOfRole(r).filter(a => a.status === "idle" || a.status === "done").length }))
+    .filter(x => x.n > 0).sort((a,b) => b.n - a.n).slice(0, 3);
+  const lounge = document.createElement("div");
+  lounge.className = "zone lounge";
+  lounge.innerHTML = `<div class="zone-head" onclick="openDecor('notice')" title="点一下看看摸鱼公告">
+      <div class="zone-title">🛋️ 摸鱼休息角 <span style="color:#8a5a2b;font-size:12px">带薪放空区</span></div>
+      <div class="zone-sub">今日摸鱼风向 ›</div>
+    </div>
+    <div class="zone-tag">大虎虎特批：交付优先，摸鱼合法</div>
+    <div class="lounge-body">
+      <div class="lounge-quote">🐟 ${esc(FISH_QUOTES[FISH_STEP % FISH_QUOTES.length])}</div>
+      <div class="lounge-rank">${fishByRole.length ? "摸鱼榜：" + fishByRole.map(x => `${x.r} ${x.n} 人`).join(" · ") : "全员在岗，休息角暂时空着"}</div>
+      <div class="lounge-art">🛋️ 🪴 ☕ 🚻</div>
+    </div>`;
+  floor.appendChild(lounge);
+  if (MODAL.role && document.getElementById("modalMask").classList.contains("open")) drawModal();
+
+  const reporters = document.getElementById("reporters");
+  const rs = (STATE.agents || []).filter(a => a.reporting === true || a.status === "reporting");
+  if (!rs.length){
+    reporters.innerHTML = `<div style="color:#5b3a12;font-size:12px;background:rgba(255,255,255,.55);padding:4px 10px;border-radius:8px">老板工位暂时安静，没人来汇报～</div>`;
+  } else {
+    reporters.innerHTML = rs.map(a => `<div class="reporter" onclick="openAgent('${a.id}')" title="点击查看 ${esc(a.name)} 的运行日志">
+        <div class="speech"><b>${esc(a.name)}</b>：${esc(a.report_msg || ("老板，#" + (a.tasks||[]).join("、") + " 已交付，请过目！"))}</div>
+        ${sprite(a.role)}
+      </div>`).join("");
+  }
+  updateFishPanel();
+}
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
+
+let STATE = { agents: [], updated_at: "-" };
+let MODAL = { role: null, agentId: null };
+function statusLabelOf(a){ return STATUS[effRank(a)] || (a && a.status) || "待命"; }
+function agentsOfRole(role){
+  const rank = st => ({ running:0, reporting:1, paused:2, done:3 }[st] ?? 9);
+  return (STATE.agents || []).filter(a => a.role === role).sort((x, y) => {
+    const rx = rank(effRank(x)), ry = rank(effRank(y));
+    if (rx !== ry) return rx - ry;
+    return (y.id || "").localeCompare(x.id || "");
+  });
+}
+function ratingOf(name){ return ((STATE.ratings && STATE.ratings.entries) || []).find(e => e.agent === name) || null; }
+function taskOf(id){ return (STATE.tasks || []).find(t => t.id === id) || null; }
+function openRole(role){
+  const list = agentsOfRole(role);
+  MODAL.role = role; MODAL.agentId = list[0] ? list[0].id : null;
+  drawModal();
+  document.getElementById("modalMask").classList.add("open");
+}
+function openAgent(agentId){
+  const a = (STATE.agents || []).find(x => x.id === agentId);
+  if (!a) return;
+  MODAL.role = a.role; MODAL.agentId = agentId;
+  drawModal();
+  document.getElementById("modalMask").classList.add("open");
+}
+function closeModal(){
+  document.getElementById("modalMask").classList.remove("open");
+  MODAL.role = null; MODAL.agentId = null;
+}
+function drawModal(){
+  const box = document.getElementById("modalBox");
+  if (!box || !MODAL.role) return;
+  const list = agentsOfRole(MODAL.role);
+  const ag = list.find(a => a.id === MODAL.agentId) || list[0] || null;
+  const chips = list.map(a => `<span class="m-chip ${ag && a.id === ag.id ? "on" : ""}" onclick="openAgent('${a.id}')">${esc(a.name)} · ${statusLabelOf(a)}</span>`).join("");
+  let html = `<button class="m-close" onclick="closeModal()">关闭 ✕</button>
+    <h2>${esc(MODAL.role)} <span style="color:#fbbf24;font-size:13px">${ANIMAL[MODAL.role] || ""}</span></h2>
+    <div class="m-sub">${ROLE_STYLE[MODAL.role] ? ROLE_STYLE[MODAL.role].tag : ""} · 该岗位 Agent ${list.length} 位（点击切换）</div>
+    <div>${chips || "<span class='m-sub'>暂无 Agent</span>"}</div>`;
+  if (!ag){
+    box.innerHTML = html + "<div class='m-sec m-sub'>该岗位还没有派过 Agent。</div>";
+    return;
+  }
+  const st = statusLabelOf(ag);
+  html += `<div class="m-sec">
+      <div style="font-size:15px;font-weight:700">${esc(ag.name)} <span class="status ${effRank(ag)}" style="font-size:11px;padding:1px 7px;border-radius:999px">${st}</span></div>
+      <div class="m-sub">${ag.started_at ? "开始 " + ag.started_at.replace("T", " ").slice(5, 16) : ""}${ag.finished_at ? " · 完成 " + ag.finished_at.replace("T", " ").slice(5, 16) : ""}</div>
+      ${ag.summary ? `<div style="font-size:13px;color:#cbd5e1">${esc(ag.summary)}</div>` : ""}
+    </div>`;
+  const tids = ag.tasks || [];
+  html += `<div class="m-sec"><h3>关联任务</h3>` + (tids.length ? tids.map(id => {
+    const t = taskOf(id);
+    return `<div class="m-task">#${id} ${t ? esc(t.title) : ""} ${t ? `<span class="m-sub">· ${esc(t.project)} · ${esc(t.col)}</span>` : ""}</div>`;
+  }).join("") : "<div class='m-sub'>无关联任务</div>") + `</div>`;
+  const logs = ag.logs || [];
+  html += `<div class="m-sec"><h3>运行日志</h3>` + (logs.length ? logs.map(l => `<div class="log-item">${esc(l)}</div>`).join("") : "<div class='m-sub'>暂无日志</div>") + `</div>`;
+  const rt = ratingOf(ag.name);
+  if (rt){
+    const scores = Object.entries(rt.scores || {}).map(([k, v]) => `${k} ${v}`).join(" · ");
+    const comments = Object.entries(rt.comments || {}).map(([k, v]) => `<div class="log-item"><b>${k}</b>：${esc(v)}</div>`).join("");
+    html += `<div class="m-sec"><h3>评分与点评</h3>
+      <div style="font-size:14px">五方均分 <b>${rt.avg}</b><span class="m-score">${rt.verdict === "praise" ? "鼓励" : "提醒"}</span></div>
+      <div class="m-sub">${scores}</div>
+      ${comments}
+      ${rt.phrase ? `<div class="m-quote">${esc(rt.phrase)}</div>` : ""}</div>`;
+  } else {
+    html += `<div class="m-sec"><h3>评分与点评</h3><div class="m-sub">暂无评分（任务验收后由五方打分）</div></div>`;
+  }
+  box.innerHTML = html;
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("DOMContentLoaded", () => {
+  const m = document.getElementById("modalMask");
+  if (m) m.addEventListener("click", e => { if (e.target === m) closeModal(); });
+});
+async function tick(){
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 ? "（需要重新登录）" : ""));
+    STATE = await r.json();
+    render();
+  } catch (e) {
+    document.getElementById("updated").textContent = "刷新失败：" + e.message + "（请刷新页面重新登录）";
+  }
+}
+function updateFishPanel(){
+  const all = STATE.agents || [];
+  const fish = all.filter(a => (a.status === "idle" || a.status === "done") && a.reporting !== true && a.status !== "reporting");
+  const cnt = document.getElementById("fishCount");
+  if (cnt) cnt.textContent = fish.length + " 人在摸鱼";
+  const n = document.getElementById("fishNotice");
+  if (n) n.textContent = fish.length
+    ? "🐟 " + FISH_QUOTES[FISH_STEP % FISH_QUOTES.length] + "（" + fish.length + " 位空闲工程师文案轮播中）"
+    : "🐟 全员满负荷，暂时没人摸鱼，公告栏都安静了";
+}
+function rotateFish(){
+  FISH_STEP++;
+  document.querySelectorAll(".fish-bubble").forEach(b => {
+    const idx = Number(b.dataset.fishIdx || 0);
+    b.classList.add("blink");
+    setTimeout(() => {
+      b.textContent = FISH_QUOTES[(FISH_STEP + idx) % FISH_QUOTES.length];
+      b.classList.remove("blink");
+    }, 180);
+  });
+  const lq = document.querySelector(".lounge-quote");
+  if (lq) lq.textContent = "🐟 " + FISH_QUOTES[FISH_STEP % FISH_QUOTES.length];
+  updateFishPanel();
+}
+let decorTimer = null;
+function openDecor(kind){
+  const list = DECOR_TOASTS[kind] || DECOR_TOASTS.notice;
+  const el = document.getElementById("decorToast");
+  if (!el) return;
+  el.textContent = list[Math.floor(Math.random() * list.length)];
+  el.classList.add("show");
+  clearTimeout(decorTimer);
+  decorTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+function updateClock(){
+  const c = document.getElementById("wallClock");
+  if (c) c.textContent = new Date().toLocaleTimeString("zh-CN", { hour:"2-digit", minute:"2-digit", hour12:false });
+}
+updateClock(); setInterval(updateClock, 15000);
+tick(); setInterval(tick, 5000); setInterval(rotateFish, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+</script>
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="decor-toast" id="decorToast"></div>
+</body>
+</html>
