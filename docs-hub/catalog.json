@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T12:20:38",
+  "generated_at": "2026-12-31T13:05:05",
   "categories": [
     {
       "id": "00-总览",
@@ -241,6 +241,34 @@
       "size": 2594,
       "mtime": "2026-12-31 09:36",
       "words": 691,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 复习体验走查与「认识后反悔」路径评估",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-复习体验走查与回炉路径评估.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E5%A4%8D%E4%B9%A0%E4%BD%93%E9%AA%8C%E8%B5%B0%E6%9F%A5%E4%B8%8E%E5%9B%9E%E7%82%89%E8%B7%AF%E5%BE%84%E8%AF%84%E4%BC%B0.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 一句话判断：v0.1 的「今日复习 → 评分 → 结果页 → 单词本」正向闭环可用，但「认识后反悔」是一个断链：评分一旦提交即不可逆，单词本「重置为新加入」对刚评过「记住了/太简单」的词不会今天回炉，且界面给出「已",
+      "size": 24539,
+      "mtime": "2026-12-31 13:04",
+      "words": 5539,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 记忆曲线与复习功能差距调研",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-记忆曲线与复习功能差距调研.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E8%AE%B0%E5%BF%86%E6%9B%B2%E7%BA%BF%E4%B8%8E%E5%A4%8D%E4%B9%A0%E5%8A%9F%E8%83%BD%E5%B7%AE%E8%B7%9D%E8%B0%83%E7%A0%94.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 问题 | 结论 | 一句话依据 |",
+      "size": 29681,
+      "mtime": "2026-12-31 13:04",
+      "words": 6619,
       "indexable": true
     },
     {
