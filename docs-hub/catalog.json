@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T10:32:38",
+  "generated_at": "2026-12-31T10:40:04",
   "categories": [
     {
       "id": "00-总览",
@@ -104,6 +104,20 @@
       "indexable": true
     },
     {
+      "title": "自动化执行记录：产品经理板块兜底复核（Vikunja 看板变动）",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\.workbuddy\\memory\\automations\\0731da44-9f8e-46e6-8b65-c8a531942525\\memory.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/.workbuddy/memory/automations/0731da44-9f8e-46e6-8b65-c8a531942525/memory.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "- 结果：未执行扫描——本会话环境缺少 Vikunja 认证（VIKUNJA_API_TOKEN / VIKUNJA_USERNAME+VIKUNJA_PASSWORD 均未设置），lingua_pm_watch.py ",
+      "size": 824,
+      "mtime": "2026-12-31 10:39",
+      "words": 188,
+      "indexable": true
+    },
+    {
       "title": "LINGUA Notion 产品设计对齐与差距清单",
       "category": "01-产品与设计",
       "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-Notion产品设计对齐与差距清单.md",
@@ -199,6 +213,20 @@
       "size": 2956,
       "mtime": "2026-12-30 17:33",
       "words": 706,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 精听工坊 · v0.1 内测版 发布测试计划与报告",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-v0.1-发布测试计划与报告.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-v0.1-%E5%8F%91%E5%B8%83%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E4%B8%8E%E6%8A%A5%E5%91%8A.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 门禁 | 目标 | 实测 | 结果 |",
+      "size": 27238,
+      "mtime": "2026-12-31 10:37",
+      "words": 5733,
       "indexable": true
     },
     {
