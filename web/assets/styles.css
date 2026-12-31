@@ -1409,26 +1409,26 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* ===== 逐句精听：纯音频卡片 + 字幕在下，右下角语速菜单 ===== */
 .sstep { max-width: 880px; margin: 0 auto; }
-.sstep-player { position: relative; border-radius: 18px; overflow: hidden; background: #0b1e1b; box-shadow: 0 16px 40px rgba(10, 32, 27, .22); }
+.sstep-player { position: relative; border-radius: 18px; overflow: visible; background: #0b1e1b; box-shadow: 0 16px 40px rgba(10, 32, 27, .22); }
 .sstep-audio-player { min-height: 160px; display: flex; align-items: center; }
 .sstep-audio { display: none; }
-.sstep-audio-card { width: 100%; min-height: 160px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; color: rgba(255, 255, 255, .92); cursor: pointer; text-align: left; padding: 24px 36px; }
+.sstep-audio-card { width: 100%; min-height: 160px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; color: rgba(255, 255, 255, .92); cursor: pointer; text-align: left; padding: 24px 36px; border-radius: inherit; }
 .sstep-audio-card strong { font-size: 16px; font-weight: 650; }
 .sstep-audio-card small { font-size: 12.5px; color: rgba(255, 255, 255, .65); }
 .sstep-audio-ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); margin-bottom: 4px; }
 .sstep-audio-ico .icon { width: 21px; height: 21px; }
 .sstep-audio-card.playing .sstep-audio-ico { background: var(--green); }
-.sstep-noclip { width: 100%; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255, 255, 255, .75); font-size: 13px; padding: 24px; text-align: center; }
+.sstep-noclip { width: 100%; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: rgba(255, 255, 255, .75); font-size: 13px; padding: 24px; text-align: center; border-radius: inherit; }
 .sstep-center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; background: transparent; z-index: 2; }
 .sstep-center.hidden { display: none; }
 .sstep-center .vp-bigplay { pointer-events: auto; }
-.sstep-speed { position: absolute; right: 12px; bottom: 12px; z-index: 4; }
-.sstep-speed-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 999px; background: rgba(12, 28, 25, .72); color: #fff; border: 1px solid rgba(255, 255, 255, .25); font-size: 12.5px; font-weight: 750; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.sstep-speed { position: absolute; right: 12px; bottom: 12px; z-index: 20; }
+.sstep-speed-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; min-height: 36px; border-radius: 999px; background: rgba(12, 28, 25, .72); color: #fff; border: 1px solid rgba(255, 255, 255, .25); font-size: 12.5px; font-weight: 750; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .sstep-speed-btn:hover { background: rgba(12, 28, 25, .9); }
 .sstep-speed-btn .icon { width: 13px; height: 13px; }
-.sstep-speed-menu { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 122px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-md); padding: 6px; flex-direction: column; gap: 2px; }
+.sstep-speed-menu { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 132px; max-width: calc(100vw - 24px); background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(10, 32, 27, .24); padding: 6px; flex-direction: column; gap: 2px; }
 .sstep-speed.open .sstep-speed-menu { display: flex; }
-.sstep-speed-menu button { padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 650; color: var(--ink-2); text-align: left; background: transparent; border: none; cursor: pointer; white-space: nowrap; }
+.sstep-speed-menu button { padding: 9px 12px; min-height: 40px; border-radius: 9px; font-size: 13px; font-weight: 650; color: var(--ink-2); text-align: left; background: transparent; border: none; cursor: pointer; white-space: nowrap; }
 .sstep-speed-menu button:hover { background: #f2f6ee; }
 .sstep-speed-menu button.active { background: var(--green); color: #fff; }
 .sstep-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
@@ -1474,10 +1474,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .sstep-compact .sstep-audio-player,
 .sstep-compact .sstep-audio-card,
 .sstep-compact .sstep-noclip { min-height: 64px; }
-.sstep-compact .sstep-audio-card { flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px; }
+.sstep-compact .sstep-audio-card { flex-direction: row; align-items: center; gap: 12px; padding: 10px 100px 10px 16px; }
 .sstep-compact .sstep-audio-ico { width: 36px; height: 36px; margin: 0; flex: none; }
-.sstep-compact .sstep-audio-card strong { font-size: 14px; }
-.sstep-compact .sstep-audio-card small { font-size: 11.5px; }
+.sstep-compact .sstep-audio-card strong { font-size: 14px; white-space: nowrap; }
+.sstep-compact .sstep-audio-card small { font-size: 11.5px; flex-basis: 100%; white-space: nowrap; }
 .sstep-compact .sstep-center { display: none !important; }
 .sstep-compact .sstep-controls { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; margin: 8px 0; }
 .sstep-compact .sstep-controls .btn { min-width: 0; min-height: 44px; }
