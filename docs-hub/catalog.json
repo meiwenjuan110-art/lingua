@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T17:44:53",
+  "generated_at": "2026-12-31T19:17:10",
   "categories": [
     {
       "id": "00-总览",
@@ -465,6 +465,20 @@
       "size": 22415,
       "mtime": "2026-12-31 15:40",
       "words": 5050,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 词库扩展批量生成方案 v0.1",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-词库扩展批量生成方案-v0.1.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-%E8%AF%8D%E5%BA%93%E6%89%A9%E5%B1%95%E6%89%B9%E9%87%8F%E7%94%9F%E6%88%90%E6%96%B9%E6%A1%88-v0.1.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "「词扩展卡片」由 app/services/rich_word.py 调用模型生成，包含多义项、语体语气、日常用法、词组搭配、例句、派生词、近反义词与词源记忆，落 SQLite word_details（version=",
+      "size": 4893,
+      "mtime": "2026-12-31 19:17",
+      "words": 1070,
       "indexable": true
     },
     {

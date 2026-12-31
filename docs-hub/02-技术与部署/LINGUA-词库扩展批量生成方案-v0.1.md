@@ -1,0 +1,65 @@
+# LINGUA 词库扩展批量生成方案 v0.1
+
+> 状态：执行中（第一批视频抽词进行中）｜日期：2026-12-31｜载体：Vikunja #73（BACKFILL-01）｜复用员工：后端开发-03（a-05）
+> 依据：PROP-01 定稿 v2 §7 Q5=A（AI 自动归类与批量回填独立到 v0.3，须带 token 预算 / 月度成本记账 / 离线可重复执行脚本）
+
+## 1. 背景与目标
+
+「词扩展卡片」由 `app/services/rich_word.py` 调用模型生成，包含多义项、语体语气、日常用法、词组搭配、例句、派生词、近反义词与词源记忆，落 SQLite `word_details`（version=2）与 `data/cache/word_details.json`，缓存命中不重复请求。
+
+当前视频导入时由 `detail_prewarm.py` 以 4 线程预生成新抽词；但**历史词库仍有大量词没有扩展卡片**。本任务以离线可重复执行脚本分批补齐，并守住 ¥300/月 AI 成本熔断线。
+
+## 2. 数据口径核实（2026-12-31 19:15）
+
+| 数据源 | 总量 | 已有扩展 | 缺扩展 |
+| --- | ---: | ---: | ---: |
+| `video_words` 去重（课程实际使用） | 5,412 | 4,046 | **1,366**（单词 707 + 短语 659） |
+| `ecdict.sqlite` entries（单词） | 23,722 | 3,971 | 19,751 |
+| `ecdict.sqlite` dict_phrases（短语） | 50,944 | 210 | 50,734 |
+| 离线词库合计 | 74,666 | 4,181 | **约 70,480** |
+
+用户反馈的「5.9 万个词没有扩展」属于**全量词库口径**（与上述 70,480 同量级，具体来源表待确认）。本方案按优先级分批，不一次性无预算全量请求。
+
+## 3. 实测基线（2026-12-31 19:18）
+
+- 模型：`qwen3.8-flash`（`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`），`enable_thinking=false`、`max_tokens=2400`、`json_mode=true`。
+- 单次调用：**15.12s / 1,935 tokens**（prompt 631 + completion 1,304），返回合法 JSON、字段完整。
+- 小批 20 词（4 并发）：**60.9s 全部成功，0 失败**，平均 **3.05s/词、2,147 tokens/词**（估算）。
+- 外推：
+  - 视频抽词剩余 1,366 词：约 **70 分钟 / 294 万 tokens**；
+  - 5.9 万词全量：约 **50 小时（2.1 天）/ 1.27 亿 tokens**；
+  - 离线词库全量 70,480 词：约 **60 小时（2.5 天）/ 1.51 亿 tokens**。
+- 成本：按常见 qwen-flash 公开价（输入 ¥0.0008/千、输出 ¥0.002/千）粗估约 **¥0.0031/词**，5.9 万词约 **¥183**；实际以 token-plan 账单为准，执行前以 `--max-cny` 强制熔断。
+
+## 4. 脚本与执行方式
+
+`scripts/backfill_word_details.py`（纯离线可重复执行，不改 `app/` 与前端热点）：
+
+```
+python scripts/backfill_word_details.py --source video --limit 1400 --concurrency 4 --max-tokens 5000000
+python scripts/backfill_word_details.py --source all --limit 5000 --max-tokens 12000000 --max-cny 50 --price-in 0.0008 --price-out 0.002
+python scripts/backfill_word_details.py --source dict --dry-run
+```
+
+关键机制：
+1. **优先级**：`--source video`（课程实际用到的词，最高价值）→ `dict`（按 `frq/collins` 高频优先）→ `phrases`。
+2. **幂等**：`word_details` v2 与 `data/cache/word_details.json` 已有 key 自动跳过；`--force` 才重生成。
+3. **断点续跑**：每条结果追加 `data/cache/backfill_word_details.jsonl`（含 `key/term/status/elapsed_s/est_tokens/est_cost_cny/error`），中断后重跑跳过 `status=ok`。
+4. **预算熔断**：`UsageMeter` 包装 `rich_word.chat_completion` 保守估算 token 与成本，达到 `--max-tokens` 或 `--max-cny` 立即停止派发新任务；并发任务安全退出。
+5. **失败隔离**：单条异常记入账本，不中断批次；AI 不可用时 `rich_word.get_detail` 返回离线兜底卡片并标 `offline`。
+
+## 5. 分批计划与验收
+
+| 批次 | 范围 | 预算上限 | 验收 |
+| --- | --- | --- | --- |
+| B1（进行中） | `video` 全部 1,366 条 | 500 万 est tokens | `word_details` 覆盖 `video_words` 100%，抽查 5 词字段完整、0 失败 |
+| B2（待确认） | `dict` 高频 5,000 词 | ¥50 / 1,200 万 tokens | 成本记账准确、断点续跑复测通过 |
+| B3（待确认） | 剩余 `dict` + `phrases` 至 5.9 万全量 | 遵守 ¥300/月总熔断 | 全量完成、月度账单不超熔断线 |
+
+**待用户拍板**：5.9 万全量将耗时约 2 天，且需确认 token-plan 实际单价与 ¥300/月成本上限是否覆盖；确认后由值守调度器按 B2→B3 持续推进，无需人工逐批触发。
+
+## 6. 风险与不做清单
+
+- 模型输出质量：`rich_word.get_detail` 已有 JSON 结构校验与离线兜底，异常条目留账本可单独重跑。
+- 数据文件体积：`word_details` 每条约 2–3KB，5.9 万条约 150–180MB SQLite，需观察查询性能（Phase 1 索引优化时复核）。
+- 不做：不在本任务内改 `app/` 接口、前端词卡 UI 或 PROP-01 的 AI 自动六类归类（Q5 明确分开）。
