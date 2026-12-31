@@ -5,9 +5,27 @@ import json
 import re
 from typing import Any
 
+import threading
+
 import httpx
 
 from app.config import Settings
+
+# Reuse TLS connections across concurrent backfill workers (creating a fresh httpx.Client
+# per request wastes a handshake on every word detail and caps throughput).
+_POOL_LOCK = threading.Lock()
+_POOL_CLIENT: httpx.Client | None = None
+
+
+def _pool_client() -> httpx.Client:
+    global _POOL_CLIENT
+    with _POOL_LOCK:
+        if _POOL_CLIENT is None or _POOL_CLIENT.is_closed:
+            _POOL_CLIENT = httpx.Client(
+                limits=httpx.Limits(max_connections=48, max_keepalive_connections=24),
+                follow_redirects=True,
+            )
+        return _POOL_CLIENT
 
 
 def _content_text(data: dict) -> str | None:
@@ -65,13 +83,13 @@ def chat_completion(
             variants.append({k: v for k, v in payload.items() if k not in {"response_format", "enable_thinking"}})
     wait = timeout if timeout is not None else max(settings.translate_timeout_seconds * 4, 30)
     try:
-        with httpx.Client(timeout=wait) as client:
-            for i, body in enumerate(variants):
-                resp = client.post(endpoint, headers=headers, json=body)
-                if resp.status_code in (400, 422) and i < len(variants) - 1:
-                    continue
-                resp.raise_for_status()
-                return _content_text(resp.json())
+        client = _pool_client()
+        for i, body in enumerate(variants):
+            resp = client.post(endpoint, headers=headers, json=body, timeout=wait)
+            if resp.status_code in (400, 422) and i < len(variants) - 1:
+                continue
+            resp.raise_for_status()
+            return _content_text(resp.json())
     except Exception:
         return None
     return None

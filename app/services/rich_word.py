@@ -693,10 +693,30 @@ def _load_cache(settings: Settings) -> dict:
 
 
 def _save_cache(settings: Settings, cache: dict) -> None:
+    """Atomically persist the JSON cache with a per-process/thread temp file.
+
+    Multiple workers / processes (e.g. night backfill + web app) can write concurrently;
+    sharing a single ``word_details.tmp`` causes PermissionError on Windows.
+    """
+    import os
+    import time
+
     path = _cache_path(settings)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    payload = json.dumps(cache, ensure_ascii=False)
+    tmp.write_text(payload, encoding="utf-8")
+    for attempt in range(4):
+        try:
+            tmp.replace(path)
+            break
+        except PermissionError:
+            if attempt == 3:
+                try:
+                    tmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise
+            time.sleep(0.05 * (attempt + 1))
     key = str(path)
     _DETAIL_CACHE_BY_PATH[key] = cache
     _DETAIL_CACHE_MTIME[key] = _detail_file_mtime(path)

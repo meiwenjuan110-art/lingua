@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T19:48:48",
+  "generated_at": "2026-12-31T19:57:14",
   "categories": [
     {
       "id": "00-总览",
@@ -476,9 +476,9 @@
       "tags": [],
       "note": "",
       "summary": "「词扩展卡片」由 app/services/rich_word.py 调用模型生成，包含多义项、语体语气、日常用法、词组搭配、例句、派生词、近反义词与词源记忆，落 SQLite word_details（version=",
-      "size": 6164,
-      "mtime": "2026-12-31 19:48",
-      "words": 1354,
+      "size": 7540,
+      "mtime": "2026-12-31 19:56",
+      "words": 1658,
       "indexable": true
     },
     {

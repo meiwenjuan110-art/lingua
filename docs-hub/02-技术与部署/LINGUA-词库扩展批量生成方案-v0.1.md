@@ -46,17 +46,30 @@
 `scripts/backfill_word_details.py`（纯离线可重复执行，不改 `app/` 与前端热点）：
 
 ```
-python scripts/backfill_word_details.py --source video --limit 1400 --concurrency 4 --max-tokens 5000000
-python scripts/backfill_word_details.py --source all --night-only --concurrency 6 --max-cny 150 --price-in 0.0008 --price-out 0.0027 --discount 0.4
+python scripts/backfill_word_details.py --source video --limit 1400 --concurrency 4 --db-only-cache --max-tokens 5000000
+python scripts/backfill_word_details.py --source all --night-only --concurrency 16 --db-only-cache \
+  --max-cny 150 --price-in 0.0008 --price-out 0.0027 --discount 0.4
 python scripts/backfill_word_details.py --source dict --dry-run
 ```
+
+**夜间任务**：`.workbuddy/night_backfill_orchestrator.py` 在 22:00 自动拉起上述高并发命令（日志 `.workbuddy/backfill-night.log`）；另配独立自动化「LINGUA 夜间词库扩展 · 4折窗口高并发回填（22:00–08:00）」（22:00 触发，防重复启动、08:00 核验回写）。
+
+**并发压测（2026-12-31 20:00，B1 同时 4 并发在跑）**：
+| 并发 | 样本 | 耗时 | 吞吐 | 失败/限流 |
+| ---: | ---: | ---: | ---: | --- |
+| 8 | 16 词 | 27.2s | 0.59 词/s | 0 |
+| 16 | 32 词 | 30.6s | 1.05 词/s | 0 |
+| 24 | 48 词 | 44.8s | 1.07 词/s | 0 |
+
+16 并发为吞吐与限流风险的平衡点（24 并发几乎无增益，故夜间取 16）。预计单夜可生成约 3.8–4.5 万词，全量需 2 个夜间窗口。
 
 关键机制：
 1. **优先级**：`--source video`（课程实际用到的词，最高价值）→ `dict`（按 `frq/collins` 高频优先）→ `phrases`。
 2. **幂等**：`word_details` v2 与 `data/cache/word_details.json` 已有 key 自动跳过；`--force` 才重生成。
 3. **断点续跑**：每条结果追加 `data/cache/backfill_word_details.jsonl`（含 `key/term/status/elapsed_s/est_tokens/est_cost_cny/error`），中断后重跑跳过 `status=ok`。
 4. **预算熔断**：`UsageMeter` 包装 `rich_word.chat_completion` 保守估算 token 与成本，达到 `--max-tokens` 或 `--max-cny` 立即停止派发新任务；并发任务安全退出。
-5. **失败隔离**：单条异常记入账本，不中断批次；AI 不可用时 `rich_word.get_detail` 返回离线兜底卡片并标 `offline`。
+5. **失败隔离**：单条异常记入账本，不中断批次；AI 不可用时 `rich_word.get_detail` 返回离线兜底卡片并标 `offline`；`--ai-retry 1` 对 429/5xx 退避重试一次。
+6. **高并发安全修复**：`rich_word._save_cache` 改用「进程+线程唯一 tmp + Windows 原子替换重试」，消除多进程共享 `word_details.tmp` 的 `WinError 5`；`--db-only-cache` 让批量任务跳过 14MB JSON 全量重写（SQLite `word_details` 为权威源，`get_detail`/`peek_cached` 均 DB 优先）；`ai.chat_completion` 改用连接池复用 TLS（16 并发约提速 12%）。
 
 ## 5. 分批计划与验收
 
@@ -66,10 +79,10 @@ python scripts/backfill_word_details.py --source dict --dry-run
 | B2（22:00 夜间窗口） | `--source all --night-only` 连续跑去重全量 | ¥150 硬熔断（实际约 ¥85–113） | 成本记账准确、断点续跑复测通过、08:00 自动停 |
 | B3（次日 22:00 如未跑完） | 同命令断点续跑至 5.9 万 / 70,374 全量 | 遵守 ¥300/月总熔断 | 全量完成、月度账单不超熔断线 |
 
-**执行条件**：夜间 4 折后成本落在用户认知的「80 多块」区间，待用户确认放开后由值守调度器在 22:00 自动启动、08:00 自动停止，无需人工逐批触发。
+**执行条件**：用户已确认放开夜间全量（16 并发、¥150 硬熔断、08:00 自动停），由夜间任务自动启动/续跑，无需人工逐批触发；单夜未跑完则次日 22:00 自动续跑。
 
 ## 6. 风险与不做清单
 
 - 模型输出质量：`rich_word.get_detail` 已有 JSON 结构校验与离线兜底，异常条目留账本可单独重跑。
 - 数据文件体积：`word_details` 每条约 2–3KB，5.9 万条约 150–180MB SQLite，需观察查询性能（Phase 1 索引优化时复核）。
-- 不做：不在本任务内改 `app/` 接口、前端词卡 UI 或 PROP-01 的 AI 自动六类归类（Q5 明确分开）。
+- 不做：不改 `app/` 对外接口、前端词卡 UI 或 PROP-01 的 AI 自动六类归类（Q5 明确分开）；仅对 `app/services/ai.py`、`rich_word.py` 做并发安全与连接池修复，已通过 pytest 回归。

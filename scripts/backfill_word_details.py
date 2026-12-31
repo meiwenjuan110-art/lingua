@@ -155,17 +155,24 @@ def in_night_window() -> bool:
 class UsageMeter:
     """Wrap rich_word.chat_completion to conservatively estimate tokens for budget control."""
 
-    def __init__(self, price_in: float, price_out: float, discount: float = 1.0):
+    def __init__(self, price_in: float, price_out: float, discount: float = 1.0, ai_retry: int = 1):
         self.orig = rich_word.chat_completion
         self.price_in = price_in
         self.price_out = price_out
         self.discount = discount
+        self.ai_retry = max(0, ai_retry)
         self.local = threading.local()
 
     def __call__(self, settings, messages, **kwargs):
         prompt_chars = sum(len(str(m.get("content") or "")) for m in messages)
         t0 = time.perf_counter()
-        content = self.orig(settings, messages, **kwargs)
+        content = None
+        for attempt in range(self.ai_retry + 1):
+            content = self.orig(settings, messages, **kwargs)
+            if content:
+                break
+            if attempt < self.ai_retry:
+                time.sleep(1.2 + attempt * 0.8)
         elapsed = time.perf_counter() - t0
         out_chars = len(content or "")
         # Conservative: Chinese-heavy prompt ~1.8 chars/token, JSON output ~2.0 chars/token.
@@ -228,6 +235,8 @@ def main() -> int:
     ap.add_argument("--price-out", type=float, default=0.0, help="CNY per 1k completion tokens")
     ap.add_argument("--discount", type=float, default=1.0, help="Billing discount (0.4 for Token Plan night 22:00-08:00)")
     ap.add_argument("--night-only", action="store_true", help="Run only during 22:00-08:00 night discount window")
+    ap.add_argument("--db-only-cache", action="store_true", help="Skip rewriting the 14MB JSON cache; SQLite word_details is authoritative (DB-first lookup)")
+    ap.add_argument("--ai-retry", type=int, default=1, help="Extra attempts when the model call returns None (429/5xx/timeout)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -251,8 +260,12 @@ def main() -> int:
     if not plan:
         return 0
 
-    meter = UsageMeter(args.price_in, args.price_out, args.discount)
+    meter = UsageMeter(args.price_in, args.price_out, args.discount, args.ai_retry)
     rich_word.chat_completion = meter  # type: ignore[assignment]
+    if args.db_only_cache:
+        # get_detail / peek_cached both read SQLite word_details first; skipping the full
+        # 14MB JSON rewrite per term removes a global lock and ~1TB of disk churn on 70k terms.
+        rich_word._save_cache = lambda settings, cache: None  # type: ignore[assignment]
     stopped = threading.Event()
     t0 = time.perf_counter()
     workers = max(1, args.concurrency)
@@ -289,6 +302,15 @@ def main() -> int:
             if args.night_only and not in_night_window():
                 print("NIGHT_WINDOW_END 08:00 reached, stop submitting")
                 stopped.set()
+            done = _ACCOUNT["ok"] + _ACCOUNT["skipped"] + _ACCOUNT["failed"]
+            if done % 100 == 0:
+                rate = done / max(0.1, time.perf_counter() - t0)
+                remain = len(todo) - done
+                print(
+                    f"PROGRESS done={done}/{len(todo)} ok={_ACCOUNT['ok']} failed={_ACCOUNT['failed']} "
+                    f"cost_cny={_ACCOUNT['cost_cny']:.2f} rate={rate:.2f}/s eta_min={remain / max(rate, 0.01) / 60:.0f}",
+                    flush=True,
+                )
             if stopped.is_set():
                 break
             nxt = next(queue, None)
