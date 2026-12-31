@@ -95,5 +95,5 @@
 
 - 每个岗位（7 个角色 + 老大）展示**详细职责描述**（首屏组织架构卡片）；点击「编辑职责」可在线修改并保存（`POST /api/role`，写入 `agent-hub/agents.json`）。
 - 另展示 Agent 运行状态、Agent 评分与点评（五方评分表 + 鼓励/提醒/责备话术）、双项目任务看板。
-- 入口：`http://localhost:8787/`（容器 `agent-hub`，绑定 127.0.0.1:8787，随 Docker 自启）。
+- 入口：本机 `http://localhost:8787/`（容器 `agent-hub`，绑定 127.0.0.1:8787，随 Docker 自启）；对外通过 Cloudflare 隧道暴露为 `https://hub.meiwenjuan.cn/`（含 /office 工位图、/docs 文档库），启用 HTTP Basic Auth 访问密码（账号见部署人，密码仅存于容器环境变量，可随时更换）。
 - 性能优化设计师的职责包含**组件选型与部署判断**：数据库（SQLite/PostgreSQL）、搜索引擎（ES/全文检索）、缓存、消息队列、对象存储、TTS/ASR/AI 供应商等的评估、选型与部署建议，权衡延迟/成本/运维复杂度。
