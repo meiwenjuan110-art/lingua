@@ -638,3 +638,73 @@ class DailyDigest(Base):
     retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+
+class PracticeItem(Base):
+    """PROP-02: published exercise item; prompt / answer / evidence are stored separately."""
+
+    __tablename__ = "practice_items"
+    __table_args__ = (
+        Index("ix_practice_item_kind_status", "kind", "status"),
+        Index("ix_practice_item_hash", "item_hash"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("pi_"))
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)  # collocation|sentence|reading
+    source: Mapped[str] = mapped_column(String(16), nullable=False, default="curated")  # derived|curated|ai_draft
+    status: Mapped[str] = mapped_column(String(12), nullable=False, default="published")  # draft|published|retired
+    prompt: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    answer: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    evidence: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    payload_meta: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    item_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    content_id: Mapped[str | None] = mapped_column(ForeignKey("contents.id", ondelete="SET NULL"), nullable=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+
+class PracticeSession(Base):
+    """PROP-02: one exercise run (<=20 items), user-scoped."""
+
+    __tablename__ = "practice_sessions"
+    __table_args__ = (Index("ix_practice_session_user_kind_status", "user_id", "kind", "status"),)
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("ps_"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False, default="mixed")
+    status: Mapped[str] = mapped_column(String(12), nullable=False, default="active")  # active|completed|abandoned
+    context: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    queue: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    answered: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    stats: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+
+class PracticeAttempt(Base):
+    """PROP-02: append-only answer record; one per (session, item)."""
+
+    __tablename__ = "practice_attempts"
+    __table_args__ = (
+        UniqueConstraint("session_id", "item_id", name="uq_practice_attempt_session_item"),
+        Index("ix_practice_attempt_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    session_id: Mapped[str] = mapped_column(
+        ForeignKey("practice_sessions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    item_id: Mapped[str] = mapped_column(
+        ForeignKey("practice_items.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    answer: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    is_correct: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    score: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    grade: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    idem_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    response_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)

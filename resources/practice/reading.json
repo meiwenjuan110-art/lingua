@@ -1,0 +1,1058 @@
+[
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Why Cities Plant Trees",
+   "passage": "Urban planners increasingly treat street trees as infrastructure rather than decoration. A mature canopy lowers surface temperatures by shading pavement and releasing water vapor, which can make a busy avenue several degrees cooler on a summer afternoon. Trees also intercept rainfall before it reaches overloaded drains, reducing the chance of flash floods. Beyond physics, shaded sidewalks invite people to walk and linger, supporting small shops and casual conversation. The benefits are uneven, however: older neighbourhoods often have far fewer trees than affluent districts, so planting programmes now prioritise the hottest and least green blocks first.",
+   "question": "What is the main idea of the passage?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Trees should be replaced by modern drains"
+    },
+    {
+     "key": "B",
+     "text": "Street trees serve practical urban functions"
+    },
+    {
+     "key": "C",
+     "text": "Only rich districts can afford trees"
+    },
+    {
+     "key": "D",
+     "text": "Walking is unpopular in hot cities"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 0,
+   "end_char": 88,
+   "quote": "Urban planners increasingly treat street trees as infrastructure rather than decoration.",
+   "paragraph": 0
+  },
+  "explanation": "首句点明主旨：行道树被视为基础设施而非装饰。",
+  "payload_meta": {
+   "passage": "Why Cities Plant Trees",
+   "question_type": "main",
+   "item_hash": "bc409b44175c32ceca51fecfd9749a131359c325f581f628e5aa12e68495a7b2"
+  },
+  "item_hash": "bc409b44175c32ceca51fecfd9749a131359c325f581f628e5aa12e68495a7b2"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Why Cities Plant Trees",
+   "passage": "Urban planners increasingly treat street trees as infrastructure rather than decoration. A mature canopy lowers surface temperatures by shading pavement and releasing water vapor, which can make a busy avenue several degrees cooler on a summer afternoon. Trees also intercept rainfall before it reaches overloaded drains, reducing the chance of flash floods. Beyond physics, shaded sidewalks invite people to walk and linger, supporting small shops and casual conversation. The benefits are uneven, however: older neighbourhoods often have far fewer trees than affluent districts, so planting programmes now prioritise the hottest and least green blocks first.",
+   "question": "How do trees reduce flash floods according to the text?",
+   "options": [
+    {
+     "key": "A",
+     "text": "By absorbing rainwater before it reaches drains"
+    },
+    {
+     "key": "B",
+     "text": "By freezing the pavement"
+    },
+    {
+     "key": "C",
+     "text": "By closing small shops"
+    },
+    {
+     "key": "D",
+     "text": "By raising surface temperatures"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 255,
+   "end_char": 358,
+   "quote": "Trees also intercept rainfall before it reaches overloaded drains, reducing the chance of flash floods.",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：树冠截留雨水，减轻排水系统负担。",
+  "payload_meta": {
+   "passage": "Why Cities Plant Trees",
+   "question_type": "detail",
+   "item_hash": "48e9d8b771fd51efe21b834bf78df4ccc2d7f91e7c24f55ad31279587589da56"
+  },
+  "item_hash": "48e9d8b771fd51efe21b834bf78df4ccc2d7f91e7c24f55ad31279587589da56"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Why Cities Plant Trees",
+   "passage": "Urban planners increasingly treat street trees as infrastructure rather than decoration. A mature canopy lowers surface temperatures by shading pavement and releasing water vapor, which can make a busy avenue several degrees cooler on a summer afternoon. Trees also intercept rainfall before it reaches overloaded drains, reducing the chance of flash floods. Beyond physics, shaded sidewalks invite people to walk and linger, supporting small shops and casual conversation. The benefits are uneven, however: older neighbourhoods often have far fewer trees than affluent districts, so planting programmes now prioritise the hottest and least green blocks first.",
+   "question": "What can be inferred about current planting programmes?",
+   "options": [
+    {
+     "key": "A",
+     "text": "They ignore temperature data"
+    },
+    {
+     "key": "B",
+     "text": "They aim to correct unequal tree coverage"
+    },
+    {
+     "key": "C",
+     "text": "They only plant in wealthy areas"
+    },
+    {
+     "key": "D",
+     "text": "They focus on decoration"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 584,
+   "end_char": 659,
+   "quote": "planting programmes now prioritise the hottest and least green blocks first",
+   "paragraph": 0
+  },
+  "explanation": "推理：优先最热、绿化最少街区，说明在弥补分布不均。",
+  "payload_meta": {
+   "passage": "Why Cities Plant Trees",
+   "question_type": "inference",
+   "item_hash": "79e43454b97caa19244aa42f94769b2b7a6db0e7599d58a9e5b3c11e9ebf5f77"
+  },
+  "item_hash": "79e43454b97caa19244aa42f94769b2b7a6db0e7599d58a9e5b3c11e9ebf5f77"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "The Quiet Return of Repair Cafes",
+   "passage": "In many towns, a small room opens on Saturday morning where volunteers fix broken toasters, bicycles and lamps for free. Visitors bring an object, sit beside a repairer, and learn how the fault was found. Repair cafes do not aim to eliminate waste entirely; some appliances are beyond saving, and parts are not always available. Their real contribution is cultural: they make maintenance visible again in a society accustomed to replacing rather than repairing. Participants often report that the hour spent fixing a kettle changed how they judge a slightly damaged product at the shop.",
+   "question": "Why do repair cafes matter most according to the author?",
+   "options": [
+    {
+     "key": "A",
+     "text": "They solve all electronic waste"
+    },
+    {
+     "key": "B",
+     "text": "They change attitudes toward maintenance"
+    },
+    {
+     "key": "C",
+     "text": "They sell cheap spare parts"
+    },
+    {
+     "key": "D",
+     "text": "They replace local shops"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 329,
+   "end_char": 401,
+   "quote": "Their real contribution is cultural: they make maintenance visible again",
+   "paragraph": 0
+  },
+  "explanation": "主旨与作者态度：真正的贡献在文化层面。",
+  "payload_meta": {
+   "passage": "The Quiet Return of Repair Cafes",
+   "question_type": "main",
+   "item_hash": "d7207fe2b6ad1263baaec4bbfe442c65233d708acc637534a3b9d28516a92db3"
+  },
+  "item_hash": "d7207fe2b6ad1263baaec4bbfe442c65233d708acc637534a3b9d28516a92db3"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "The Quiet Return of Repair Cafes",
+   "passage": "In many towns, a small room opens on Saturday morning where volunteers fix broken toasters, bicycles and lamps for free. Visitors bring an object, sit beside a repairer, and learn how the fault was found. Repair cafes do not aim to eliminate waste entirely; some appliances are beyond saving, and parts are not always available. Their real contribution is cultural: they make maintenance visible again in a society accustomed to replacing rather than repairing. Participants often report that the hour spent fixing a kettle changed how they judge a slightly damaged product at the shop.",
+   "question": "Which detail shows the cafes have limits?",
+   "options": [
+    {
+     "key": "A",
+     "text": "They open only on Saturday morning"
+    },
+    {
+     "key": "B",
+     "text": "Some appliances cannot be saved"
+    },
+    {
+     "key": "C",
+     "text": "Volunteers are unpaid"
+    },
+    {
+     "key": "D",
+     "text": "Visitors bring bicycles"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 258,
+   "end_char": 327,
+   "quote": "some appliances are beyond saving, and parts are not always available",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：部分电器无法修复、零件不全。",
+  "payload_meta": {
+   "passage": "The Quiet Return of Repair Cafes",
+   "question_type": "detail",
+   "item_hash": "ec84f1cc8ef31e44cdf3ddf19bdf8946f5f892681c3651b00bd1f25cfa21211b"
+  },
+  "item_hash": "ec84f1cc8ef31e44cdf3ddf19bdf8946f5f892681c3651b00bd1f25cfa21211b"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "The Quiet Return of Repair Cafes",
+   "passage": "In many towns, a small room opens on Saturday morning where volunteers fix broken toasters, bicycles and lamps for free. Visitors bring an object, sit beside a repairer, and learn how the fault was found. Repair cafes do not aim to eliminate waste entirely; some appliances are beyond saving, and parts are not always available. Their real contribution is cultural: they make maintenance visible again in a society accustomed to replacing rather than repairing. Participants often report that the hour spent fixing a kettle changed how they judge a slightly damaged product at the shop.",
+   "question": "What is likely to happen after a visit?",
+   "options": [
+    {
+     "key": "A",
+     "text": "People may keep using slightly damaged items"
+    },
+    {
+     "key": "B",
+     "text": "People stop buying new products forever"
+    },
+    {
+     "key": "C",
+     "text": "People throw away their kettles"
+    },
+    {
+     "key": "D",
+     "text": "People open factories"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 493,
+   "end_char": 585,
+   "quote": "the hour spent fixing a kettle changed how they judge a slightly damaged product at the shop",
+   "paragraph": 0
+  },
+  "explanation": "推理：体验会改变对轻微损坏商品的判断。",
+  "payload_meta": {
+   "passage": "The Quiet Return of Repair Cafes",
+   "question_type": "inference",
+   "item_hash": "55678500713cb126841cc32f400b53b784e8ef84ed207899c81fdf3336636bc4"
+  },
+  "item_hash": "55678500713cb126841cc32f400b53b784e8ef84ed207899c81fdf3336636bc4"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "How Sleep Consolidates Memory",
+   "passage": "Sleep is not a passive pause for the brain. During slow-wave sleep, the hippocampus replays patterns of neural activity from the day, and the cortex gradually stores the stable parts of those patterns. Experiments show that participants who sleep after learning a list of word pairs recall more pairs the next morning than those who stay awake for the same hours. The advantage is strongest for facts that need a durable link, not for tasks solved by short-term tricks. This explains why an all-night cram session can feel productive yet leave little behind a week later.",
+   "question": "What happens during slow-wave sleep?",
+   "options": [
+    {
+     "key": "A",
+     "text": "The brain stops all activity"
+    },
+    {
+     "key": "B",
+     "text": "The hippocampus replays daily patterns"
+    },
+    {
+     "key": "C",
+     "text": "The cortex deletes word pairs"
+    },
+    {
+     "key": "D",
+     "text": "Short-term tricks become permanent"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 44,
+   "end_char": 132,
+   "quote": "During slow-wave sleep, the hippocampus replays patterns of neural activity from the day",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：海马体重放白天神经活动。",
+  "payload_meta": {
+   "passage": "How Sleep Consolidates Memory",
+   "question_type": "main",
+   "item_hash": "81a6d33efa8546932388f3d7504a9beacd25cc1fbb332d9b0a1658ade7dc8483"
+  },
+  "item_hash": "81a6d33efa8546932388f3d7504a9beacd25cc1fbb332d9b0a1658ade7dc8483"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "How Sleep Consolidates Memory",
+   "passage": "Sleep is not a passive pause for the brain. During slow-wave sleep, the hippocampus replays patterns of neural activity from the day, and the cortex gradually stores the stable parts of those patterns. Experiments show that participants who sleep after learning a list of word pairs recall more pairs the next morning than those who stay awake for the same hours. The advantage is strongest for facts that need a durable link, not for tasks solved by short-term tricks. This explains why an all-night cram session can feel productive yet leave little behind a week later.",
+   "question": "Which comparison is described in the experiments?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Sleep after learning versus staying awake"
+    },
+    {
+     "key": "B",
+     "text": "Two different word lists"
+    },
+    {
+     "key": "C",
+     "text": "Morning versus evening meals"
+    },
+    {
+     "key": "D",
+     "text": "Children versus adults"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 224,
+   "end_char": 343,
+   "quote": "participants who sleep after learning a list of word pairs recall more pairs the next morning than those who stay awake",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：睡眠组与清醒组对比。",
+  "payload_meta": {
+   "passage": "How Sleep Consolidates Memory",
+   "question_type": "detail",
+   "item_hash": "cda5d4114c1e64c1df55fc6dfb74f227adee7a1119a75112665e0717cfcdcdf7"
+  },
+  "item_hash": "cda5d4114c1e64c1df55fc6dfb74f227adee7a1119a75112665e0717cfcdcdf7"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "How Sleep Consolidates Memory",
+   "passage": "Sleep is not a passive pause for the brain. During slow-wave sleep, the hippocampus replays patterns of neural activity from the day, and the cortex gradually stores the stable parts of those patterns. Experiments show that participants who sleep after learning a list of word pairs recall more pairs the next morning than those who stay awake for the same hours. The advantage is strongest for facts that need a durable link, not for tasks solved by short-term tricks. This explains why an all-night cram session can feel productive yet leave little behind a week later.",
+   "question": "Why does cramming fail a week later?",
+   "options": [
+    {
+     "key": "A",
+     "text": "It uses too many word pairs"
+    },
+    {
+     "key": "B",
+     "text": "It skips the sleep-dependent storage of durable links"
+    },
+    {
+     "key": "C",
+     "text": "It happens in the morning"
+    },
+    {
+     "key": "D",
+     "text": "It makes the cortex too active"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 488,
+   "end_char": 570,
+   "quote": "an all-night cram session can feel productive yet leave little behind a week later",
+   "paragraph": 0
+  },
+  "explanation": "推理：通宵缺少睡眠巩固，长期留存少。",
+  "payload_meta": {
+   "passage": "How Sleep Consolidates Memory",
+   "question_type": "inference",
+   "item_hash": "eaa1a4b4ae4c08c9cc841bec059c823b341918dd98982a2903a840dd74776cb5"
+  },
+  "item_hash": "eaa1a4b4ae4c08c9cc841bec059c823b341918dd98982a2903a840dd74776cb5"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Reading Slowly in a Fast Feed",
+   "passage": "Short posts are designed to be scrolled, not studied. When a reader moves from one headline to the next every few seconds, the brain rarely has time to build a mental model of the argument. A long article, by contrast, allows a reader to hold a claim, test it against evidence, and notice where the writer qualifies an earlier point. Some readers worry that slow reading is impractical, but even fifteen focused minutes with one substantial text can restore the habit. The goal is not to read less news, but to choose a few pieces worth finishing.",
+   "question": "What is the main contrast in the passage?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Short scrolling versus sustained reading"
+    },
+    {
+     "key": "B",
+     "text": "Print versus handwriting"
+    },
+    {
+     "key": "C",
+     "text": "News versus fiction"
+    },
+    {
+     "key": "D",
+     "text": "Fast writers versus slow writers"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 0,
+   "end_char": 53,
+   "quote": "Short posts are designed to be scrolled, not studied.",
+   "paragraph": 0
+  },
+  "explanation": "首句建立对比：碎片滚动与深度阅读。",
+  "payload_meta": {
+   "passage": "Reading Slowly in a Fast Feed",
+   "question_type": "main",
+   "item_hash": "1945372bcf03c57a3be4e029c402c16984990bbae82d5ccca7d3e0fd82e3ac1d"
+  },
+  "item_hash": "1945372bcf03c57a3be4e029c402c16984990bbae82d5ccca7d3e0fd82e3ac1d"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Reading Slowly in a Fast Feed",
+   "passage": "Short posts are designed to be scrolled, not studied. When a reader moves from one headline to the next every few seconds, the brain rarely has time to build a mental model of the argument. A long article, by contrast, allows a reader to hold a claim, test it against evidence, and notice where the writer qualifies an earlier point. Some readers worry that slow reading is impractical, but even fifteen focused minutes with one substantial text can restore the habit. The goal is not to read less news, but to choose a few pieces worth finishing.",
+   "question": "What does sustained reading allow?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Skipping all evidence"
+    },
+    {
+     "key": "B",
+     "text": "Testing a claim against evidence"
+    },
+    {
+     "key": "C",
+     "text": "Avoiding qualified points"
+    },
+    {
+     "key": "D",
+     "text": "Reading more headlines"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 238,
+   "end_char": 332,
+   "quote": "hold a claim, test it against evidence, and notice where the writer qualifies an earlier point",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：持有论点并用证据检验。",
+  "payload_meta": {
+   "passage": "Reading Slowly in a Fast Feed",
+   "question_type": "detail",
+   "item_hash": "f424ca5e4011121d4f8285e76291c20ba920379dfa0da1d185f0fc9d25407175"
+  },
+  "item_hash": "f424ca5e4011121d4f8285e76291c20ba920379dfa0da1d185f0fc9d25407175"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Reading Slowly in a Fast Feed",
+   "passage": "Short posts are designed to be scrolled, not studied. When a reader moves from one headline to the next every few seconds, the brain rarely has time to build a mental model of the argument. A long article, by contrast, allows a reader to hold a claim, test it against evidence, and notice where the writer qualifies an earlier point. Some readers worry that slow reading is impractical, but even fifteen focused minutes with one substantial text can restore the habit. The goal is not to read less news, but to choose a few pieces worth finishing.",
+   "question": "What does the author recommend?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Quit news completely"
+    },
+    {
+     "key": "B",
+     "text": "Finish a few substantial pieces with focus"
+    },
+    {
+     "key": "C",
+     "text": "Read only headlines"
+    },
+    {
+     "key": "D",
+     "text": "Write short posts daily"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 511,
+   "end_char": 546,
+   "quote": "choose a few pieces worth finishing",
+   "paragraph": 0
+  },
+  "explanation": "推理/主旨句：选择少数值得读完整的文章。",
+  "payload_meta": {
+   "passage": "Reading Slowly in a Fast Feed",
+   "question_type": "inference",
+   "item_hash": "1174ffa6d7dfc549ac6c784794239b1ef3927ae120cc4cd58a075f10e2489e1e"
+  },
+  "item_hash": "1174ffa6d7dfc549ac6c784794239b1ef3927ae120cc4cd58a075f10e2489e1e"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "The Economics of Public Libraries",
+   "passage": "A public library lends more than books. It offers quiet desks, free internet, language classes and help with official forms, often in the same building. Because these services are funded collectively, a person who never borrows a novel still benefits when a neighbour finds work through a job workshop or a student completes homework online. Library budgets are frequently questioned when digital content seems cheap, yet maintaining trained staff and accessible spaces is a real cost. Suppliers of commercial databases also charge annual fees that rise faster than many municipal budgets.",
+   "question": "Which service is NOT mentioned in the passage?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Free internet"
+    },
+    {
+     "key": "B",
+     "text": "Language classes"
+    },
+    {
+     "key": "C",
+     "text": "Medical examinations"
+    },
+    {
+     "key": "D",
+     "text": "Help with official forms"
+    }
+   ]
+  },
+  "answer": {
+   "key": "C"
+  },
+  "evidence": {
+   "start_char": 50,
+   "end_char": 123,
+   "quote": "quiet desks, free internet, language classes and help with official forms",
+   "paragraph": 0
+  },
+  "explanation": "细节排除：未提及体检。",
+  "payload_meta": {
+   "passage": "The Economics of Public Libraries",
+   "question_type": "main",
+   "item_hash": "1ac5e4dddcb7ac52665a3f170f1c1bc8f3fad4caa1913cc0d5e5ae8333ed234f"
+  },
+  "item_hash": "1ac5e4dddcb7ac52665a3f170f1c1bc8f3fad4caa1913cc0d5e5ae8333ed234f"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "The Economics of Public Libraries",
+   "passage": "A public library lends more than books. It offers quiet desks, free internet, language classes and help with official forms, often in the same building. Because these services are funded collectively, a person who never borrows a novel still benefits when a neighbour finds work through a job workshop or a student completes homework online. Library budgets are frequently questioned when digital content seems cheap, yet maintaining trained staff and accessible spaces is a real cost. Suppliers of commercial databases also charge annual fees that rise faster than many municipal budgets.",
+   "question": "Why can a non-borrower still benefit?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Because neighbours gain skills and support"
+    },
+    {
+     "key": "B",
+     "text": "Because books are sold cheaply"
+    },
+    {
+     "key": "C",
+     "text": "Because databases are always free"
+    },
+    {
+     "key": "D",
+     "text": "Because staff work unpaid"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 201,
+   "end_char": 301,
+   "quote": "a person who never borrows a novel still benefits when a neighbour finds work through a job workshop",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：社区溢出效益。",
+  "payload_meta": {
+   "passage": "The Economics of Public Libraries",
+   "question_type": "detail",
+   "item_hash": "aa0d3b44047d13cec5089fa547a66b84b4d4859d65d523ab0fa4f7cdb1847173"
+  },
+  "item_hash": "aa0d3b44047d13cec5089fa547a66b84b4d4859d65d523ab0fa4f7cdb1847173"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "The Economics of Public Libraries",
+   "passage": "A public library lends more than books. It offers quiet desks, free internet, language classes and help with official forms, often in the same building. Because these services are funded collectively, a person who never borrows a novel still benefits when a neighbour finds work through a job workshop or a student completes homework online. Library budgets are frequently questioned when digital content seems cheap, yet maintaining trained staff and accessible spaces is a real cost. Suppliers of commercial databases also charge annual fees that rise faster than many municipal budgets.",
+   "question": "What challenge do libraries face?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Too few visitors"
+    },
+    {
+     "key": "B",
+     "text": "Rising staff, space and database costs"
+    },
+    {
+     "key": "C",
+     "text": "No digital content"
+    },
+    {
+     "key": "D",
+     "text": "Excessive book donations"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 422,
+   "end_char": 484,
+   "quote": "maintaining trained staff and accessible spaces is a real cost",
+   "paragraph": 0
+  },
+  "explanation": "推理：人力与空间成本真实存在，数据库年费也上涨。",
+  "payload_meta": {
+   "passage": "The Economics of Public Libraries",
+   "question_type": "inference",
+   "item_hash": "3cf7b7e4f82af654794fa7ea4d705ed87334a9d6b08a445758515ec10fd8d360"
+  },
+  "item_hash": "3cf7b7e4f82af654794fa7ea4d705ed87334a9d6b08a445758515ec10fd8d360"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Why Some Recipes Survive for Centuries",
+   "passage": "Most home recipes are revised every time they are cooked: a pinch more salt, a shorter heating time, an ingredient swapped for what is in season. A few, however, stay remarkably stable across generations. Food historians argue that durability comes less from a written list than from a technique that solves a recurring problem, such as preserving fruit before winter or making bread rise reliably without commercial yeast. The wording may change, but the underlying craft is passed from hand to hand until it feels obvious.",
+   "question": "According to the passage, why do some recipes last?",
+   "options": [
+    {
+     "key": "A",
+     "text": "They are printed in expensive books"
+    },
+    {
+     "key": "B",
+     "text": "They encode a reusable technique"
+    },
+    {
+     "key": "C",
+     "text": "They never change ingredients"
+    },
+    {
+     "key": "D",
+     "text": "They use only imported spices"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 232,
+   "end_char": 327,
+   "quote": "durability comes less from a written list than from a technique that solves a recurring problem",
+   "paragraph": 0
+  },
+  "explanation": "主旨：解决反复出现的问题的技术更持久。",
+  "payload_meta": {
+   "passage": "Why Some Recipes Survive for Centuries",
+   "question_type": "main",
+   "item_hash": "85e85edb4c851457c588b86dc621a6047a1642d7536845075402607b88509bbd"
+  },
+  "item_hash": "85e85edb4c851457c588b86dc621a6047a1642d7536845075402607b88509bbd"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Why Some Recipes Survive for Centuries",
+   "passage": "Most home recipes are revised every time they are cooked: a pinch more salt, a shorter heating time, an ingredient swapped for what is in season. A few, however, stay remarkably stable across generations. Food historians argue that durability comes less from a written list than from a technique that solves a recurring problem, such as preserving fruit before winter or making bread rise reliably without commercial yeast. The wording may change, but the underlying craft is passed from hand to hand until it feels obvious.",
+   "question": "What is given as an example of a recurring problem?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Finding a new oven"
+    },
+    {
+     "key": "B",
+     "text": "Preserving fruit before winter"
+    },
+    {
+     "key": "C",
+     "text": "Buying commercial yeast"
+    },
+    {
+     "key": "D",
+     "text": "Writing down measurements"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 337,
+   "end_char": 422,
+   "quote": "preserving fruit before winter or making bread rise reliably without commercial yeast",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：冬季前保存水果。",
+  "payload_meta": {
+   "passage": "Why Some Recipes Survive for Centuries",
+   "question_type": "detail",
+   "item_hash": "9502b4a5353af5f9673cd61fb8655de6f76e23b8929bf588bbc8098ad54af7fc"
+  },
+  "item_hash": "9502b4a5353af5f9673cd61fb8655de6f76e23b8929bf588bbc8098ad54af7fc"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Why Some Recipes Survive for Centuries",
+   "passage": "Most home recipes are revised every time they are cooked: a pinch more salt, a shorter heating time, an ingredient swapped for what is in season. A few, however, stay remarkably stable across generations. Food historians argue that durability comes less from a written list than from a technique that solves a recurring problem, such as preserving fruit before winter or making bread rise reliably without commercial yeast. The wording may change, but the underlying craft is passed from hand to hand until it feels obvious.",
+   "question": "What does 'passed from hand to hand' suggest?",
+   "options": [
+    {
+     "key": "A",
+     "text": "The craft is learned through practice"
+    },
+    {
+     "key": "B",
+     "text": "Recipes are sold door to door"
+    },
+    {
+     "key": "C",
+     "text": "Only written lists survive"
+    },
+    {
+     "key": "D",
+     "text": "Cooking is becoming rarer"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 452,
+   "end_char": 523,
+   "quote": "the underlying craft is passed from hand to hand until it feels obvious",
+   "paragraph": 0
+  },
+  "explanation": "推理：技艺通过实践代际传承。",
+  "payload_meta": {
+   "passage": "Why Some Recipes Survive for Centuries",
+   "question_type": "inference",
+   "item_hash": "9d182afb5beef1d09903a391bff62123e733cf30da5615bed780d1533138fb9f"
+  },
+  "item_hash": "9d182afb5beef1d09903a391bff62123e733cf30da5615bed780d1533138fb9f"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Small Habits and Big Goals",
+   "passage": "New-year resolutions often fail because they ask for an immediate identity change: write every day, run five kilometres, never check a phone at dinner. Behaviour researchers suggest a smaller starting unit instead. When the action is so easy that it feels almost silly to skip, repetition builds a cue and a routine. A two-minute writing session may grow naturally into twenty minutes, not because willpower doubled, but because the friction of beginning has shrunk. Tracking a streak can help, provided a missed day is treated as noise rather than proof of failure.",
+   "question": "Why do ambitious resolutions often fail?",
+   "options": [
+    {
+     "key": "A",
+     "text": "They demand an instant identity change"
+    },
+    {
+     "key": "B",
+     "text": "They are written in January"
+    },
+    {
+     "key": "C",
+     "text": "They include exercise"
+    },
+    {
+     "key": "D",
+     "text": "They use tracking apps"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 40,
+   "end_char": 81,
+   "quote": "they ask for an immediate identity change",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：要求立刻彻底改变身份与行为。",
+  "payload_meta": {
+   "passage": "Small Habits and Big Goals",
+   "question_type": "main",
+   "item_hash": "853b1cd66365175b7f4b9b52f3fac23d66fd30bb48d0d319c7f2ba48cac3e89f"
+  },
+  "item_hash": "853b1cd66365175b7f4b9b52f3fac23d66fd30bb48d0d319c7f2ba48cac3e89f"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Small Habits and Big Goals",
+   "passage": "New-year resolutions often fail because they ask for an immediate identity change: write every day, run five kilometres, never check a phone at dinner. Behaviour researchers suggest a smaller starting unit instead. When the action is so easy that it feels almost silly to skip, repetition builds a cue and a routine. A two-minute writing session may grow naturally into twenty minutes, not because willpower doubled, but because the friction of beginning has shrunk. Tracking a streak can help, provided a missed day is treated as noise rather than proof of failure.",
+   "question": "How does a tiny habit work according to the text?",
+   "options": [
+    {
+     "key": "A",
+     "text": "It doubles willpower"
+    },
+    {
+     "key": "B",
+     "text": "It lowers the friction of starting"
+    },
+    {
+     "key": "C",
+     "text": "It removes all cues"
+    },
+    {
+     "key": "D",
+     "text": "It forbids missing a day"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 421,
+   "end_char": 465,
+   "quote": "because the friction of beginning has shrunk",
+   "paragraph": 0
+  },
+  "explanation": "因果细节：降低启动阻力。",
+  "payload_meta": {
+   "passage": "Small Habits and Big Goals",
+   "question_type": "detail",
+   "item_hash": "20a2f8a73c83e02740db5a28a6b3be857e613add6d92e6f79a24c271c6f4e943"
+  },
+  "item_hash": "20a2f8a73c83e02740db5a28a6b3be857e613add6d92e6f79a24c271c6f4e943"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Small Habits and Big Goals",
+   "passage": "New-year resolutions often fail because they ask for an immediate identity change: write every day, run five kilometres, never check a phone at dinner. Behaviour researchers suggest a smaller starting unit instead. When the action is so easy that it feels almost silly to skip, repetition builds a cue and a routine. A two-minute writing session may grow naturally into twenty minutes, not because willpower doubled, but because the friction of beginning has shrunk. Tracking a streak can help, provided a missed day is treated as noise rather than proof of failure.",
+   "question": "What attitude toward a missed day is advised?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Treat it as proof of failure"
+    },
+    {
+     "key": "B",
+     "text": "Treat it as normal noise"
+    },
+    {
+     "key": "C",
+     "text": "Stop tracking forever"
+    },
+    {
+     "key": "D",
+     "text": "Double the next goal"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 504,
+   "end_char": 565,
+   "quote": "a missed day is treated as noise rather than proof of failure",
+   "paragraph": 0
+  },
+  "explanation": "推理：把漏掉一天视为正常波动。",
+  "payload_meta": {
+   "passage": "Small Habits and Big Goals",
+   "question_type": "inference",
+   "item_hash": "6d2c59f0fd7f2c2bc281dddf49f7edaa1da7e2241ec758dc177ca907d0655709"
+  },
+  "item_hash": "6d2c59f0fd7f2c2bc281dddf49f7edaa1da7e2241ec758dc177ca907d0655709"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Mapping the Ocean Floor",
+   "passage": "More than eighty percent of the ocean floor remains unmapped in high resolution, even though satellites can measure the sea surface with great precision. Sound waves travel far better than light in deep water, so research vessels use sonar to bounce pulses off the seabed and time their return. The resulting maps reveal mountain chains, canyons and warm vents that host unusual ecosystems. Accurate maps are also practical: they help cable planners avoid unstable slopes and give fisheries a clearer picture of habitats that need protection.",
+   "question": "Why is sonar used instead of light?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Light is too expensive"
+    },
+    {
+     "key": "B",
+     "text": "Sound travels farther in deep water"
+    },
+    {
+     "key": "C",
+     "text": "Satellites forbid cameras"
+    },
+    {
+     "key": "D",
+     "text": "Sonar measures surface waves"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 154,
+   "end_char": 208,
+   "quote": "Sound waves travel far better than light in deep water",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：声波在深水中传播优于光。",
+  "payload_meta": {
+   "passage": "Mapping the Ocean Floor",
+   "question_type": "main",
+   "item_hash": "730037a304194176772cb0679bc2a8d5438fceb602414452ce949d1f87459b77"
+  },
+  "item_hash": "730037a304194176772cb0679bc2a8d5438fceb602414452ce949d1f87459b77"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Mapping the Ocean Floor",
+   "passage": "More than eighty percent of the ocean floor remains unmapped in high resolution, even though satellites can measure the sea surface with great precision. Sound waves travel far better than light in deep water, so research vessels use sonar to bounce pulses off the seabed and time their return. The resulting maps reveal mountain chains, canyons and warm vents that host unusual ecosystems. Accurate maps are also practical: they help cable planners avoid unstable slopes and give fisheries a clearer picture of habitats that need protection.",
+   "question": "What can detailed maps reveal?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Mountain chains and warm vents"
+    },
+    {
+     "key": "B",
+     "text": "Only the colour of the sea"
+    },
+    {
+     "key": "C",
+     "text": "Future weather for a decade"
+    },
+    {
+     "key": "D",
+     "text": "The age of every fish"
+    }
+   ]
+  },
+  "answer": {
+   "key": "A"
+  },
+  "evidence": {
+   "start_char": 321,
+   "end_char": 389,
+   "quote": "mountain chains, canyons and warm vents that host unusual ecosystems",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：海山、峡谷与热液喷口。",
+  "payload_meta": {
+   "passage": "Mapping the Ocean Floor",
+   "question_type": "detail",
+   "item_hash": "a9f1059a3036dd87290ec8a41f3b59478964fc77855f3e69d9aa3a922f4c521f"
+  },
+  "item_hash": "a9f1059a3036dd87290ec8a41f3b59478964fc77855f3e69d9aa3a922f4c521f"
+ },
+ {
+  "kind": "reading",
+  "source": "curated",
+  "status": "published",
+  "prompt": {
+   "passage_title": "Mapping the Ocean Floor",
+   "passage": "More than eighty percent of the ocean floor remains unmapped in high resolution, even though satellites can measure the sea surface with great precision. Sound waves travel far better than light in deep water, so research vessels use sonar to bounce pulses off the seabed and time their return. The resulting maps reveal mountain chains, canyons and warm vents that host unusual ecosystems. Accurate maps are also practical: they help cable planners avoid unstable slopes and give fisheries a clearer picture of habitats that need protection.",
+   "question": "What practical use is mentioned near the end?",
+   "options": [
+    {
+     "key": "A",
+     "text": "Selling maps to tourists"
+    },
+    {
+     "key": "B",
+     "text": "Helping cable planners avoid unstable slopes"
+    },
+    {
+     "key": "C",
+     "text": "Replacing all satellites"
+    },
+    {
+     "key": "D",
+     "text": "Increasing fish catches everywhere"
+    }
+   ]
+  },
+  "answer": {
+   "key": "B"
+  },
+  "evidence": {
+   "start_char": 425,
+   "end_char": 471,
+   "quote": "they help cable planners avoid unstable slopes",
+   "paragraph": 0
+  },
+  "explanation": "细节证据：帮助海底电缆规划者避开不稳定斜坡。",
+  "payload_meta": {
+   "passage": "Mapping the Ocean Floor",
+   "question_type": "inference",
+   "item_hash": "403363ded5f8c1510bbc65399dece14294b9422747fdbe3494b4ea81c7b0ff1b"
+  },
+  "item_hash": "403363ded5f8c1510bbc65399dece14294b9422747fdbe3494b4ea81c7b0ff1b"
+ }
+]

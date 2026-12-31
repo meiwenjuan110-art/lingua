@@ -119,6 +119,8 @@ export async function renderReview(view, ctx, query = {}) {
               <small>${esc(m.hint)}</small>
             </button>`).join("")}
         </div>
+        <div class="section-head" style="margin-top:16px"><div><h2>输出练习</h2><p>选搭配 / 写句子 / 读短文找依据，答案只在提交后揭晓。</p></div></div>
+        <div class="review-modes" id="practiceEntries"></div>
       </section>
 
       <section class="review-two-col">
@@ -195,6 +197,20 @@ export async function renderReview(view, ctx, query = {}) {
   };
   view.querySelector("#startReview")?.addEventListener("click", () => startReview(state.mode));
   view.querySelector("#resumeReview")?.addEventListener("click", () => renderReviewSession(view, ctx, active.session_id));
+  // PROP-02 输出练习入口：按 /practice/meta 可用题数展示三轻卡，0 题置灰
+  get("/practice/meta").then((meta) => {
+    const box = view.querySelector("#practiceEntries");
+    if (!box) return;
+    const labels = { collocation: "选搭配", sentence: "写句子", reading: "读短文找依据" };
+    box.innerHTML = (meta.kinds || []).map((k) => `
+      <button type="button" class="review-mode-card ${k.available_count ? "" : "disabled"}" data-pkind="${esc(k.key)}" ${k.available_count ? "" : "disabled"} style="${k.available_count ? "" : "opacity:.5;cursor:not-allowed"}">
+        <strong>${esc(labels[k.key] || k.label)} · ${k.available_count} 题</strong>
+        <small>${k.available_count ? esc(k.desc) : "题库准备中"}</small>
+      </button>`).join("");
+    box.querySelectorAll("[data-pkind]").forEach((b) => b.addEventListener("click", () => {
+      location.hash = `#/practice?kind=${encodeURIComponent(b.dataset.pkind)}`;
+    }));
+  }).catch(() => { const b = view.querySelector("#practiceEntries"); if (b) b.innerHTML = ""; });
 
   view.querySelector("#saveGoal")?.addEventListener("click", async () => {
     const payload = {

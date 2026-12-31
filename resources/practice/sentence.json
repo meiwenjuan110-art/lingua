@@ -1,0 +1,38 @@
+[
+ {
+  "kind": "sentence", "source": "curated", "status": "published",
+  "prompt": {"pattern": "It is ... that ...", "meaning_zh": "强调句型：正是……才……", "example_en": "It is consistent practice that makes listening effortless.", "must_use": ["it", "that"], "min_words": 6, "max_words": 30},
+  "answer": {"reference": "It is daily listening that improves my pronunciation.", "must_use": ["it", "that"], "pattern_hint": "It is + 被强调部分 + that + 其余部分"},
+  "evidence": {}, "explanation": "强调句把要突出的成分放在 It is 与 that 之间，去掉框架后句子仍完整。"
+ },
+ {
+  "kind": "sentence", "source": "curated", "status": "published",
+  "prompt": {"pattern": "be used to + doing", "meaning_zh": "习惯于做某事（to 为介词）", "example_en": "I am used to taking notes while listening.", "must_use": ["used", "to"], "min_words": 6, "max_words": 30},
+  "answer": {"reference": "She is used to reading short articles before bed.", "must_use": ["used", "to"], "pattern_hint": "to 后面接动名词 -ing"},
+  "evidence": {}, "explanation": "be used to doing 中的 to 是介词，后接名词或动名词；注意与 used to do 区分。"
+ },
+ {
+  "kind": "sentence", "source": "curated", "status": "published",
+  "prompt": {"pattern": "not only ... but also ...", "meaning_zh": "不仅……而且……", "example_en": "Not only does she read fast, but also she remembers details.", "must_use": ["not", "only", "but", "also"], "min_words": 8, "max_words": 35},
+  "answer": {"reference": "Not only does the app save words, but also it plays their audio.", "must_use": ["not", "only", "but", "also"], "pattern_hint": "Not only 置首时主句需部分倒装"},
+  "evidence": {}, "explanation": "Not only 置于句首时，前半句需要助动词提前构成部分倒装。"
+ },
+ {
+  "kind": "sentence", "source": "curated", "status": "published",
+  "prompt": {"pattern": "the more ... the more ...", "meaning_zh": "越……就越……", "example_en": "The more you listen, the more words you recognise.", "must_use": ["the", "more"], "min_words": 8, "max_words": 35},
+  "answer": {"reference": "The more you practise, the more confident you become.", "must_use": ["the", "more"], "pattern_hint": "The + 比较级 + 主语 + 谓语, the + 比较级 + 主语 + 谓语"},
+  "evidence": {}, "explanation": "两个分句都用 the + 比较级，前句为条件，后句为结果。"
+ },
+ {
+  "kind": "sentence", "source": "curated", "status": "published",
+  "prompt": {"pattern": "make it + adj. + to do", "meaning_zh": "使做某事变得……（it 作形式宾语）", "example_en": "Subtitles make it easier to follow a fast speaker.", "must_use": ["make", "it", "to"], "min_words": 7, "max_words": 30},
+  "answer": {"reference": "Short clips make it easier to review after class.", "must_use": ["make", "it", "to"], "pattern_hint": "make it + 形容词 + to do sth"},
+  "evidence": {}, "explanation": "it 代替后面的不定式作形式宾语，形容词作宾语补足语。"
+ },
+ {
+  "kind": "sentence", "source": "curated", "status": "published",
+  "prompt": {"pattern": "had better + do", "meaning_zh": "最好做某事（后接动词原形）", "example_en": "You had better check the source before quoting it.", "must_use": ["had", "better"], "min_words": 6, "max_words": 28},
+  "answer": {"reference": "We had better finish the reading before dinner.", "must_use": ["had", "better"], "pattern_hint": "had better 后接动词原形，否定为 had better not do"},
+  "evidence": {}, "explanation": "had better 表建议，语气比 should 更直接，后接不带 to 的动词原形。"
+ }
+]

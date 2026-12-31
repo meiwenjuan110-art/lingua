@@ -1,0 +1,50 @@
+[
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: She has a strong ___ for languages.", "options": [{"key": "A", "text": "aptitude"}, {"key": "B", "text": "attitude"}, {"key": "C", "text": "altitude"}, {"key": "D", "text": "attribute"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "She has a strong aptitude for languages.", "entry_key": "aptitude"},
+  "explanation": "aptitude for 是固定搭配，表示「对……的天赋」。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: The new policy will take ___ next month.", "options": [{"key": "A", "text": "effect"}, {"key": "B", "text": "affect"}, {"key": "C", "text": "result"}, {"key": "D", "text": "place"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "The new policy will take effect next month.", "entry_key": "take effect"},
+  "explanation": "take effect 表示「生效」，是固定动名搭配。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: We need to keep ___ with rapid changes.", "options": [{"key": "A", "text": "pace"}, {"key": "B", "text": "step"}, {"key": "C", "text": "speed"}, {"key": "D", "text": "rhythm"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "We need to keep pace with rapid changes.", "entry_key": "keep pace with"},
+  "explanation": "keep pace with 表示「跟上……的步伐」。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: His comment had a profound ___ on my decision.", "options": [{"key": "A", "text": "impact"}, {"key": "B", "text": "impress"}, {"key": "C", "text": "affect"}, {"key": "D", "text": "influence of"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "His comment had a profound impact on my decision.", "entry_key": "impact on"},
+  "explanation": "have an impact on 是标准搭配，impact 为名词。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: The report sheds ___ on the causes of the delay.", "options": [{"key": "A", "text": "light"}, {"key": "B", "text": "sun"}, {"key": "C", "text": "bright"}, {"key": "D", "text": "shadow"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "The report sheds light on the causes of the delay.", "entry_key": "shed light on"},
+  "explanation": "shed light on 意为「阐明、使清楚」。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: She is fully ___ in her work.", "options": [{"key": "A", "text": "absorbed"}, {"key": "B", "text": "attracted"}, {"key": "C", "text": "concentrated"}, {"key": "D", "text": "devoted"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "She is fully absorbed in her work.", "entry_key": "absorbed in"},
+  "explanation": "be absorbed in 表示「全神贯注于」；devoted 需接 to。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: The two accounts do not ___ with each other.", "options": [{"key": "A", "text": "consist"}, {"key": "B", "text": "insist"}, {"key": "C", "text": "persist"}, {"key": "D", "text": "resist"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "The two accounts do not consist with each other.", "entry_key": "consist with"},
+  "explanation": "consist with 表示「与……一致」。"
+ },
+ {
+  "kind": "collocation", "source": "curated", "status": "published",
+  "prompt": {"stem": "Choose the natural collocation: We should ___, rather than postpone, the decision.", "options": [{"key": "A", "text": "make"}, {"key": "B", "text": "do"}, {"key": "C", "text": "take"}, {"key": "D", "text": "give"}]},
+  "answer": {"key": "A"}, "evidence": {"example_en": "We should make a decision rather than postpone it.", "entry_key": "make a decision"},
+  "explanation": "make a decision 是固定搭配，不用 do/take a decision。"
+ }
+]
