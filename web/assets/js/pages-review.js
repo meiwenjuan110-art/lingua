@@ -88,11 +88,12 @@ export async function renderReview(view, ctx, query = {}) {
       </div>
 
       <section class="stat-grid review-stats">
-        <div class="stat-card"><span class="stat-icon">${icon("clock")}</span><div><strong>${plan.due_total}</strong><span>到期复习</span></div></div>
-        <div class="stat-card"><span class="stat-icon coral">${icon("alert")}</span><div><strong>${plan.overdue_count}</strong><span>过期未复习</span></div></div>
+        <div class="stat-card"><span class="stat-icon">${icon("clock")}</span><div><strong>${plan.today_total ?? (plan.due_total + plan.recommended_new_count)}</strong><span>今日任务（到期 ${plan.due_total} + 建议新词 ${plan.recommended_new_count}）</span></div></div>
+        <div class="stat-card"><span class="stat-icon coral">${icon("alert")}</span><div><strong>${plan.due_total}</strong><span>到期复习（含过期 ${plan.overdue_count}）</span></div></div>
         <div class="stat-card"><span class="stat-icon gold">${icon("sparkles")}</span><div><strong>${plan.recommended_new_count}</strong><span>建议新词</span></div></div>
         <div class="stat-card"><span class="stat-icon blue">${icon("award")}</span><div><strong>${plan.estimated_minutes}<small> 分钟</small></strong><span>预计耗时</span></div></div>
       </section>
+      <p class="small muted review-stats-note">口径与首页一致：到期 ${plan.due_total} 已含过期 ${plan.overdue_count}；到期词和过期词优先，学有余力再学建议新词 ${plan.recommended_new_count} 个。</p>
 
       ${active ? `
       <div class="continue-card review-resume">

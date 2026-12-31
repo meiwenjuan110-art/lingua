@@ -143,6 +143,12 @@ export async function renderHome(view, ctx) {
         <div class="stat-card"><span class="stat-icon blue">${icon("book")}</span><div><strong>${s.wordbook?.mastered || 0}<small style="font-size:13px;color:var(--muted);font-weight:600"> / ${s.wordbook?.total || 0}</small></strong><span>单词本已掌握</span></div></div>
       </section>
 
+      <a class="card panel quick-read-entry" href="#/read" aria-label="进入自适应阅读">
+        <span class="qr-icon">${icon("book")}</span>
+        <span class="grow"><strong>自适应阅读</strong><small>按你的词汇水平挑文章，行内注音与重点词汇随读随查</small></span>
+        <span class="go">开始阅读 ${icon("arrowRight")}</span>
+      </a>
+
       ${heroVideo ? `
       <div class="continue-card">
         <div class="continue-thumb">${heroVideo.thumbnail_url ? `<img src="${esc(withMediaToken(heroVideo.thumbnail_url))}" alt="" />` : ""}</div>

@@ -85,8 +85,7 @@ export async function renderLogin(view, ctx, query = {}) {
           <input class="field" id="loginPassword" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" />
           <button class="btn lg block" type="submit" id="loginSubmit" ${busy ? "disabled" : ""}>${busy ? '<span class="spinner light"></span> 登录中…' : `${icon("arrowRight")} 登录`}</button>
         </form>
-        <div class="auth-or"><span>或</span></div>
-        <button class="btn wechat block" type="button" id="wechatLoginBtn">${icon("message")} 微信登录</button>
+        <p class="auth-wechat-note small muted">${icon("message")} 微信一键登录仅在微信小程序内提供；网页端请使用邮箱或手机号登录。</p>
         <div class="auth-foot">
           还没有账号？<a class="link" href="#/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ""}">立即注册</a>
         </div>
@@ -98,7 +97,6 @@ export async function renderLogin(view, ctx, query = {}) {
       error = "";
       paint();
     }));
-    view.querySelector("#wechatLoginBtn")?.addEventListener("click", () => wechatLogin(ctx));
     view.querySelector("#loginForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (busy) return;
