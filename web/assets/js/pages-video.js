@@ -41,12 +41,37 @@ function savedLevels() {
   const single = localStorage.getItem("lingua_level") || "cet6";
   return LEVEL_ORDER.includes(single) ? [single] : ["cet6"];
 }
+// 用户是否明确保存过类别偏好（用于「默认等级」的说明文案：沿用上次 / 按本视频推荐）
+function savedLevelsInfo() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("lingua_levels") || "null");
+    if (Array.isArray(raw)) {
+      const ok = raw.filter((x) => LEVEL_ORDER.includes(x));
+      if (ok.length) return { levels: ok, fromUser: true };
+    }
+  } catch (e) { /* ignore */ }
+  try {
+    const single = localStorage.getItem("lingua_level");
+    if (single && LEVEL_ORDER.includes(single)) return { levels: [single], fromUser: true };
+  } catch (e) { /* ignore */ }
+  return { levels: [], fromUser: false };
+}
 const ROUND_LIMITS = [["12", "12 个"], ["20", "20 个"], ["30", "30 个"], ["50", "50 个"], ["all", "全部单词"]];
 function savedRoundLimit() {
   try {
     const raw = String(localStorage.getItem("lingua_round_limit") || "12");
     return ROUND_LIMITS.some(([v]) => v === raw) ? raw : "12";
   } catch (e) { return "12"; }
+}
+// 沉浸模式下的词汇上下文：只高亮目标词，不把每个单词渲染成可点按钮（PM-P0-2）
+function plainCtxHtml(text, term) {
+  const raw = String(text || "");
+  const t = String(term || "").trim();
+  if (!t) return esc(raw);
+  try {
+    const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+    return raw.split(re).map((part, i) => (i % 2 ? `<mark class="ctx-mark">${esc(part)}</mark>` : esc(part))).join("");
+  } catch (e) { return esc(raw); }
 }
 function sameLevelSet(a, b) {
   if (!a || !b || a.length !== b.length) return false;
@@ -70,6 +95,8 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
   const state = {
     selected: new Set(), vocabFilter: "all", subMode: "both", speed: 1, currentIdx: -1,
     followMode: (() => { try { return localStorage.getItem("lingua_follow_mode") === "video" ? "video" : "caption"; } catch (e) { return "caption"; } })(),
+    // 句子交互模式（PM-P0-2）：默认 immersion（沉浸）= 句子纯文本 + 重点词高亮，不渲染逐词按钮；"word"（逐词）= 每个单词可点查词
+    wordMode: (() => { try { return localStorage.getItem("lingua_word_mode") === "word" ? "word" : "immersive"; } catch (e) { return "immersive"; } })(),
     clipAudio: null, clipIdx: null, clipPool: new Map(), clipLoading: false, modalLevels: new Set(["cet6"]), modalSegment: null,
     modalLimit: savedRoundLimit(),
     starting: false, modalOpen: false, activeSegment: null, segLoopDone: false,
@@ -379,6 +406,11 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
                   <button class="sub-btn" type="button" data-sub="zh">仅中文</button>
                   <button class="sub-btn" type="button" data-sub="off">关闭</button>
                 </div>
+                <div class="tool-group" id="wordModes" role="group" aria-label="句子交互模式">
+                  <span class="tool-label">句子</span>
+                  <button class="sub-btn ${state.wordMode === "immersive" ? "active" : ""}" type="button" data-wordmode="immersive" title="沉浸模式：句子只保留高亮与句子级播放，不显示逐词按钮，减少误触">沉浸</button>
+                  <button class="sub-btn ${state.wordMode === "word" ? "active" : ""}" type="button" data-wordmode="word" title="逐词模式：每个单词都能点击查词、看音标、加单词本">逐词</button>
+                </div>
                 <div class="tool-group" id="hardSubTools" title="有些视频的中英字幕直接压进了画面（硬字幕），关闭字幕也去不掉。开启后会在画面底部盖一条模糊遮挡，只听不看。">
                   <span class="tool-label">硬字幕</span>
                   <button class="sub-btn ${hardSub.on ? "active" : ""}" id="hardMaskToggle" type="button">遮挡字幕条</button>
@@ -496,12 +528,13 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
 
   function sentenceCardHtml(s) {
     const mode = state.subMode || "both";
+    const imm = state.wordMode !== "word";
     const showEn = mode === "both" || mode === "en";
     const showZh = mode === "both" || mode === "zh";
     const content = mode === "off"
       ? `<div class="s-sub-off">${icon("eyeOff")} 字幕已关闭 · 只保留声音与时间轴，点击本句可从该句播放</div>`
-      : `${showEn ? `<div class="s-en" lang="en">${annotatedEnglishHtml(s, { videoId, withTools: true })}</div>` : ""}${showZh ? zhLineHtml(s, { videoId }) : ""}${showEn && (s.terms || []).length ? `<div class="s-terms">${s.terms.map((t) => termChipHtml(t, { videoId })).join("")}</div>` : ""}`;
-    return `<div class="sentence-card" data-sidx="${s.idx}">
+      : `${showEn ? `<div class="s-en" lang="en">${annotatedEnglishHtml(s, { videoId, withTools: !imm, wordMode: !imm })}</div>` : ""}${showZh ? zhLineHtml(s, { videoId, wordMode: !imm }) : ""}${showEn && !imm && (s.terms || []).length ? `<div class="s-terms">${s.terms.map((t) => termChipHtml(t, { videoId })).join("")}</div>` : ""}`;
+    return `<div class="sentence-card ${imm ? "mode-immersive" : "mode-word"}" data-sidx="${s.idx}">
       <div class="s-idx">${String(s.idx + 1).padStart(2, "0")}</div>
       <div>
         <div class="s-head">
@@ -552,11 +585,12 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
     }
     setCurrentSentence(s.idx);
     let html = "";
-    if (state.subMode === "both" || state.subMode === "en") html += `<div class="cap-en" lang="en">${annotatedEnglishHtml(s, { videoId, withTools: false })}</div>`;
+    const wordModeCap = state.wordMode === "word";
+    if (state.subMode === "both" || state.subMode === "en") html += `<div class="cap-en" lang="en">${annotatedEnglishHtml(s, { videoId, withTools: false, wordMode: wordModeCap })}</div>`;
     if (state.subMode === "both" || state.subMode === "zh") {
       const zh = s.text_zh || "";
       const gloss = zh.startsWith("离线关键词：") || zh.startsWith("（离线直译）") || s.zh_source === "lexicon";
-      html += `<div class="cap-zh ${gloss ? "is-gloss" : ""}">${zhLineHtml(s, { videoId, inline: true })}</div>`;
+      html += `<div class="cap-zh ${gloss ? "is-gloss" : ""}">${zhLineHtml(s, { videoId, inline: true, wordMode: wordModeCap })}</div>`;
     }
     if (state.subMode === "off") html = `<div class="cap-en" style="color:var(--muted);font-family:var(--font-ui);font-size:13.5px">字幕已关闭 · 专注听声音（当前 ${fmtTime(s.start_ms)}）</div>`;
     cap.innerHTML = html || `<div class="cap-en" style="color:var(--muted);font-family:var(--font-ui);font-size:13.5px">字幕已关闭 · 专注听声音</div>`;
@@ -637,6 +671,14 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
       state.subMode = btn.dataset.sub;
       view.querySelectorAll("[data-sub]").forEach((b) => b.classList.toggle("active", b === btn));
       refreshSentenceView();
+    }));
+    view.querySelectorAll("[data-wordmode]").forEach((btn) => btn.addEventListener("click", () => {
+      state.wordMode = btn.dataset.wordmode === "word" ? "word" : "immersive";
+      try { localStorage.setItem("lingua_word_mode", state.wordMode); } catch (e) { /* noop */ }
+      view.querySelectorAll("[data-wordmode]").forEach((b) => b.classList.toggle("active", b === btn));
+      refreshSentenceView();
+      renderVocabList();
+      toast(state.wordMode === "word" ? "已切换逐词模式：每个单词都可点击查词" : "已切换沉浸模式：句子只保留高亮与句子级播放");
     }));
     const hardMaskEl = view.querySelector("#hardSubMask");
     const hardMaskBtn = view.querySelector("#hardMaskToggle");
@@ -841,7 +883,7 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
             <div class="v-meaning">${esc(w.meaning_zh || "")}</div>
             ${w.en_def ? `<div class="v-endef" lang="en">${esc(w.en_def)}</div>` : ""}
             ${usageHtml(w)}
-            ${ctx ? `<div class="v-context">${highlightTerm(ctx, w.term)}</div>` : ""}
+            ${ctx ? `<div class="v-context">${state.wordMode === "word" ? highlightTerm(ctx, w.term) : plainCtxHtml(ctx, w.term)}</div>` : ""}
             ${w.confusables ? confusableHtml(w.confusables, { compact: true }) : ""}
             <div class="v-reason">${icon("sparkles")} ${esc(w.reason || (w.item_type === "phrase" ? "重点短语" : "重点词汇"))}</div>
           </div>
@@ -961,8 +1003,25 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
   }
 
   function openLevelModal(initialLevels) {
+    // 推荐方案：优先沿用用户上次保存的类别；从未保存过时，按本视频词汇覆盖最多的类别推荐（并说明原因）
     let initial = Array.isArray(initialLevels) ? initialLevels.filter((x) => LEVEL_ORDER.includes(x)) : [];
-    if (!initial.length) initial = savedLevels();
+    let recSource = "current";
+    if (!initial.length) {
+      const info = savedLevelsInfo();
+      if (info.fromUser && info.levels.length) {
+        initial = info.levels;
+        recSource = "saved";
+      } else {
+        const ranked = (data.levels || [])
+          .map((l) => ({ id: l.id, n: levelCounts(l.id) }))
+          .filter((x) => x.n > 0)
+          .sort((a, b) => b.n - a.n);
+        if (ranked.length) { initial = [ranked[0].id]; recSource = "auto"; }
+        else { initial = ["cet6"]; recSource = "fallback"; }
+      }
+    }
+    state.recSource = recSource;
+    state.modalCustomOpen = false;
     state.modalLevels = new Set(initial);
     state.modalLimit = savedRoundLimit();
     if (state.modalSegment !== null && !(data.segments || []).some((sg) => sg.index === state.modalSegment)) state.modalSegment = null;
@@ -987,56 +1046,86 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
       const seg = state.modalSegment === null ? null : segments.find((sg) => sg.index === state.modalSegment);
       const scopeMs = seg ? seg.duration_ms : (data.video.duration_ms || 60000);
       const scopeMinutes = Math.max(1, Math.round(scopeMs / 60000));
+      const limitText = state.modalLimit === "all"
+        ? `本轮全部 ${matched.length} 词`
+        : (matched.length <= Number(state.modalLimit) ? `本轮 ${matched.length} 词` : `本轮 ${state.modalLimit} 词`);
+      const recReasonHtml = state.recSource === "saved"
+        ? `默认沿用你上次选择的类别：<strong>${esc(infoName || infoLabel)}</strong>（本视频需知 ${matched.length} 词）。想换类别、词量或只练某一段，展开下方「自定义」。`
+        : state.recSource === "auto"
+          ? `默认按本视频词汇覆盖最多的类别推荐：<strong>${esc(infoName || infoLabel)}</strong>（需知 ${matched.length} 词）。可在下方「自定义」里更改。`
+          : state.recSource === "fallback"
+            ? `本视频暂无所选类别的匹配词汇，先按默认类别「${esc(infoLabel)}」开始；可在下方「自定义」里更改。`
+            : `当前选择的类别：<strong>${esc(infoName || infoLabel)}</strong>（需知 ${matched.length} 词）。`;
+      const ctaText = hasActiveForSelection
+        ? `${icon("play")} 继续学习 · 本轮 ${active.total_words || ""} 词`
+        : selectedLevels.length
+          ? `${icon("headphones")} 一键开始 · ${limitText}${seg ? ` · ${esc(seg.label)}` : ""}`
+          : "请选择类别";
       return `
         <div class="modal-head">
-          <div><h2>选择类别与精听范围（可多选）</h2><p>可以同时选择多个等级 / 类别（例如「六级 + 专四」）。单词按等级互不重叠（差集）：同时属于多个词表的单词只计入最低的等级，例如既是高中词又是四级词的只算高中；下方列表把所有选中类别合并起来。流程：先「听词认词」（听发音、看单词、看意思、判断），再「逐句精听」，最后用英文复述。</p></div>
+          <div><h2>开始精听</h2><p>点下方按钮按推荐方案一键开始：先「听词认词」，再「逐句精听」，最后用英文复述。类别可多选，按最低等级去重（差集）——既是高中词又是四级词的只算高中。</p></div>
           <button class="icon-btn flat" type="button" data-close-modal>${icon("x")}</button>
         </div>
-        <div class="level-grid multi" id="levelGrid">
-          ${levels.map((l) => {
-            const count = levelCounts(l.id);
-            const selected = state.modalLevels.has(l.id);
-            const isActive = active && activeLevels.length === 1 && activeLevels[0] === l.id;
-            return `<button class="level-card multi ${selected ? "active" : ""}" type="button" data-level="${esc(l.id)}" aria-pressed="${selected}">
-              <span class="lv-check">${selected ? icon("check") : ""}</span>
-              <span class="lv-tag">${esc(l.name)} · ${esc(l.tagline)}</span>
-              <span class="lv-name">${esc(l.label)}</span>
-              <small>${esc(l.desc)}</small>
-              <span class="lv-count">${icon("bookOpen")} 本视频需知 ${count} 词${isActive ? ` · 进行中` : ""}</span>
-            </button>`;
-          }).join("")}
-        </div>
-        ${selectedLevels.length ? `
-        <div class="level-preview">
-          <h4>${icon("sparkles")} 本视频需要你知道的单词 · ${esc(infoName || infoLabel)}（${matched.length} 个）</h4>
-          <div class="small muted" style="margin:-2px 0 8px">各类别互不重叠：${levelInfos.map((l) => `${esc(l.label)} ${levelCounts(l.id)}`).join(" + ")} = ${matched.length} 个</div>
-          ${preview.length ? `<div class="lp-list">${preview.map((w) => `<div class="lp-item"><b>${esc(w.term)}</b>${w.ipa ? `<span class="tiny" style="font-family:var(--font-mono);flex:none">${esc(w.ipa)}</span>` : ""}<span>${esc(w.meaning_zh || "")}</span>${audioButtons(w)}</div>`).join("")}</div>`
-            : `<div class="small muted">这节课暂无所选类别的匹配词汇，开始后会从重点词中为你自动补充。</div>`}
-          ${matched.length > preview.length ? `<div class="small muted" style="margin-top:8px">还有 ${matched.length - preview.length} 个词将在学习旅程中出现…</div>` : ""}
-        </div>` : `<div class="notice-box" style="margin-bottom:14px">${icon("info")}<div>请至少选择一个类别（初中 / 高中 / 四级 / 六级 / 专四 / 专八 / 进阶）。</div></div>`}
-        <div class="seg-pick" id="limitPick">
-          <div class="row between" style="margin-bottom:8px"><strong>${icon("sliders")} 本轮词量</strong><span class="small muted">一轮「听词认词」练多少个词；选「全部单词」会把所选类别的全部单词都练一遍</span></div>
-          <div class="seg-pick-btns round-limit-btns">
-            ${ROUND_LIMITS.map(([val, label]) => `<button type="button" class="seg-pick-btn ${state.modalLimit === val ? "active" : ""}" data-modal-limit="${val}"><b>${label}</b><span>${val === "all" || matched.length <= Number(val) ? `共 ${matched.length} 个` : `约 ${Number(val)} 个`}</span></button>`).join("")}
+        <div class="start-rec">
+          <div class="start-rec-top">
+            <span class="lv-tag">推荐方案</span>
+            <strong>${esc(infoLabel || "暂无匹配类别")}</strong>
+            <span>· ${state.modalLimit === "all" ? "本轮全部单词" : `本轮 ${state.modalLimit} 个词`}</span>
+            <span>· ${seg ? `${esc(seg.label)}（${esc(seg.range_label)}）` : "全片"}</span>
+            <span>· 约 ${scopeMinutes} 分钟${matched.length ? ` · ${matched.length} 个重点词` : ""}</span>
           </div>
+          <div class="small muted">${recReasonHtml}</div>
         </div>
-        ${segments.length ? `<div class="seg-pick" id="segPick">
-          <div class="row between" style="margin-bottom:8px"><strong>${icon("layers")} 精听范围</strong><span class="small muted">视频超过 5 分钟，已切分为 ${segments.length} 个 2–5 分钟片段，建议一次精听一段</span></div>
-          <div class="seg-pick-btns">
-            <button type="button" class="seg-pick-btn ${state.modalSegment === null ? "active" : ""}" data-modal-seg="all"><b>全片</b><span>${fmtDuration(data.video.duration_ms)} · ${(data.sentences || []).length} 句</span></button>
-            ${segments.map((sg) => `<button type="button" class="seg-pick-btn ${state.modalSegment === sg.index ? "active" : ""}" data-modal-seg="${sg.index}"><b>${esc(sg.label)}</b><span>${esc(sg.range_label)} · ${sg.sentence_count} 句</span></button>`).join("")}
-          </div>
-          ${seg ? `<div class="small muted" style="margin-top:8px">本次只练「${esc(seg.label)}」里的 ${seg.sentence_count} 句和相关词汇，更轻松；之后可以再选其他片段继续。</div>` : ""}
-        </div>` : ""}
-        ${hasActiveForSelection ? `<div class="notice-box" style="margin-bottom:14px">${icon("info")}<div>你在「${esc(infoLabel)}」${seg ? ` · ${esc(seg.label)}` : ""} 有一节进行中的记录（本轮 ${active.total_words || "?"} 词），当前进行到：<strong>${esc(STAGE_LABEL[active.stage] || active.stage)}</strong>。可以直接继续，也可以重新开始。</div></div>`
+        ${hasActiveForSelection ? `<div class="notice-box" style="margin-bottom:14px">${icon("info")}<div>你在「${esc(infoLabel)}」${seg ? ` · ${esc(seg.label)}` : ""} 有一节进行中的记录（本轮 ${active.total_words || "?"} 词），当前进行到：<strong>${esc(STAGE_LABEL[active.stage] || active.stage)}</strong>。点「继续学习」接着做，或在「自定义」里选新方案。</div></div>`
           : activeLimitDiffers ? `<div class="notice-box" style="margin-bottom:14px">${icon("info")}<div>你有一节「${esc(infoLabel)}」的进行中记录（本轮 ${active.total_words || "?"} 词，${activeLimit === "all" ? "全部单词" : activeLimit + " 个词"}）；当前选择的是 <strong>${state.modalLimit === "all" ? "全部单词" : state.modalLimit + " 个词"}</strong>，确认后会按新词量开始一节新的精听，原进度仍然保留。</div></div>`
           : (active && selectedLevels.length ? `<div class="notice-box" style="margin-bottom:14px">${icon("info")}<div>你在「${esc(activeLevels.map((x) => (levels.find((l) => l.id === x) || {}).label || x).join("+"))}」有一节进行中的记录；切换类别会开始新的旅程，原进度仍然保留。</div></div>` : "")}
-        <div class="modal-foot">
+        <details class="start-custom" id="customBox" ${state.modalCustomOpen ? "open" : ""}>
+          <summary>${icon("sliders")} 自定义类别 / 词量 / 精听范围</summary>
+          <div class="start-custom-body">
+            <div class="level-grid multi" id="levelGrid">
+              ${levels.map((l) => {
+                const count = levelCounts(l.id);
+                const selected = state.modalLevels.has(l.id);
+                const isActive = active && activeLevels.length === 1 && activeLevels[0] === l.id;
+                return `<button class="level-card multi ${selected ? "active" : ""}" type="button" data-level="${esc(l.id)}" aria-pressed="${selected}">
+                  <span class="lv-check">${selected ? icon("check") : ""}</span>
+                  <span class="lv-tag">${esc(l.name)} · ${esc(l.tagline)}</span>
+                  <span class="lv-name">${esc(l.label)}</span>
+                  <small>${esc(l.desc)}</small>
+                  <span class="lv-count">${icon("bookOpen")} 本视频需知 ${count} 词${isActive ? ` · 进行中` : ""}</span>
+                </button>`;
+              }).join("")}
+            </div>
+            ${selectedLevels.length ? `
+            <div class="level-preview">
+              <h4>${icon("sparkles")} 本视频需要你知道的单词 · ${esc(infoName || infoLabel)}（${matched.length} 个）</h4>
+              <div class="small muted" style="margin:-2px 0 8px">各类别互不重叠：${levelInfos.map((l) => `${esc(l.label)} ${levelCounts(l.id)}`).join(" + ")} = ${matched.length} 个</div>
+              ${preview.length ? `<div class="lp-list">${preview.map((w) => `<div class="lp-item"><b>${esc(w.term)}</b>${w.ipa ? `<span class="tiny" style="font-family:var(--font-mono);flex:none">${esc(w.ipa)}</span>` : ""}<span>${esc(w.meaning_zh || "")}</span>${audioButtons(w)}</div>`).join("")}</div>`
+                : `<div class="small muted">这节课暂无所选类别的匹配词汇，开始后会从重点词中为你自动补充。</div>`}
+              ${matched.length > preview.length ? `<div class="small muted" style="margin-top:8px">还有 ${matched.length - preview.length} 个词将在学习旅程中出现…</div>` : ""}
+            </div>` : `<div class="notice-box" style="margin-bottom:14px">${icon("info")}<div>请至少选择一个类别（初中 / 高中 / 四级 / 六级 / 专四 / 专八 / 进阶）。</div></div>`}
+            <div class="seg-pick" id="limitPick">
+              <div class="row between" style="margin-bottom:8px"><strong>${icon("sliders")} 本轮词量</strong><span class="small muted">一轮「听词认词」练多少个词；选「全部单词」会把所选类别的全部单词都练一遍</span></div>
+              <div class="seg-pick-btns round-limit-btns">
+                ${ROUND_LIMITS.map(([val, label]) => `<button type="button" class="seg-pick-btn ${state.modalLimit === val ? "active" : ""}" data-modal-limit="${val}"><b>${label}</b><span>${val === "all" || matched.length <= Number(val) ? `共 ${matched.length} 个` : `约 ${Number(val)} 个`}</span></button>`).join("")}
+              </div>
+            </div>
+            ${segments.length ? `<div class="seg-pick" id="segPick">
+              <div class="row between" style="margin-bottom:8px"><strong>${icon("layers")} 精听范围</strong><span class="small muted">视频超过 5 分钟，已切分为 ${segments.length} 个 2–5 分钟片段，建议一次精听一段</span></div>
+              <div class="seg-pick-btns">
+                <button type="button" class="seg-pick-btn ${state.modalSegment === null ? "active" : ""}" data-modal-seg="all"><b>全片</b><span>${fmtDuration(data.video.duration_ms)} · ${(data.sentences || []).length} 句</span></button>
+                ${segments.map((sg) => `<button type="button" class="seg-pick-btn ${state.modalSegment === sg.index ? "active" : ""}" data-modal-seg="${sg.index}"><b>${esc(sg.label)}</b><span>${esc(sg.range_label)} · ${sg.sentence_count} 句</span></button>`).join("")}
+              </div>
+              ${seg ? `<div class="small muted" style="margin-top:8px">本次只练「${esc(seg.label)}」里的 ${seg.sentence_count} 句和相关词汇，更轻松；之后可以再选其他片段继续。</div>` : ""}
+            </div>` : ""}
+          </div>
+        </details>
+        <div class="modal-foot start-modal-foot">
           <div class="grow small muted">${icon("headphones")} ${selectedLevels.length} 类 · 约 ${scopeMinutes} 分钟${seg ? `（${esc(seg.label)}）` : ""} · ${matched.length ? `${matched.length} 个重点词` : "重点词自动补充"} · ${state.modalLimit === "all" ? "本轮全部单词" : (matched.length <= Number(state.modalLimit) ? `本轮 ${matched.length} 个词` : `本轮约 ${Number(state.modalLimit)} 个词`)} · 每步可跳过</div>
           <div class="row wrap" style="justify-content:flex-end">
             <button class="btn ghost" type="button" data-close-modal>先不开始</button>
             ${hasActiveForSelection ? `<button class="btn outline" type="button" id="restartLevelBtn">${icon("refresh")} 重新开始</button>` : ""}
-            <button class="btn" type="button" id="confirmLevelBtn" ${selectedLevels.length ? "" : "disabled"}>${hasActiveForSelection ? `${icon("play")} 继续学习 · 本轮 ${active.total_words || ""} 词` : selectedLevels.length ? `${icon("headphones")} 开始精听 · ${state.modalLimit === "all" ? `本轮全部 ${matched.length} 词` : `本轮 ${state.modalLimit} 词`}${seg ? ` · ${esc(seg.label)}` : ""}` : "请选择类别"}</button>
+            <button class="btn" type="button" id="confirmLevelBtn" ${selectedLevels.length ? "" : "disabled"}>${ctaText}</button>
           </div>
         </div>`;
     };
@@ -1070,6 +1159,8 @@ export async function renderVideo(view, ctx, videoId, query = {}) {
           state.modalSegment = b.dataset.modalSeg === "all" ? null : Number(b.dataset.modalSeg);
           refresh();
         }));
+        const customBox = panel.querySelector("#customBox");
+        if (customBox) customBox.addEventListener("toggle", () => { state.modalCustomOpen = customBox.open; });
         const confirmBtn = panel.querySelector("#confirmLevelBtn");
         if (confirmBtn) confirmBtn.addEventListener("click", () => startJourney(false));
         const restartBtn = panel.querySelector("#restartLevelBtn");

@@ -561,16 +561,26 @@ def get_or_create_daily_plan(db: Session, user: User, plan_date: date | None = N
 
 
 def short_plan(db: Session, user: User, plan_date: date | None = None) -> dict:
-    """Compact daily plan summary for the home page / 今日复习 entry."""
+    """Compact daily plan summary for the home page / 今日复习 entry.
+
+    ``due_total`` only counts scheduled SRS reviews (words already studied before and due/overdue
+    today); freshly-added words that were never reviewed are counted in ``recommended_new_count``.
+    A learner who has just finished a lesson therefore has ``due_total == 0`` but still has cards
+    to study today — ``today_total`` / ``has_tasks`` cover both kinds so the home entry shows
+    「今日复习」 whenever there is anything to do, not only when a past review is due.
+    """
     row = get_or_create_daily_plan(db, user, plan_date)
+    today_total = int(row.due_total or 0) + int(row.recommended_new_count or 0)
     return {
         "plan_date": row.plan_date,
         "due_total": row.due_total,
         "overdue_count": row.overdue_count,
         "recommended_new_count": row.recommended_new_count,
+        "today_total": today_total,
         "estimated_minutes": row.estimated_minutes,
         "new_word_policy": review_prefs(user).get("new_word_policy"),
         "has_due": row.due_total > 0,
+        "has_tasks": today_total > 0,
     }
 
 

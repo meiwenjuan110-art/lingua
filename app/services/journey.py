@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import re
 import threading
 from datetime import datetime, timezone
@@ -31,6 +32,8 @@ from app.services.lexicon import get_lexicon
 from app.services.serializers import clip_audio_url, media_url, video_to_dict
 from app.services.textutil import STOPWORDS, english_ratio, tokenize_words
 from app.services.vocab import select_words_for_levels, tag_labels
+
+logger = logging.getLogger("lingua.journey")
 
 LEVELS: list[dict] = [
     {
@@ -773,6 +776,30 @@ def _word_dict_by_id(session: JourneySession, word_id: int, in_book: set[str], d
     )
 
 
+def _auto_enroll_lesson_words(db: Session, session: JourneySession, video: Video) -> dict:
+    """复习闭环默认生效：一节精听完成时，把本课练习词自动加入单词本（已在的跳过）。
+
+    这样学完一节的次日打开首页就会出现「今日复习」并至少有 1 张卡，无需用户再手动
+    点「全部加入单词本」。失败时只回滚本次收藏，不影响旅程完成状态。
+    """
+    try:
+        states = sorted(session.word_states or [], key=lambda x: x.position)
+        word_ids = [int(st.word_id) for st in states if st.word_id is not None]
+        if not word_ids:
+            return {"added": 0, "existing": 0}
+        from app.services import wordbook_service
+
+        result = wordbook_service.add_words_to_wordbook(db, video, word_ids, session.user_id)
+        return {"added": int(result.get("added") or 0), "existing": int(result.get("existing") or 0)}
+    except Exception:
+        logger.exception("auto-enroll lesson words into wordbook failed for session %s", session.id)
+        try:
+            db.rollback()
+        except Exception:
+            pass
+        return {"added": 0, "existing": 0}
+
+
 def _auto_add_to_wordbook(db: Session, session: JourneySession, word_id: int) -> bool:
     """When a learner marks a word as unknown, save it to the wordbook automatically."""
     try:
@@ -1271,6 +1298,9 @@ def skip_stage_locked(db: Session, session_id: str, stage: str, user_id: int | N
     session.updated_at = now_utc()
     db.commit()
     db.refresh(session)
+    if stage == "summary":
+        # 跳过英文复述同样视为完成本节，默认把本课练习词收入单词本以进入次日复习
+        _auto_enroll_lesson_words(db, session, video)
     try:
         from app.services import events as events_service
 
@@ -1548,6 +1578,8 @@ def submit_summary_locked(
     session.updated_at = now_utc()
     db.commit()
     db.refresh(session)
+    # 完成即默认把本课练习词收入单词本，次日 SRS 今日复习才有卡可学（复习闭环默认生效）
+    _auto_enroll_lesson_words(db, session, video)
     try:
         from app.services import events as events_service
 

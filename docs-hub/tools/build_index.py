@@ -152,7 +152,7 @@ def main() -> None:
             desc = desc.replace("|", "\\|").replace("\n", " ")[:90]
             lines.append("| [%s](%s) | %s | %d | %s | %s |\n" % (
                 d["title"].replace("|", "\\|"), d["link"], d["kind"], d["words"], d["mtime"], desc))
-    (HUB / "INDEX.md").write_text("\n".join(lines), encoding="utf-8")
+    (HUB / "INDEX.md").write_text("".join(lines), encoding="utf-8")
     print("indexed %d docs -> INDEX.md, catalog.json" % len(docs))
 
 

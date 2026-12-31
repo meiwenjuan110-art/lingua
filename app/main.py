@@ -26,8 +26,10 @@ from app.routers import analytics as analytics_router
 from app.routers import audio as audio_router
 from app.routers import auth as auth_router
 from app.routers import batch as batch_router
+from app.routers import contents as contents_router
 from app.routers import journey as journey_router
 from app.routers import review as review_router
+from app.routers import subscriptions as subscriptions_router
 from app.routers import tutor as tutor_router
 from app.routers import system as system_router
 from app.routers import videos as video_router
@@ -239,6 +241,8 @@ def create_app() -> FastAPI:
     application.include_router(words_router.router, prefix=prefix)
     application.include_router(review_router.router, prefix=prefix)
     application.include_router(tutor_router.router, prefix=prefix)
+    application.include_router(subscriptions_router.router, prefix=prefix)
+    application.include_router(contents_router.router, prefix=prefix)
 
     # Static media (videos, clips, thumbnails, word audio, recordings)
     settings.media_path.mkdir(parents=True, exist_ok=True)

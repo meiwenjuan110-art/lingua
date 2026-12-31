@@ -7,14 +7,26 @@ from app.models import User, Video, WordbookEntry
 from app.services.access import can_view_video
 
 
+def _normalize_media_path(path: str) -> str:
+    """Normalize a media sub-path for ownership checks only.
+
+    On Windows, Starlette's StaticFiles hands ``get_response`` a filesystem-style
+    relative path with backslashes (e.g. ``videos\\v_xxx\\video.mp4``), while the
+    stored DB keys and public prefixes all use forward slashes. Normalize here so
+    both forms resolve identically; the original ``path`` is still what gets passed
+    to ``super().get_response`` by the caller.
+    """
+    return str(path or "").replace("\\", "/").lstrip("/")
+
+
 def is_public_media(path: str) -> bool:
-    clean = (path or "").lstrip("/")
+    clean = _normalize_media_path(path)
     # Bundled demo lessons and the shared dictionary audio library are public assets.
     return clean.startswith("seed/") or clean.startswith("audio/")
 
 
 def can_access_media(db: Session, user: User | None, path: str) -> bool:
-    clean = (path or "").lstrip("/")
+    clean = _normalize_media_path(path)
     if is_public_media(clean):
         return True
     if user is None or (user.status or "active") != "active":

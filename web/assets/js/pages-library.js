@@ -67,6 +67,20 @@ export async function renderHome(view, ctx) {
 
   const heroVideo = featured.video;
   const nextIncomplete = videos.find((v) => v.status === "ready" && v.id !== heroVideo?.id);
+  // PM-P0-5：首屏只保留 1 个主 CTA + 1 个次 CTA；Hero 主 CTA 指向与下方「推荐 / 继续」卡不同的另一节课
+  const heroCta = nextIncomplete
+    ? { href: `#/video/${nextIncomplete.id}?start=1`, label: "开始这一节精听" }
+    : featured;
+  // PM-P0-3：今日复习入口是否出现用 has_tasks（到期 ∪ 建议新词）判断，兼容旧字段 has_due；
+  // today_total（今日任务总量）= 到期 + 建议新词，缺省时由前端按同一口径兜底计算。
+  const tr = home?.today_review || null;
+  const trDue = Number(tr?.due_total || 0);
+  const trNew = Number(tr?.recommended_new_count || 0);
+  const trTotal = tr ? Number(tr.today_total != null ? tr.today_total : trDue + trNew) : 0;
+  const trHasTasks = tr ? (tr.has_tasks != null ? !!tr.has_tasks : !!(tr.has_due || trTotal > 0)) : false;
+  const reviewCta = trHasTasks
+    ? { href: "#/review", label: trTotal > 0 ? `今日复习 ${trTotal}` : "今日复习" }
+    : { href: "#/review", label: "今日复习" };
 
   // 系列课程聚合（videos.series_id 相同的课程归为一个系列）
   const seriesMap = new Map();
@@ -94,9 +108,8 @@ export async function renderHome(view, ctx) {
           <h1>把字幕关掉，<br/>让耳朵先醒过来。<em>Listen closer.</em></h1>
           <p>上传一段视频，自动生成双语逐句切片、四六级 / 专四专八重点词汇与发音。先听懂，再记牢，最后用英文讲出来——一节精听课，五步闭环。</p>
           <div class="hero-actions">
-            <a class="btn lime lg" href="${featured.href}">${icon("play")} ${esc(featured.label)}</a>
-            ${home?.today_review?.has_due ? `<a class="btn white lg" href="#/review">${icon("refresh")} 今日复习 ${home.today_review.due_total}</a>` : ""}
-            <a class="btn white lg" href="#/upload">${icon("upload")} 上传新视频</a>
+            <a class="btn lime lg" href="${heroCta.href}">${icon("play")} ${esc(heroCta.label)}</a>
+            <a class="btn white lg" href="${reviewCta.href}">${icon("refresh")} ${esc(reviewCta.label)}</a>
           </div>
           <div class="hero-meta">
             <span>${icon("check")} B 站 / YouTube 链接导入</span>
@@ -190,22 +203,22 @@ export async function renderHome(view, ctx) {
 
       <div class="section-head" id="courseLibHead">
         <div><h2>精听课程库 <span class="badge" id="courseCount">${videos.filter((v) => !v.series_id).length} 节</span></h2><p>每节课都已切成逐句视频，并按 7 个互不重叠的等级标注重点词汇与发音；上方可搜索全部课程（含系列）并按难度 / 时长筛选。</p></div>
-        <a class="link" href="#/upload">${icon("plus")} 上传新视频</a>
       </div>
       <div id="courseGrid"></div>
 
       <div class="home-lower">
         <div class="card panel review-quick-card">
           <div class="panel-title"><h3>${icon("refresh")} 今日复习</h3><a class="link" href="#/review">进入复习 ${icon("arrowRight")}</a></div>
-          ${home?.today_review ? `
+          ${tr ? `
             <div class="review-quick-grid">
+              <div class="rq-num rq-total"><strong>${trTotal}</strong><span>今日任务（到期 ${trDue} + 建议新词 ${trNew}）</span></div>
               <div class="rq-num"><strong>${home.today_review.due_total}</strong><span>到期复习</span></div>
               <div class="rq-num"><strong>${home.today_review.overdue_count}</strong><span>过期</span></div>
               <div class="rq-num"><strong>${home.today_review.recommended_new_count}</strong><span>建议新词</span></div>
               <div class="rq-num"><strong>${home.today_review.estimated_minutes}</strong><span>预计分钟</span></div>
             </div>
-            <div class="small muted" style="margin-top:10px">${esc(home.review_cta?.label || "今日复习")} · 到期词和过期词优先，学有余力再学新词。</div>
-            <div class="row" style="margin-top:12px"><a class="btn sm" href="#/review">${icon("play")} ${home.today_review.has_due ? "开始复习" : "去学新词"}</a></div>` : `<div class="small muted">暂无复习计划</div>`}
+            <div class="small muted" style="margin-top:10px">${esc(home.review_cta?.label || "今日复习")} · ${trHasTasks ? (trDue > 0 ? "到期词和过期词优先，学有余力再学新词。" : "今天没有到期词，先学建议新词。") : "暂无待复习，学完新词后会自动安排。"}</div>
+            <div class="row" style="margin-top:12px"><a class="btn sm" href="#/review">${icon("play")} ${trHasTasks ? "开始复习" : "去学新词"}</a></div>` : `<div class="small muted">暂无复习计划</div>`}
         </div>
         <div class="card panel">
           <div class="panel-title"><h3>${icon("zap")} 本周学习节奏</h3><span class="small muted">已完成 ${s.journeys?.completed || 0} 次精听 · 累计 ${s.journeys?.minutes || 0} 分钟</span></div>
@@ -319,13 +332,7 @@ export async function renderHome(view, ctx) {
         ? `<div class="catalog-result-head small muted">匹配到 <strong>${count}</strong> 节课程 <button type="button" class="link-btn" id="clearCatalogBtn">清除筛选</button></div><div class="course-grid">${cards}</div>`
         : `<div class="empty" style="margin-top:18px"><span style="display:contents;color:var(--muted-2)">${icon("search")}</span><strong>没有匹配的课程</strong><div class="small">换个关键词，或者放宽难度 / 时长筛选试试。</div><button type="button" class="btn sm soft" id="clearCatalogBtn">清除筛选</button></div>`;
     } else {
-      grid.innerHTML = `<div class="course-grid">${cards}
-        <a class="course-add" href="#/upload">
-          <span class="add-orb">${icon("plus")}</span>
-          <strong>上传新视频</strong>
-          <small>本地上传，或粘贴 B 站 / YouTube 链接，自动生成一节精听课</small>
-        </a>
-      </div>`;
+      grid.innerHTML = `<div class="course-grid">${cards}</div>`;
     }
     grid.querySelectorAll(".course-card").forEach((card) => {
       const go = () => ctx.navigate(`#/video/${card.dataset.id}`);

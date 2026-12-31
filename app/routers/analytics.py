@@ -288,11 +288,14 @@ def home_summary(user: User = Depends(get_current_user), db: Session = Depends(g
         "today_review": plan,
         "wordbook_preview": wordbook_preview,
         "review_cta": {
-            "label": "今日复习" if plan["due_total"] else ("学新词" if plan["recommended_new_count"] else "暂无待复习"),
+            # 有到期复习或建议新词都算「今日复习」，避免新用户学完一节后首页看不到复习入口
+            "label": "今日复习" if plan.get("today_total", plan["due_total"] + plan["recommended_new_count"]) else "暂无待复习",
             "href": "#/review",
             "due_total": plan["due_total"],
             "overdue_count": plan["overdue_count"],
             "recommended_new_count": plan["recommended_new_count"],
+            "today_total": plan.get("today_total", plan["due_total"] + plan["recommended_new_count"]),
+            "has_tasks": plan.get("has_tasks", bool(plan["due_total"] + plan["recommended_new_count"])),
             "estimated_minutes": plan["estimated_minutes"],
         },
     }

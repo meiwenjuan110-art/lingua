@@ -28,7 +28,42 @@ function _tokenButtons(seg, baseOffset, hardMap, videoId, { clickable = true } =
   return out;
 }
 
-export function annotatedEnglishHtml(s, { videoId = "", withTools = false } = {}) {
+// 沉浸模式（wordMode=false）：不生成任何逐词按钮，只把短语与难词（含内联 IPA）标成不可点的文本高亮
+function _immersiveAnnotated(text, phrases, hardMap) {
+  const wrapWords = (seg, base) => {
+    const re = /[A-Za-z]+(?:['’][A-Za-z]+)*/g;
+    let o = "", last = 0, m;
+    while ((m = re.exec(seg))) {
+      o += esc(seg.slice(last, m.index));
+      const absS = base + m.index, absE = absS + m[0].length;
+      const hw = hardMap.get(`${absS}:${absE}`);
+      o += hw && hw.ipa
+        ? `<span class="hard-mark">${esc(m[0])}<small class="ipa-inline">${esc(hw.ipa)}</small></span>`
+        : esc(m[0]);
+      last = m.index + m[0].length;
+    }
+    o += esc(seg.slice(last));
+    return o;
+  };
+  let out = "", pos = 0, pi = 0;
+  while (pos < text.length) {
+    while (pi < phrases.length && phrases[pi].end <= pos) pi += 1;
+    while (pi < phrases.length && phrases[pi].start < pos) pi += 1;
+    const p = pi < phrases.length ? phrases[pi] : null;
+    if (p && p.start === pos) {
+      out += `<span class="phrase-mark">${esc(text.slice(p.start, p.end))}${p.ipa ? `<small class="ipa-inline">${esc(p.ipa)}</small>` : ""}</span>`;
+      pos = p.end;
+      pi += 1;
+    } else {
+      const nextStart = p ? p.start : text.length;
+      out += wrapWords(text.slice(pos, nextStart), pos);
+      pos = nextStart;
+    }
+  }
+  return out;
+}
+
+export function annotatedEnglishHtml(s, { videoId = "", withTools = false, wordMode = true } = {}) {
   const text = s.text_en || "";
   if (!text) return "";
   const ann = s.annotations || {};
@@ -39,6 +74,7 @@ export function annotatedEnglishHtml(s, { videoId = "", withTools = false } = {}
   for (const h of ann.hard_words || []) {
     if (h && typeof h.start === "number" && typeof h.end === "number" && h.ipa) hardMap.set(`${h.start}:${h.end}`, h);
   }
+  if (!wordMode) return _immersiveAnnotated(text, phrases, hardMap);
   let out = "", pos = 0, pi = 0;
   while (pos < text.length) {
     while (pi < phrases.length && phrases[pi].end <= pos) pi += 1;
@@ -68,7 +104,7 @@ export function annotatedEnglishHtml(s, { videoId = "", withTools = false } = {}
   return out || _tokenButtons(text, 0, hardMap, videoId);
 }
 
-export function zhLineHtml(s, { videoId = "", inline = false } = {}) {
+export function zhLineHtml(s, { videoId = "", inline = false, wordMode = true } = {}) {
   const raw = s.text_zh || "（暂无中文翻译）";
   const gloss = raw.startsWith("离线关键词：") || raw.startsWith("（离线直译）") || s.zh_source === "lexicon";
   const body = gloss ? raw.replace(/^离线关键词：/, "").replace(/^（离线直译）/, "") : raw;
@@ -79,7 +115,9 @@ export function zhLineHtml(s, { videoId = "", inline = false } = {}) {
   for (const p of spans) {
     if (p.zh_start < pos) continue;
     html += esc(body.slice(pos, p.zh_start));
-    html += `<span class="phrase-zh-hit" data-word-card="${esc(p.term || p.zh || "")}" data-word-type="phrase" data-video-id="${esc(videoId)}" title="译文中对应的短语：${esc(p.en || p.term || "")}">${esc(body.slice(p.zh_start, p.zh_end))}</span>`;
+    html += wordMode
+      ? `<span class="phrase-zh-hit" data-word-card="${esc(p.term || p.zh || "")}" data-word-type="phrase" data-video-id="${esc(videoId)}" title="译文中对应的短语：${esc(p.en || p.term || "")}">${esc(body.slice(p.zh_start, p.zh_end))}</span>`
+      : `<span class="phrase-zh-mark">${esc(body.slice(p.zh_start, p.zh_end))}</span>`;
     pos = p.zh_end;
   }
   html += esc(body.slice(pos));

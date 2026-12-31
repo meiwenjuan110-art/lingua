@@ -23,6 +23,7 @@ function statusBadge(cfg) {
 function toneClass(ok) { return ok ? "ok" : "err"; }
 
 export async function renderAdmin(view, ctx) {
+  document.title = "管理端 · LINGUA 精听工坊";
   let data;
   try {
     data = await get("/system/ai/config");

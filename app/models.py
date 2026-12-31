@@ -517,6 +517,40 @@ class MemoReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
 
 
+class Subscription(Base):
+    """Subscription Center（订阅中心）: topic / source / ai_prompt subscriptions per user.
+
+    - ``type``: topic（主题）| source（来源/媒体）| ai_prompt（自然语言需求）
+    - ``value``: 主题词 / 来源（名称或 URL）/ 原始自然语言需求
+    - ``conditions``: 结构化条件（topics / keywords / sources / constraints + parse_source）
+    - ``frequency``: realtime | hourly | daily | weekly；``push_time`` 为本地 HH:MM；
+      ``push_weekday`` 仅 weekly 使用（周一=0 … 周日=6）；``timezone`` 默认 Asia/Shanghai
+    - ``status``: active | paused（取消订阅 = DELETE 删除）
+    """
+
+    __tablename__ = "subscriptions"
+    __table_args__ = (
+        Index("ix_subscriptions_user_status", "user_id", "status"),
+        Index("ix_subscriptions_user_type", "user_id", "type"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("sub_"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    type: Mapped[str] = mapped_column(String(20), nullable=False, default="topic")  # topic|source|ai_prompt
+    name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    value: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    conditions: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    frequency: Mapped[str] = mapped_column(String(20), nullable=False, default="daily")  # realtime|hourly|daily|weekly
+    push_time: Mapped[str | None] = mapped_column(String(5), nullable=True)  # local HH:MM
+    push_weekday: Mapped[int | None] = mapped_column(Integer, nullable=True)  # 0=Mon .. 6=Sun (weekly only)
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="Asia/Shanghai")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")  # active|paused
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_pushed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+
 class ConfusableCache(Base):
     """Persisted confusables payload (近似音 / 近似形 / 一词多音 / 一词多义) per lowercase word.
 
@@ -530,5 +564,48 @@ class ConfusableCache(Base):
     term_key: Mapped[str] = mapped_column(String(160), primary_key=True)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+
+class Content(Base):
+    """AI Content Engine（智能内容引擎）内容库条目：网页文章 / RSS 条目 / 粘贴文本。
+
+    - ``source_type``: text（粘贴文本）| url（网页抓取）| rss（RSS/Atom 条目）
+    - ``url_key``: 规范化 URL（去 www / 默认端口 / fragment / 追踪参数，查询参数排序），用于 URL 去重
+    - ``content_hash`` = sha256(规范化标题 + 正文)，``title_hash`` / ``body_hash`` 用于跨来源去重
+    - ``topic`` / ``difficulty``（A2|B1|B2|C1）/ ``summary`` / ``reading_time``（分钟，约 200 词/分钟）
+    - ``analysis``: 理解细节（难度指标 metrics、关键词 keywords、主题得分 topic_scores）
+    - 内容库为共享内容池：读取公开，导入需登录并记录 ``user_id``（用户删除时置空）
+    """
+
+    __tablename__ = "contents"
+    __table_args__ = (
+        Index("ix_contents_url_key", "url_key"),
+        Index("ix_contents_content_hash", "content_hash"),
+        Index("ix_contents_topic_difficulty", "topic", "difficulty"),
+        Index("ix_contents_created", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("cnt_"))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+    url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    url_key: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    source: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    source_type: Mapped[str] = mapped_column(String(20), nullable=False, default="text")
+    body: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    topic: Mapped[str] = mapped_column(String(40), nullable=False, default="general")
+    difficulty: Mapped[str] = mapped_column(String(8), nullable=False, default="B1")  # A2|B1|B2|C1
+    difficulty_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    summary_method: Mapped[str] = mapped_column(String(10), nullable=False, default="rules")  # rules|ai
+    reading_time: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    word_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    title_hash: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    body_hash: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    analysis: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)

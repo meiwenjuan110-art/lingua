@@ -5,6 +5,7 @@ import { renderHome, renderUpload, renderBatch, renderSources } from "./pages-li
 // 其余页面按需动态加载（首屏少下 ~150KB：pages-journey 92KB、pages-video 64KB、pages-admin 38KB…）
 const lazyRenderers = {
   series: () => import("./pages-series.js").then((m) => m.renderSeries),
+  read: () => import("./pages-reader.js").then((m) => m.renderReader),
   video: () => import("./pages-video.js").then((m) => m.renderVideo),
   journey: () => import("./pages-journey.js").then((m) => m.renderJourney),
   wordbook: () => import("./pages-wordbook.js").then((m) => m.renderWordbook),
@@ -143,11 +144,30 @@ function parseRoute() {
 }
 
 function setActiveNav(name) {
-  const map = { home: "home", video: "home", upload: "upload", wordbook: "wordbook", review: "review", tutor: "tutor", memos: "memos", batch: "batch", sources: "sources", journey: "home", admin: "admin", series: "series" };
+  const map = { home: "home", video: "home", upload: "upload", wordbook: "wordbook", review: "review", tutor: "tutor", memos: "memos", batch: "batch", sources: "sources", journey: "home", admin: "admin", series: "series", account: "account", read: "read" };
   const active = map[name] || "home";
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.classList.toggle("active", el.dataset.nav === active);
   });
+  const moreBtnEl = document.getElementById("mobileMoreBtn");
+  if (moreBtnEl) moreBtnEl.classList.toggle("active", MORE_NAV_KEYS.has(active));
+}
+
+// 移动端底栏「更多」抽屉（PM-P0-1）：底栏 5 项常驻（视频库 / 复习 / 上传 / 单词本 / 更多），其余入口收进抽屉
+const MORE_NAV_KEYS = new Set(["series", "tutor", "memos", "batch", "sources", "read"]);
+const moreRoot = document.getElementById("mobileMore");
+const moreBtn = document.getElementById("mobileMoreBtn");
+function setMoreOpen(open) {
+  if (!moreRoot || !moreBtn) return;
+  moreRoot.hidden = !open;
+  moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  document.body.classList.toggle("more-open", open);
+  if (open) {
+    const first = moreRoot.querySelector(".more-grid a");
+    if (first) first.focus({ preventScroll: true });
+  } else if (moreRoot.contains(document.activeElement)) {
+    moreBtn.focus({ preventScroll: true });
+  }
 }
 
 const CRUMBS = {
@@ -161,6 +181,7 @@ const CRUMBS = {
   sources: "<span>学习空间</span><span>/</span><strong>词库与来源</strong>",
   admin: "<span>管理端</span><span>/</span><strong>AI 模型与用户管理</strong>",
   series: "<span>学习空间</span><span>/</span><strong>系列课程</strong>",
+  read: "<span>学习空间</span><span>/</span><strong>自适应阅读</strong>",
   account: "<span>学习空间</span><span>/</span><strong>账号设置</strong>",
   login: "<span>登录</span>",
   register: "<span>注册</span>",
@@ -172,6 +193,7 @@ function setAuthMode(on) {
 
 async function handleRoute() {
   routeSeq += 1;
+  setMoreOpen(false);
   // H5 share landing: /s/{videoId} is a public page (no login required).
   if ((location.pathname || "").startsWith("/s/")) {
     setAuthMode(false);
@@ -234,6 +256,7 @@ async function handleRoute() {
   appCtx.refreshStats();
   try {
     if (name === "series") await (await lazyRenderers.series())(view, appCtx, param, query);
+    else if (name === "read") await (await lazyRenderers.read())(view, appCtx, param, query);
     else if (name === "upload") await renderUpload(view, appCtx, query);
     else if (name === "wordbook") await (await lazyRenderers.wordbook())(view, appCtx, query);
     else if (name === "tutor") await (await lazyRenderers.tutor())(view, appCtx, query);
@@ -244,6 +267,7 @@ async function handleRoute() {
     else if (name === "sources") await renderSources(view, appCtx, query);
     else if (name === "account") await (await lazyRenderers.account())(view, appCtx, query);
     else if (name === "admin") {
+      document.title = "管理端 · LINGUA 精听工坊";
       if (user.role !== "admin") {
         view.innerHTML = `<div class="page-enter"><div class="empty" style="margin-top:30px"><span data-ico="lock" style="display:contents"></span><strong>需要管理员权限</strong><p>当前账号没有访问管理端的权限。</p><a class="btn outline" href="#/home">返回视频库</a></div></div>`;
         hydrateIcons(view);
@@ -291,6 +315,15 @@ window.addEventListener("lingua:unauthorized", () => {
 });
 
 document.getElementById("sideLogoutBtn")?.addEventListener("click", () => appCtx.logout());
+
+// 更多抽屉：按钮开关、遮罩/关闭按钮/选项点击关闭、Esc 关闭
+moreBtn?.addEventListener("click", () => setMoreOpen(moreRoot.hidden));
+moreRoot?.addEventListener("click", (e) => {
+  if (e.target.closest("[data-more-close]") || e.target.closest(".more-grid a")) setMoreOpen(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && moreRoot && !moreRoot.hidden) setMoreOpen(false);
+});
 
 hydrateIcons(document);
 applyUser();
