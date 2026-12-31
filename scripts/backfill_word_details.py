@@ -146,13 +146,20 @@ def candidates(settings, source: str, existing: set[str], ledger: set[str]) -> l
     return out
 
 
+def in_night_window() -> bool:
+    """Token Plan night discount: 22:00 - 08:00 Beijing time (no timezone conversion needed on host)."""
+    hour = datetime.now().hour
+    return hour >= 22 or hour < 8
+
+
 class UsageMeter:
     """Wrap rich_word.chat_completion to conservatively estimate tokens for budget control."""
 
-    def __init__(self, price_in: float, price_out: float):
+    def __init__(self, price_in: float, price_out: float, discount: float = 1.0):
         self.orig = rich_word.chat_completion
         self.price_in = price_in
         self.price_out = price_out
+        self.discount = discount
         self.local = threading.local()
 
     def __call__(self, settings, messages, **kwargs):
@@ -165,7 +172,7 @@ class UsageMeter:
         est_in = int(prompt_chars / 1.8) + 1
         est_out = int(out_chars / 2.0) + 1
         est_tokens = est_in + est_out
-        est_cost = (est_in / 1000.0) * self.price_in + (est_out / 1000.0) * self.price_out
+        est_cost = ((est_in / 1000.0) * self.price_in + (est_out / 1000.0) * self.price_out) * self.discount
         with _ACCOUNT_LOCK:
             _ACCOUNT["tokens"] += est_tokens
             _ACCOUNT["cost_cny"] += est_cost
@@ -219,15 +226,24 @@ def main() -> int:
     ap.add_argument("--max-cny", type=float, default=0.0, help="0 = no cost cap")
     ap.add_argument("--price-in", type=float, default=0.0, help="CNY per 1k prompt tokens")
     ap.add_argument("--price-out", type=float, default=0.0, help="CNY per 1k completion tokens")
+    ap.add_argument("--discount", type=float, default=1.0, help="Billing discount (0.4 for Token Plan night 22:00-08:00)")
+    ap.add_argument("--night-only", action="store_true", help="Run only during 22:00-08:00 night discount window")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+
+    if args.night_only and not in_night_window():
+        print("OUTSIDE_NIGHT_WINDOW 22:00-08:00, nothing submitted")
+        return 0
 
     settings = get_settings()
     existing = load_existing(settings)
     ledger = ledger_done(settings)
     todo = candidates(settings, args.source, existing, ledger)
     plan = todo[args.offset : args.offset + args.limit]
-    print(f"POOL source={args.source} remaining={len(todo)} existing={len(existing)} ledger_ok={len(ledger)} plan={len(plan)}")
+    print(
+        f"POOL source={args.source} remaining={len(todo)} existing={len(existing)} "
+        f"ledger_ok={len(ledger)} plan={len(plan)} night={in_night_window()} discount={args.discount}"
+    )
     if args.dry_run:
         for t, k, p in plan[:15]:
             print(f"  {p:8} {k:7} {t}")
@@ -235,16 +251,23 @@ def main() -> int:
     if not plan:
         return 0
 
-    meter = UsageMeter(args.price_in, args.price_out)
+    meter = UsageMeter(args.price_in, args.price_out, args.discount)
     rich_word.chat_completion = meter  # type: ignore[assignment]
     stopped = threading.Event()
     t0 = time.perf_counter()
+    workers = max(1, args.concurrency)
 
-    with ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
-        futures = {pool.submit(generate_one, term, kind, prio, settings, meter): term for term, kind, prio in plan}
-        for fut in as_completed(futures):
-            if stopped.is_set():
-                break
+    # Stream submissions so budget / night-window stops take effect immediately.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        queue = iter(plan)
+        inflight: set = set()
+        for _ in range(workers):
+            nxt = next(queue, None)
+            if nxt is not None:
+                inflight.add(pool.submit(generate_one, *nxt, settings, meter))
+        while inflight and not stopped.is_set():
+            fut = next(as_completed(inflight))
+            inflight.discard(fut)
             row = fut.result()
             append_ledger(settings, row)
             if row["status"] == "ok":
@@ -254,15 +277,23 @@ def main() -> int:
             else:
                 _ACCOUNT["failed"] += 1
             if row["status"] == "ok":
-                print(f"OK   {row['term']:28} {row['elapsed_s']:5.1f}s est_tok={row['est_tokens']:5} {row['source']}")
+                print(f"OK   {row['term']:28} {row['elapsed_s']:5.1f}s est_tok={row['est_tokens']:5} {row['source']}", flush=True)
             else:
-                print(f"{row['status'].upper():4} {row['term']:28} {row.get('error','')[:90]}")
+                print(f"{row['status'].upper():4} {row['term']:28} {row.get('error','')[:90]}", flush=True)
             if args.max_tokens and _ACCOUNT["tokens"] >= args.max_tokens:
                 print(f"BUDGET_STOP tokens={_ACCOUNT['tokens']:.0f} >= {args.max_tokens}")
                 stopped.set()
             if args.max_cny and _ACCOUNT["cost_cny"] >= args.max_cny:
                 print(f"BUDGET_STOP cost_cny={_ACCOUNT['cost_cny']:.2f} >= {args.max_cny}")
                 stopped.set()
+            if args.night_only and not in_night_window():
+                print("NIGHT_WINDOW_END 08:00 reached, stop submitting")
+                stopped.set()
+            if stopped.is_set():
+                break
+            nxt = next(queue, None)
+            if nxt is not None:
+                inflight.add(pool.submit(generate_one, *nxt, settings, meter))
 
     elapsed = time.perf_counter() - t0
     print(
