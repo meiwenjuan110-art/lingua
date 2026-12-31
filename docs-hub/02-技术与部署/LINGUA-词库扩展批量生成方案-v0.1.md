@@ -29,7 +29,16 @@
   - 视频抽词剩余 1,366 词：约 **70 分钟 / 294 万 tokens**；
   - 5.9 万词全量：约 **50 小时（2.1 天）/ 1.27 亿 tokens**；
   - 离线词库全量 70,480 词：约 **60 小时（2.5 天）/ 1.51 亿 tokens**。
-- 成本：按常见 qwen-flash 公开价（输入 ¥0.0008/千、输出 ¥0.002/千）粗估约 **¥0.0031/词**，5.9 万词约 **¥183**；实际以 token-plan 账单为准，执行前以 `--max-cny` 强制熔断。
+- **官方单价（阿里云百炼 qwen3.8-flash，2026-12-31 核实）**：输入 **¥0.8/百万 token**（¥0.0008/千）、输出 **¥2.7/百万 token**（¥0.0027/千）、缓存命中输入 ¥0.1/百万、Batch Chat 5 折。
+- 按实测单次 631 prompt + 1,304 completion 计，**每词 ≈ ¥0.00403**（缓存命中约 ¥0.00363）。
+- **分口径成本**：
+  | 口径 | 词数 | 官方单价 | Batch 5 折 |
+  | --- | ---: | ---: | ---: |
+  | 课程实际用词（B1） | 1,366 | ¥5.5 | ¥2.8 |
+  | **仅去重后单词**（`ecdict.entries` 缺扩展） | **19,751** | **¥79.5** | **¥39.8** |
+  | 用户所指 5.9 万全量 | 59,000 | ¥237.5 | ¥118.8 |
+  | 离线词库全量（单词+短语） | 70,374 | ¥283.3 | ¥141.6 |
+- 结论：此前「去重后 80 多块」对应**只补去重后的单词（约 1.98 万词）**；若把 5.2 万短语一起补，全量成本约 ¥238。执行前以 `--max-cny` 强制熔断，实际以 token-plan 账单为准。
 
 ## 4. 脚本与执行方式
 
@@ -37,7 +46,7 @@
 
 ```
 python scripts/backfill_word_details.py --source video --limit 1400 --concurrency 4 --max-tokens 5000000
-python scripts/backfill_word_details.py --source all --limit 5000 --max-tokens 12000000 --max-cny 50 --price-in 0.0008 --price-out 0.002
+python scripts/backfill_word_details.py --source all --limit 5000 --max-tokens 12000000 --max-cny 50 --price-in 0.0008 --price-out 0.0027
 python scripts/backfill_word_details.py --source dict --dry-run
 ```
 
