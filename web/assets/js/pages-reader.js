@@ -331,6 +331,7 @@ function articleBodyHtml(article) {
 
 /* ---------------- 阅读列表 #/read ---------------- */
 function renderList(view, ctx) {
+  document.title = "自适应阅读 · LINGUA 精听工坊";
   const progress = loadProgress();
   const cards = ARTICLES.map((a) => {
     const pr = progress[a.id] || {};
@@ -416,6 +417,7 @@ function articleVocab(article) {
 
 /* ---------------- 阅读页 #/read/:id ---------------- */
 function renderArticle(view, ctx, article) {
+  document.title = `${article.title} · LINGUA 精听工坊`;
   const prefs = loadPrefs();
   const progress = loadProgress();
   const pr = progress[article.id] || {};
