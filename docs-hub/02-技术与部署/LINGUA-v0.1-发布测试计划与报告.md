@@ -4,6 +4,8 @@
 > 编制：2026-12-31 ｜ 被测快照：`C:\lingua-video` 提交 `d5ed1f1`（= `09b4843` + 43 个改动文件，测试时工作区状态，测试后由代码管理进程提交，树内容一致）
 > 证据目录：`C:\Users\mwjma\WorkBuddy\2026-12-30-17-16-50\qa\`（日志 / JSON / 11 张截图 / 3 个冒烟脚本）
 > 状态：**已执行，结论=有条件 Go（见第 1、7 节）**
+>
+> **#39 复测更新（2026-12-31，被测快照 `aaba4fc`）**：BUG-03、BUG-04 已修复并复测通过 → 回归状态改为「**已修复·已关闭**」；BUG-05 已由 #36 修复，页面冒烟 S-P-read 实测标题=「自适应阅读 · LINGUA 精听工坊」→ 可标关闭。**Go 结论仍为「有条件 Go」**，剩余阻断项仅 #10（复习闭环端到端）、#13（内测发版前检查单签字），均未结列。复测数据与证据见第 9 节。
 
 ---
 
@@ -201,9 +203,9 @@
 | --- | --- | --- | --- | --- | --- |
 | BUG-01 | P1 | Windows 原生运行普通用户无法播放自己的私有视频/切片（反斜杠路径所有权判定失败 404） | `app/services/media_access.py`（`_normalize_media_path`） | 后端开发工程师 | **已修复·已关闭**：`tests/test_qa_regression.py::test_windows_backslash_media_path_ownership` 已移除 xfail 并在全量中 PASS；冒烟 S-F07 实测所有者媒体 200 + Range 206 |
 | BUG-02 | P3 | 管理端页面标题未同步更新 | `web/assets/js/app.js:270`、`web/assets/js/pages-admin.js:26` | 前端工程师 | **已修复·已关闭**：S-P-admin 实测 `document.title = 管理端 · LINGUA 精听工坊` |
-| BUG-03 | **P2** | 公开分享页 `/s/{id}` 匿名访客的课程封面 401 裂图 | `app/main.py:81-95`（媒体守卫：非 `seed/`、`audio/` 一律要求 token）；`app/services/media_access.py::is_public_media/can_access_media`；前端 `web/assets/js/pages-share.js:28` 已用 `withMediaToken()` | 后端开发工程师 | **新发现·待修** |
-| BUG-04 | **P2** | 公开分享页匿名访客 `POST /api/v1/share/track` 返回 401，`share_opened` 埋点全部丢失 | `app/routers/analytics.py:394-406`（标注 `User or None`，但实际依赖 `Depends(get_current_user)`，`get_current_user` 无 token 即 401；`app/deps.py` 无可选鉴权依赖）；前端 `web/assets/js/pages-share.js:24` 以 `{auth:false}` 调用并静默 `.catch()` | 后端开发工程师 | **新发现·待修** |
-| BUG-05 | **P3** | 自适应阅读页 `#/read` 未设置 `document.title`，沿用上一页标题 | `web/assets/js/pages-reader.js`（`renderRead` 入口未设标题；其余 13 个页面均在各自入口设置） | 前端工程师 | **新发现·待修（可并入下一批）** |
+| BUG-03 | **P2** | 公开分享页 `/s/{id}` 匿名访客的课程封面 401 裂图 | `app/main.py:81-95`（媒体守卫：非 `seed/`、`audio/` 一律要求 token）；`app/services/media_access.py::is_public_media/can_access_media`；前端 `web/assets/js/pages-share.js:28` 已用 `withMediaToken()` | 后端开发工程师 | **已修复·已关闭（#38/#35 修复，#39 复测通过）**：`retest_share_public.py` C-10 匿名 `cover.jpg` 200（image/jpeg，`Cache-Control: public, max-age=600`）；C-12/C-13 匿名 `video.mp4`/切片仍 401；C-19 撤回公开后恢复 401；匿名浏览器探针封面 naturalWidth=960、0 条失败请求（见第 9 节） |
+| BUG-04 | **P2** | 公开分享页匿名访客 `POST /api/v1/share/track` 返回 401，`share_opened` 埋点全部丢失 | `app/routers/analytics.py:394-406`（标注 `User or None`，但实际依赖 `Depends(get_current_user)`，`get_current_user` 无 token 即 401；`app/deps.py` 无可选鉴权依赖）；前端 `web/assets/js/pages-share.js:24` 以 `{auth:false}` 调用并静默 `.catch()` | 后端开发工程师 | **已修复·已关闭（#38/#35 修复，#39 复测通过）**：`retest_share_public.py` C-15/C-16 匿名 `POST /share/track` 200 且 `share_opened` 入库（user_id=NULL）；C-17 无效 token 按匿名记录；C-18 登录用户归属本人；匿名浏览器探针 0 条失败请求且事件入库（见第 9 节） |
+| BUG-05 | **P3** | 自适应阅读页 `#/read` 未设置 `document.title`，沿用上一页标题 | `web/assets/js/pages-reader.js`（`renderRead` 入口未设标题；其余 13 个页面均在各自入口设置） | 前端工程师 | **已修复·已关闭（#36 修复）**：#39 页面冒烟 S-P-read 实测 `document.title=自适应阅读 · LINGUA 精听工坊`（`retest-smoke-pages.log`） |
 
 #### BUG-03（P2）公开分享页匿名访客封面 401 裂图
 
@@ -293,3 +295,51 @@ cd /c/lingua-video && unset PYTHONPATH && export PATH="$PATH" \
 cd "/c/Users/mwjma/WorkBuddy/2026-12-30-17-16-50/qa"
 python v01_smoke_api.py && python v01_smoke_flow.py && python v01_smoke_pages.py
 ```
+
+---
+
+## 9. 复测记录（#39 · 快照 `aaba4fc` · 2026-12-31）
+
+> 范围：BUG-03/04 修复复测 + 全量回归。被测快照 `aaba4fc`（含 #38/#35 BUG-03/04 修复、#40 性能 Phase 0、#37 体验 P1、#36 BUG-05）。隔离实例 `127.0.0.1:8012` + 临时 `DATA_DIR`（`qa/instance-data-8012`），生产 8010 未参与测试。
+
+### 9.1 门禁结果
+
+| 门禁 | 结果 |
+| --- | --- |
+| 全量 pytest（`-q -rfEX --tb=line`，PATH 含 `.tools` + 剪映目录） | **186 passed, 0 failed, 0 skipped, 0 xfail**，96.86s（用例数 177 → 186，+9：`test_share_public_access.py` 3、`test_perf_phase0.py` 6） |
+| 新增/关联用例单跑 | 47 passed：`test_share_public_access.py` 3、`test_perf_phase0.py` 6、`test_subscriptions.py` 7、`test_content_engine.py` 28、`test_review_loop_backend.py` 3 |
+| 前端 JS 语法（17 个 `*.js`，`node --input-type=module --check`） | 17 / 17 通过（node v22.23.4） |
+| API 冒烟（`retest_smoke_api.py`） | 48 / 48 |
+| 闭环冒烟（`retest_smoke_flow.py`，含 S-F07 BUG-01 回归 200 + Range 206） | 13 / 13 |
+| 页面冒烟（`retest_smoke_pages.py`，桌面 12 路由 + 详情 + 分享页 + 移动 390 七页/详情/底栏/抽屉） | 28 / 28（S-P-read 标题=自适应阅读、S-P-admin 标题=管理端、S-P04 分享页） |
+| BUG-03/04 接口探针（`retest_share_public.py`） | **22 / 22** |
+| 匿名浏览器探针（`retest_probe_share2.py`，等价原 `probe_share2.py`） | **PASS**：0 条失败请求、0 条 console error、封面 naturalWidth=960、匿名 `share_opened` 入库 |
+| 隔离实例日志 | 0 条 5xx |
+
+### 9.2 BUG-03 / BUG-04 复测明细
+
+| 用例 | 断言 | 结果 |
+| --- | --- | --- |
+| C-01 / C-02 / C-03 | 未公开课程：匿名 `cover.jpg` / `video.mp4` / 句子切片 → 均 401 | ✅ |
+| C-05 / C-06 | 未公开课程：其他登录用户读封面 / 视频 → 404（所有权守卫未放宽） | ✅ |
+| C-09 | 公开后匿名 `GET /api/v1/share/lesson/{id}` 200 且 `thumbnail_url=/media/videos/{id}/cover.jpg` | ✅ |
+| C-10 | **BUG-03**：公开后匿名 `GET /media/videos/{id}/cover.jpg` → 200 `image/jpeg`、JPEG magic、`Cache-Control: public, max-age=600`（Range 请求 206） | ✅ |
+| C-12 / C-13 / C-14 | 公开课程匿名 `video.mp4` 401、切片 401、不存在课程封面 401 | ✅ |
+| C-15 / C-16 | **BUG-04**：匿名 `POST /api/v1/share/track` → 200 `{"ok": true}`；`app_events` 落库 `share_opened`（`user_id=NULL`、`screen=share`、`channel=qr`、`target={id}`） | ✅ |
+| C-17 / C-18 | 无效 token 按匿名记录（200）；已登录用户上报归属本人 `user_id` | ✅ |
+| C-19 / C-20 | 撤回公开后 `/share/lesson/{id}` 恢复 404、匿名封面恢复 401、`video.mp4` 401 | ✅ |
+| 匿名浏览器（`/s/{id}`） | 清空 localStorage + 清 Cookie 后打开：网络 0 条 4xx、无 console error、`.share-cover img` `naturalWidth=960`、页面显示「登录后免费学 / 注册账号」；原 `probe_share2.py` 实测的 `401 cover.jpg` 与 `401 share/track` 均已消失 | ✅ |
+
+截图：`qa/retest-shots/share-anon-desktop.png`（匿名访客视角，封面正常显示）。
+
+### 9.3 Go / No-Go 判定
+
+- **BUG-03：已修复·已关闭**；**BUG-04：已修复·已关闭**；BUG-05：#36 修复，S-P-read 复测通过，可一并标关闭。
+- **结论：有条件 Go（Conditional GO）**。质量门禁视角 GO（P0/P1 清零、P2 分享链缺陷清零、全量测试与三套冒烟全通过）；发版视角剩余阻断项 **#10（复习闭环端到端，后端，看板未完成）**、**#13（内测发版前检查单签字，产品经理，看板未完成）**，均为非测试开发职责。
+- **转正式 GO 清单**：BUG-03/04 关闭 ✅ → #10 端到端通过 ⏳ → #13 检查单签字 ⏳ → 测试复测 ✅ → 正式 GO。
+
+### 9.4 复测证据（`qa/` 下）
+
+`retest-pytest-full.log`、`retest-pytest-new-tests.log`、`retest_share_public.py` / `retest-share-probe.log` / `.json`、`retest_probe_share2.py` / `retest-probe-share2.log` / `.json`、`retest_share_anon_shot.py` / `retest-share-anon-shot.json`、`retest_smoke_api.py` / `retest-smoke-api.log` / `.json`、`retest_smoke_flow.py` / `retest-smoke-flow.log` / `.json`、`retest_smoke_pages.py` / `retest-smoke-pages.log` / `.json`、`retest-instance-8012.log`、`retest-chrome.log`。
+
+> 环境说明：本轮复测脚本由 `v01_smoke_*.py` 派生（BASE 指向 8012、输出加 `retest-` 前缀），未改动原脚本与既有证据；隔离实例数据目录为临时副本，测试课程与 `qa_share_*` 测试账号已通过 API 删除。生产 8010 仅做只读探测；执行中误向生产 `POST /api/v1/share/track`（空 body）一次，已定位并精确删除该条新增 `app_events`（id=391），核对后生产最新事件行恢复为 id=390。
