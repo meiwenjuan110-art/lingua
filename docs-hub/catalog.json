@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T13:05:05",
+  "generated_at": "2026-12-31T13:27:48",
   "categories": [
     {
       "id": "00-总览",
@@ -213,6 +213,20 @@
       "size": 17797,
       "mtime": "2026-12-31 09:21",
       "words": 4522,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 全界面 UX 核验与逐句精听一屏化改造方案",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-全界面UX核验与修改方案.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E5%85%A8%E7%95%8C%E9%9D%A2UX%E6%A0%B8%E9%AA%8C%E4%B8%8E%E4%BF%AE%E6%94%B9%E6%96%B9%E6%A1%88.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 真正的用户体验一句话定义：UX 不是堆功能或加动画，而是以最小的认知与操作代价，让用户可预见、可容错、带即时反馈地完成一个闭环任务。",
+      "size": 33543,
+      "mtime": "2026-12-31 13:22",
+      "words": 7089,
       "indexable": true
     },
     {

@@ -115,8 +115,8 @@ export async function renderReview(view, ctx, query = {}) {
             </button>`).join("")}
         </div>
         <div class="row wrap review-start-row">
-          <button class="btn lg" id="startReview">${icon("play")} 开始复习（${plan.due_total + plan.recommended_new_count} 个词）</button>
-          <span class="small muted">每天新词目标 <b>${prefs.daily_new_target ?? 10}</b> 个 · 复习上限 <b>${prefs.daily_review_limit ?? 100}</b> 个</span>
+          <button class="btn lg" id="startReview" ${plan.due_total + plan.recommended_new_count <= 0 ? "disabled" : ""}>${icon("play")} ${plan.due_total + plan.recommended_new_count <= 0 ? "今日暂无待复习" : `开始复习（${plan.due_total + plan.recommended_new_count} 个词）`}</button>
+          <span class="small muted">每天新词目标 <b>${prefs.daily_new_target ?? 10}</b> 个 · 复习上限 <b>${prefs.daily_review_limit ?? 100}</b> 个${plan.due_total + plan.recommended_new_count <= 0 ? " · <a class=\"link\" href=\"#/wordbook\">去单词本加词 ›</a>" : ""}</span>
         </div>
       </section>
 

@@ -275,11 +275,11 @@ function stepperHtml() {
     </div>${i < STEP_NAMES.length - 1 ? `<span class="step-line ${i < idx ? "done" : ""}"></span>` : ""}`;
   }).join("")}</div>`;
 }
-function shell(inner, { flush = false } = {}) {
+function shell(inner, { flush = false, compact = false } = {}) {
   const s = J.state;
   const idx = J.mode === "done" ? STEP_TOTAL : (STAGE_INDEX[s.stage] ?? 0) + 1;
   const levelLabel = levelLabelOf(s) + (s.segment ? ` · ${s.segment.label}` : "");
-  view().innerHTML = `<div class="journey-wrap page-enter">
+  view().innerHTML = `<div class="journey-wrap page-enter${compact ? " sstep-compact" : ""}">
     <div class="journey-top">
       <div class="journey-title">
         <a class="icon-btn" href="#/video/${esc(s.video_id)}" title="退出并保存进度" aria-label="退出并保存进度">${icon("arrowLeft")}</a>
@@ -291,7 +291,7 @@ function shell(inner, { flush = false } = {}) {
       </div>
     </div>
     ${stepperHtml()}
-    <div class="journey-stage ${flush ? "flush" : ""}" id="jStage">${inner}</div>
+    <div class="journey-stage ${flush ? "flush" : ""}${compact ? " sstep-compact" : ""}" id="jStage">${inner}</div>
   </div>`;
   J.stageEl = view().querySelector("#jStage");
 }
@@ -936,7 +936,7 @@ function applyListeningAnswer(resp, { heard, seen }) {
   if (resp.stage_changed) {
     J.vstep = "sentence"; J.sIdx = firstIncompleteSentence(); J.mode = "video";
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
     toast("听词认词完成，开始逐句精听");
     return;
   }
@@ -1211,19 +1211,19 @@ function renderSentenceStep() {
       </div>`;
 
   shell(`
-    <div class="video-stage-head">
-      <div><h2>逐句精听 <span class="badge">第 ${idx + 1} / ${total} 句</span></h2><p>每句只播放音频：点播放听这一句，下面可以遮挡或显示字幕、切换语速，也能回看上一句、跳到下一句。</p></div>
+    <div class="video-stage-head sstep-title-row">
+      <div><h2>逐句精听 <span class="badge" id="sstepCounter">第 ${idx + 1} / ${total} 句</span></h2></div>
       <button class="btn ghost sm" id="skipAllSentencesBtn" type="button">${icon("skipForward")} 跳过逐句，去英文复述</button>
     </div>
-    <div class="stage-progress" style="margin-bottom:14px"><span style="width:${pct}%"></span></div>
+    <div class="stage-progress sstep-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${completed.size}" aria-label="逐句精听进度"><span style="width:${pct}%"></span></div>
     <div class="sstep" id="sentenceStep">
       <div class="sstep-player sstep-audio-player">
         ${audioUrl
           ? `<audio id="jClipAudio" class="sstep-audio" preload="auto" src="${esc(audioUrl)}"></audio>
-             <div class="sstep-audio-card" id="sstepAudioCard">
+             <div class="sstep-audio-card" id="sstepAudioCard" role="button" tabindex="0" aria-label="播放本句音频">
                <span class="sstep-audio-ico">${icon("headphones")}</span>
-               <strong>第 ${idx + 1} 句 · 纯音频精听</strong>
-               <small id="sstepAudioState">点击播放本句</small>
+               <div class="sstep-audio-meta"><strong>第 ${idx + 1} 句 · 纯音频精听</strong>
+               <small id="sstepAudioState">点击播放本句</small></div>
              </div>`
           : `<div class="sstep-noclip">${icon("alert")}<span>本句暂无音频切片，可到课程页查看完整视频。</span></div>`}
         <div class="sstep-speed" id="sstepSpeed">
@@ -1232,26 +1232,23 @@ function renderSentenceStep() {
             ${rates.map((r) => `<button type="button" class="${r === rate ? "active" : ""}" data-rate="${r}">${rateLabel(r)}${r === 0.75 ? " 慢速" : r === 1 ? " 原速" : " 快速"}</button>`).join("")}
           </div>
         </div>
-        <div class="sstep-center" id="sstepCenter"><button class="vp-bigplay" id="sstepBigPlay" type="button" aria-label="播放">${icon("play")}</button></div>
       </div>
-      <div class="sstep-controls">
+      <div class="sstep-controls" role="group" aria-label="句子控制">
         <button class="btn outline sm" id="sstepPrevBtn" type="button" ${idx <= 0 ? "disabled" : ""}>${icon("arrowLeft")} 上一句</button>
         <button class="btn soft sm" id="sstepReplayBtn" type="button">${icon("rotate")} 重播本句</button>
         <button class="btn sm" id="sstepNextBtn" type="button">${isLast ? `完成逐句 ${icon("check")}` : `下一句 ${icon("arrowRight")}`}</button>
       </div>
-      <div class="sstep-sub">
+      <div class="sstep-sub" id="sstepSub" data-state="${masked ? "masked" : "shown"}">
         <div class="sstep-sub-head">
           <span class="sstep-sub-title">${icon("list")} 字幕</span>
           <div class="sstep-sub-toggle" role="group" aria-label="字幕遮挡">
-            <button type="button" class="${masked ? "active" : ""}" data-submask="1">${icon("eyeOff")} 遮挡字幕</button>
-            <button type="button" class="${masked ? "" : "active"}" data-submask="0">${icon("eye")} 显示字幕</button>
+            <button type="button" class="${masked ? "active" : ""}" data-submask="1" aria-pressed="${masked}">${icon("eyeOff")} 遮挡字幕</button>
+            <button type="button" class="${masked ? "" : "active"}" data-submask="0" aria-pressed="${!masked}">${icon("eye")} 显示字幕</button>
           </div>
-          <span class="sstep-sub-hint" id="sstepSubHint">${masked ? "先试着盲听，需要核对再显示" : "点击句中单词可查词、加入单词本"}</span>
         </div>
         <div id="sDisplay">${subtitleInner(masked)}</div>
       </div>
-      <div class="sentence-dots">${Array.from({ length: total }, (_, i) => `<span class="s-dot ${completed.has(i) ? "done" : ""} ${i === idx ? "current" : ""}"></span>`).join("")}</div>
-    </div>`, { flush: true });
+    </div>`, { flush: true, compact: true });
 
   const stepEl = view().querySelector("#sentenceStep");
   const a = view().querySelector("#jClipAudio");
@@ -1308,7 +1305,12 @@ function renderSentenceStep() {
   if (center) center.addEventListener("click", (e) => {
     if (e.target.closest("#sstepBigPlay") || e.target === center) { e.stopPropagation(); togglePlay(); }
   });
-  if (audioCard) audioCard.addEventListener("click", () => togglePlay());
+  if (audioCard) {
+    audioCard.addEventListener("click", () => togglePlay());
+    audioCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePlay(); }
+    });
+  }
 
   // Speed selector (bottom-right of the video): 0.75x / 1.0x / 1.25x
   const speedWrap = view().querySelector("#sstepSpeed");
@@ -1336,7 +1338,13 @@ function renderSentenceStep() {
   // Subtitle mask toggle (DOM-in-place update so video playback is not interrupted)
   const applySubMaskUi = () => {
     const maskedNow = J.sMasked !== false;
-    view().querySelectorAll("[data-submask]").forEach((b) => b.classList.toggle("active", (b.dataset.submask === "1") === maskedNow));
+    view().querySelectorAll("[data-submask]").forEach((b) => {
+      const active = (b.dataset.submask === "1") === maskedNow;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    const subCard = view().querySelector("#sstepSub");
+    if (subCard) subCard.dataset.state = maskedNow ? "masked" : "shown";
     const box = view().querySelector("#sDisplay");
     if (box) box.innerHTML = subtitleInner(maskedNow);
     const hint = view().querySelector("#sstepSubHint");
@@ -1636,7 +1644,7 @@ async function submitSummary() {
     J.confettiShown = false;
     if (appCtx) appCtx.refreshStats();
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
     toast("精听完成，奖章已点亮！");
   } catch (err) {
     J.sumSubmitting = false;

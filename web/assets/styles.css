@@ -1,6 +1,6 @@
 /* LINGUA 精听工坊 — design system & page styles */
 :root{
-  --ink:#16332f; --ink-2:#28453f; --muted:#6d7f79; --muted-2:#96a39e;
+  --ink:#16332f; --ink-2:#28453f; --muted:#5c6f69; --muted-2:#6b7a74;
   --line:#e5eae3; --line-2:#d5ded6; --paper:#ffffff; --canvas:#f5f6f1; --canvas-2:#eef1e8;
   --mint:#e7f3ec; --mint-2:#d5ecde; --green:#1f6b5c; --green-2:#175347; --green-deep:#113832;
   --lime:#d8ee8b; --lime-2:#eef7cd; --coral:#e58067; --coral-soft:#fceee9; --gold:#d6a03e; --gold-soft:#fbf2df;
@@ -14,7 +14,7 @@
   --sidebar-w:244px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.6 var(--font-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(1100px 500px at 78% -8%,rgba(216,238,139,.16),transparent 65%),radial-gradient(900px 500px at 8% 105%,rgba(31,107,92,.06),transparent 60%)}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -1460,6 +1460,43 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .judge-btn { font-size: 13px; padding: 10px 8px; }
   .sstep-controls .btn { min-width: 0; flex: 1 1 auto; }
   .sstep-sub-hint { width: 100%; margin-left: 0; }
+}
+
+/* ===== 逐句精听一屏化（P0-02 / P0-03，仅该步骤生效） ===== */
+.journey-wrap.sstep-compact .journey-top { margin-bottom: 8px; }
+.journey-wrap.sstep-compact .stepper { padding: 6px 12px; margin-bottom: 8px; }
+.journey-wrap.sstep-compact .journey-stage.flush { padding: 12px 14px; min-height: 0; }
+.sstep-compact .video-stage-head { margin-bottom: 6px; }
+.sstep-compact .video-stage-head h2 { font-size: 17px; margin: 0; }
+.sstep-compact .video-stage-head p { display: none; }
+.sstep-compact .stage-progress { margin-bottom: 8px; }
+.sstep-compact .sstep { width: 100%; max-width: 880px; margin: 0 auto; }
+.sstep-compact .sstep-audio-player,
+.sstep-compact .sstep-audio-card,
+.sstep-compact .sstep-noclip { min-height: 64px; }
+.sstep-compact .sstep-audio-card { flex-direction: row; align-items: center; gap: 12px; padding: 10px 16px; }
+.sstep-compact .sstep-audio-ico { width: 36px; height: 36px; margin: 0; flex: none; }
+.sstep-compact .sstep-audio-card strong { font-size: 14px; }
+.sstep-compact .sstep-audio-card small { font-size: 11.5px; }
+.sstep-compact .sstep-center { display: none !important; }
+.sstep-compact .sstep-controls { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; margin: 8px 0; }
+.sstep-compact .sstep-controls .btn { min-width: 0; min-height: 44px; }
+.sstep-compact .sstep-sub { padding: 10px 14px; }
+.sstep-compact .sstep-sub-head { gap: 8px; margin-bottom: 6px; }
+.sstep-compact .sstep-sub-toggle button { min-height: 36px; padding: 6px 12px; }
+.sstep-compact .sstep-sub-hint { display: none; }
+.sstep-compact .sstep-sub[data-state="masked"] { min-height: 82px; }
+.sstep-compact .sstep-sub[data-state="shown"] { min-height: 150px; }
+.sstep-compact .sub-masked { padding: 12px; gap: 2px; }
+.sstep-compact .sub-shown .s-en { font-size: 17px; line-height: 1.45; }
+.sstep-compact .sub-shown .s-zh { font-size: 12.5px; margin-top: 4px; }
+.sstep-compact .sub-shown .s-terms { margin-top: 6px; gap: 4px; }
+.sstep-compact .sstep-speed-btn { min-height: 36px; }
+@media (max-width: 720px) {
+  .sstep-compact .sub-shown .s-en { font-size: 15px; }
+  .sstep-compact .sub-shown .s-terms { flex-wrap: nowrap; overflow: hidden; }
+  .sstep-compact .sstep-sub-head { flex-wrap: nowrap; }
+  .sstep-compact .video-stage-head .btn { padding: 6px 8px; font-size: 12px; }
 }
 
 /* ===== 听词认词：口音切换（美音 / 英音） ===== */

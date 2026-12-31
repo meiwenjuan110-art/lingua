@@ -320,7 +320,7 @@ async function handleRoute() {
       cur.innerHTML = `<div style="padding:60px 0;display:grid;place-items:center;gap:12px;color:var(--muted)"><span class="spinner" style="width:26px;height:26px"></span><span>正在加载…</span></div>`;
     }
   }, 260);
-  window.scrollTo({ top: 0, behavior: "auto" });
+  window.scrollTo({ top: 0, behavior: "instant" });
   applyUser();
   appCtx.refreshStats();
   try {
