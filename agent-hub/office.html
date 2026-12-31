@@ -142,6 +142,29 @@
   .lounge-quote{background:#fff;border:1px dashed #c4b5fd;border-radius:10px;padding:8px 10px;font-size:13px;color:#6d28d9;font-weight:700}
   .lounge-rank{font-size:11px;color:#7a4a00}
   .lounge-art{font-size:26px;letter-spacing:8px;text-align:center;margin-top:auto;padding-bottom:6px}
+
+  /* 老板汇报审批台：完整汇报内容 + 交互 */
+  .report-desk{margin:0 20px 14px;background:rgba(255,255,255,.93);border:3px solid #8a5a2b;border-radius:14px;padding:10px 14px;box-shadow:0 6px 0 #7a4e22}
+  .report-desk .rd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;color:#3b2a14;font-size:13px;margin-bottom:8px;flex-wrap:wrap}
+  .report-desk .rd-empty{font-size:12px;color:#6b5233;padding:4px 0}
+  .report-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+  .report-card{background:#fffbeb;border:2px solid #fbbf24;border-radius:12px;padding:10px 12px}
+  .report-card .rc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .report-card .rc-sprite.sprite{width:28px;height:36px;flex:none}
+  .report-card .rc-name{font-weight:800;color:#3b2a14;font-size:13px}
+  .report-card .rc-role{font-size:10.5px;color:#8a5a2b}
+  .report-card .rc-msg{background:#fff;border-left:3px solid #f59e0b;border-radius:6px;padding:6px 8px;font-size:12.5px;font-weight:700;color:#7a2e00;line-height:1.4}
+  .report-card .rc-sum{font-size:11.5px;color:#4b5563;margin-top:6px;line-height:1.45}
+  .report-card .rc-meta{font-size:10.5px;color:#6b5233;margin-top:5px}
+  .report-card .rc-logs{margin-top:5px;font-size:10.5px;color:#64748b;line-height:1.45;border-top:1px dashed #e5c98b;padding-top:5px}
+  .report-card .rc-actions{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
+  .report-card input.rc-input{flex:1;min-width:150px;border:1px solid #d6c3a1;border-radius:7px;padding:5px 8px;font-size:11.5px;color:#3b2a14;background:#fff}
+  .report-card button.rc-btn,.modal button.rc-btn{border:0;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;color:#fff}
+  .rc-btn.accept{background:#16a34a}.rc-btn.reject{background:#ea580c}.rc-btn.note{background:#2563eb}
+  .rc-btn:hover{filter:brightness(1.1)}
+  .report-card .rc-review{font-size:10.5px;color:#065f46;margin-top:6px}
+  .report-card .m-score{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:8px;padding:2px 8px;font-size:11px;margin-left:auto}
+  .modal .rc-actions input.rc-input{background:#fff;color:#3b2a14;border:1px solid #d6c3a1;border-radius:7px;padding:5px 8px;font-size:11.5px;flex:1;min-width:150px}
   @media(max-width:860px){.amenities{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -186,6 +209,7 @@
         <div id="leadSprite" style="margin-top:-6px"></div>
       </div>
     </div>
+    <div id="reportDesk" class="report-desk"></div>
     <div id="floor" class="floor"></div>
     <div class="amenities">
       <div class="amenity" onclick="openDecor('water')" title="饮水机 · 点一下看看">
@@ -546,8 +570,78 @@ function render(){
       </div>`).join("");
   }
   updateFishPanel();
+  renderReportDesk(rs);
 }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
+
+const DRAFTS = {};
+function reviewControls(ag){
+  const id = ag.id;
+  return `<div class="rc-actions">
+    <input class="rc-input" id="rv-${id}" placeholder="给句点评或返工要求（可选）" value="${esc(DRAFTS[id] || "")}" oninput="DRAFTS['${id}']=this.value" />
+    <button class="rc-btn accept" onclick="submitReview('${id}','accept',this)">✅ 验收通过</button>
+    <button class="rc-btn reject" onclick="submitReview('${id}','reject',this)">🔧 打回返工</button>
+    <button class="rc-btn note" onclick="submitReview('${id}','note',this)">💬 批注</button>
+  </div>`;
+}
+async function submitReview(id, action, btn){
+  const msg = (DRAFTS[id] || "").trim();
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ agent_id: id, action, message: msg })
+    });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP " + r.status));
+    DRAFTS[id] = "";
+    openDecor("notice", action === "accept"
+      ? "✅ 已验收通过：" + j.agent + " 离开老板工位，回到座位"
+      : action === "reject"
+        ? "🔧 已打回返工：" + j.agent + " 返回工位继续处理"
+        : "💬 批注已记入 " + j.agent + " 的运行日志");
+    await tick();
+  } catch (e) {
+    openDecor("notice", "审批失败：" + e.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+function renderReportDesk(rs){
+  const desk = document.getElementById("reportDesk");
+  if (!desk) return;
+  if (!rs.length){
+    desk.innerHTML = `<div class="rd-head"><span>📥 老板汇报审批台</span><span style="font-size:11px;font-weight:400;color:#6b5233">暂无待审批汇报，全员在岗或摸鱼中</span></div>`;
+    return;
+  }
+  const cards = rs.map(a => {
+    const rt = ratingOf(a.name);
+    const tids = a.tasks || [];
+    const tLine = tids.length
+      ? tids.map(id => { const t = taskOf(id); return "#" + id + (t ? " " + t.title : ""); }).join(" · ")
+      : "无关联任务";
+    const logs = (a.logs || []).slice(-4);
+    return `<div class="report-card">
+      <div class="rc-top">
+        <span class="rc-sprite">${sprite(a.role)}</span>
+        <div><div class="rc-name">${esc(a.name)} <span style="font-size:10px;color:#1d4ed8">· 来汇报</span></div>
+        <div class="rc-role">${esc(a.role)} · ${ANIMAL[a.role] || ""}</div></div>
+        ${rt ? `<span class="m-score">五方 ${rt.avg}</span>` : ""}
+      </div>
+      <div class="rc-msg">${esc(a.report_msg || ("老板，#" + tids.join("、") + " 已交付，请过目！"))}</div>
+      ${a.summary ? `<div class="rc-sum">${esc(a.summary)}</div>` : ""}
+      <div class="rc-meta">📌 关联任务：${esc(tLine)}</div>
+      ${logs.length ? `<div class="rc-logs">${logs.map(l => "· " + esc(l)).join("<br>")}</div>` : ""}
+      ${reviewControls(a)}
+      ${a.review ? `<div class="rc-review">最近审批：${esc(a.review.action)} · ${esc(a.review.at)} ${esc(a.review.message || "")}</div>` : ""}
+    </div>`;
+  }).join("");
+  desk.innerHTML = `<div class="rd-head">
+      <span>📥 老板汇报审批台 <span style="color:#b45309">· ${rs.length} 条待您决策</span></span>
+      <span style="font-size:11px;font-weight:400;color:#6b5233">看完整汇报后可直接验收通过 / 打回返工 / 批注，结果同步到指挥中心</span>
+    </div><div class="report-cards">${cards}</div>`;
+}
 
 let STATE = { agents: [], updated_at: "-" };
 let MODAL = { role: null, agentId: null };
@@ -599,6 +693,13 @@ function drawModal(){
       <div class="m-sub">${ag.started_at ? "开始 " + ag.started_at.replace("T", " ").slice(5, 16) : ""}${ag.finished_at ? " · 完成 " + ag.finished_at.replace("T", " ").slice(5, 16) : ""}</div>
       ${ag.summary ? `<div style="font-size:13px;color:#cbd5e1">${esc(ag.summary)}</div>` : ""}
     </div>`;
+  if (ag.reporting === true || ag.status === "reporting"){
+    html += `<div class="m-sec" style="background:#fffbeb;color:#3b2a14;border-radius:10px;padding:10px 12px">
+      <h3 style="color:#b45309">📥 老板审批 · ${esc(ag.name)} 的汇报</h3>
+      <div style="font-size:13px;font-weight:700;line-height:1.45">${esc(ag.report_msg || ("老板，#" + (ag.tasks || []).join("、") + " 已交付，请过目！"))}</div>
+      ${reviewControls(ag)}
+    </div>`;
+  }
   const tids = ag.tasks || [];
   html += `<div class="m-sec"><h3>关联任务</h3>` + (tids.length ? tids.map(id => {
     const t = taskOf(id);
@@ -660,11 +761,11 @@ function rotateFish(){
   updateFishPanel();
 }
 let decorTimer = null;
-function openDecor(kind){
+function openDecor(kind, customMsg){
   const list = DECOR_TOASTS[kind] || DECOR_TOASTS.notice;
   const el = document.getElementById("decorToast");
   if (!el) return;
-  el.textContent = list[Math.floor(Math.random() * list.length)];
+  el.textContent = customMsg || list[Math.floor(Math.random() * list.length)];
   el.classList.add("show");
   clearTimeout(decorTimer);
   decorTimer = setTimeout(() => el.classList.remove("show"), 3200);
