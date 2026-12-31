@@ -6,6 +6,7 @@ import { renderHome, renderUpload, renderBatch, renderSources } from "./pages-li
 const lazyRenderers = {
   series: () => import("./pages-series.js").then((m) => m.renderSeries),
   read: () => import("./pages-reader.js").then((m) => m.renderReader),
+  digest: () => import("./pages-digests.js").then((m) => m.renderDigest),
   video: () => import("./pages-video.js").then((m) => m.renderVideo),
   journey: () => import("./pages-journey.js").then((m) => m.renderJourney),
   wordbook: () => import("./pages-wordbook.js").then((m) => m.renderWordbook),
@@ -201,7 +202,7 @@ function parseRoute() {
 }
 
 function setActiveNav(name) {
-  const map = { home: "home", video: "home", upload: "upload", wordbook: "wordbook", review: "review", tutor: "tutor", memos: "memos", batch: "batch", sources: "sources", journey: "home", admin: "admin", series: "series", account: "account", read: "read" };
+  const map = { home: "home", video: "home", upload: "upload", wordbook: "wordbook", review: "review", tutor: "tutor", memos: "memos", batch: "batch", sources: "sources", journey: "home", admin: "admin", series: "series", account: "account", read: "read", digest: "review" };
   const active = map[name] || "home";
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.classList.toggle("active", el.dataset.nav === active);
@@ -251,6 +252,7 @@ const CRUMBS = {
   admin: "<span>管理端</span><span>/</span><strong>AI 模型与用户管理</strong>",
   series: "<span>学习空间</span><span>/</span><strong>系列课程</strong>",
   read: "<span>学习空间</span><span>/</span><strong>自适应阅读</strong>",
+  digest: "<span>学习空间</span><span>/</span><strong>每日精选</strong>",
   account: "<span>学习空间</span><span>/</span><strong>账号设置</strong>",
   login: "<span>登录</span>",
   register: "<span>注册</span>",
@@ -326,6 +328,7 @@ async function handleRoute() {
   try {
     if (name === "series") await (await lazyRenderers.series())(view, appCtx, param, query);
     else if (name === "read") await (await lazyRenderers.read())(view, appCtx, param, query);
+    else if (name === "digest") await (await lazyRenderers.digest())(view, appCtx, param, query);
     else if (name === "upload") await renderUpload(view, appCtx, query);
     else if (name === "wordbook") await (await lazyRenderers.wordbook())(view, appCtx, query);
     else if (name === "tutor") await (await lazyRenderers.tutor())(view, appCtx, query);

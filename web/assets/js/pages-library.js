@@ -215,6 +215,7 @@ export async function renderHome(view, ctx) {
       <div id="courseGrid"></div>
 
       <div class="home-lower">
+        <div id="digestHomeSlot"></div>
         <div class="card panel review-quick-card">
           <div class="panel-title"><h3>${icon("refresh")} 今日复习</h3><a class="link" href="#/review">进入复习 ${icon("arrowRight")}</a></div>
           ${tr ? `
@@ -262,6 +263,13 @@ export async function renderHome(view, ctx) {
     </div>`;
 
   hydrateIcons(view);
+  // 今日精选轻卡：懒加载，不阻塞首屏；关闭或无内容时不渲染。
+  get("/digests/today").then((d) => {
+    const slot = view.querySelector("#digestHomeSlot");
+    if (!slot) return;
+    import("./pages-digests.js").then((m) => { slot.innerHTML = m.digestHomeCardHtml(d) || ""; }).catch(() => {});
+  }).catch(() => {});
+  ctx.onCleanup(() => { const s = view.querySelector("#digestHomeSlot"); if (s) s.innerHTML = ""; });
 
   const grid = view.querySelector("#courseGrid");
   const catalog = { q: "", level: "all", dur: "all" };
