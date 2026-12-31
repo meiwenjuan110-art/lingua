@@ -23,7 +23,9 @@
     {"title": "上下文日志 2026-12-18", "category": "05-上下文与日志", "path": "C:\\lingua-video\\docs\\context\\2026-12-18.md", "tags": ["日志"], "note": ""},
     {"title": "LINGUA-项目关联说明", "category": "00-总览", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\LINGUA-项目关联说明.md", "tags": ["归档", "关联"], "note": "聊天导入与目录关联记录"},
     {"title": "迁移 LINGUA 到 Windows Docker（原始脱敏 JSON）", "category": "04-会话归档", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data.sanitized.json", "tags": ["原始数据"], "note": "不参与全文索引"},
-    {"title": "完善 Lingua 后端产品设计（原始 JSON）", "category": "04-会话归档", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data-backend-design.json", "tags": ["原始数据"], "note": "不参与全文索引"}
+    {"title": "完善 Lingua 后端产品设计（原始 JSON）", "category": "04-会话归档", "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data-backend-design.json", "tags": ["原始数据"], "note": "不参与全文索引"},
+    {"title": "前端工程师角色定义", "category": "02-技术与部署", "path": "C:\\lingua-video\\docs\\前端工程师角色定义.md", "tags": ["角色定义", "前端"], "note": "前端板块职责边界与协作规范；原件在仓库 docs/ 下，未复制入库"},
+    {"title": "LINGUA-UX体验走查与优化方案", "category": "01-产品与设计", "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-UX体验走查与优化方案.html", "tags": ["UX", "走查", "优化方案"], "note": "单页 HTML 报告，浏览器打开；build_index 仅解析 .md 正文，故以引用方式登记"}
   ],
   "assets": [
     {"path": "C:\\lingua-video\\docs\\screenshots\\home.png", "note": "首页截图"},

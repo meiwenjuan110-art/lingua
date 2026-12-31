@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LINGUA 精听工坊 · 用户体验走查与优化方案</title>
+<style>
+:root{
+  --ink:#16332f; --ink-2:#28453f; --muted:#6d7f79; --muted-2:#96a39e;
+  --line:#e5eae3; --line-2:#d5ded6; --paper:#fff; --canvas:#f5f6f1; --canvas-2:#eef1e8;
+  --mint:#e7f3ec; --mint-2:#d5ecde; --green:#1f6b5c; --green-2:#175347; --green-deep:#113832;
+  --lime:#d8ee8b; --lime-2:#eef7cd; --coral:#e58067; --coral-soft:#fceee9; --gold:#d6a03e; --gold-soft:#fbf2df;
+  --danger:#c65443; --danger-soft:#fbece9; --blue:#4c7ca6; --blue-soft:#edf4fa;
+  --shadow-sm:0 1px 2px rgba(20,50,44,.04),0 8px 22px rgba(20,50,44,.045);
+  --shadow-md:0 18px 48px rgba(20,50,44,.09);
+  --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:28px;
+  --font-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.65 var(--font-ui);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(1000px 460px at 82% -6%,rgba(216,238,139,.22),transparent 65%),radial-gradient(900px 500px at 6% 100%,rgba(31,107,92,.06),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 28px 100px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--green)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:750;padding:3px 10px;border-radius:99px;background:var(--mint);color:var(--green-2)}
+.pill.p0{background:var(--danger-soft);color:var(--danger)}
+.pill.p1{background:var(--gold-soft);color:#9a6a20}
+.pill.p2{background:var(--blue-soft);color:var(--blue)}
+.pill.good{background:var(--lime);color:var(--green-deep)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:12px;font-weight:700;font-size:13.5px;background:var(--green);color:#fff;transition:.18s}
+.btn:hover{background:var(--green-2)}
+.btn.soft{background:var(--mint);color:var(--green-2)}
+.btn.outline{background:#fff;border:1px solid var(--line-2);color:var(--ink)}
+.btn.sm{padding:7px 13px;font-size:12.5px;border-radius:10px}
+.btn.active{background:var(--green-deep);color:#fff}
+
+/* header */
+.hero{margin:34px 0 22px;padding:38px 42px;border-radius:var(--r-xl);background:linear-gradient(135deg,#113832 0%,#1f6b5c 100%);color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-md)}
+.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(216,238,139,.28),transparent 68%)}
+.hero .eyebrow{color:var(--lime)}
+.hero h1{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.8px;margin:12px 0 10px}
+.hero p{max-width:730px;color:rgba(255,255,255,.78);font-size:14.5px;margin:0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;position:relative;z-index:1}
+.hero-meta span{font-size:12px;font-weight:650;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14)}
+.hero-score{position:absolute;right:42px;bottom:36px;display:flex;gap:18px;z-index:1}
+.hero-score div{text-align:center}
+.hero-score b{display:block;font-size:30px;line-height:1;color:var(--lime)}
+.hero-score small{font-size:11px;color:rgba(255,255,255,.68)}
+
+/* nav tabs */
+.section-nav{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;padding:12px 0;background:rgba(245,246,241,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin-bottom:34px}
+.section-nav a{font-size:13px;font-weight:700;padding:8px 15px;border-radius:99px;color:var(--muted);transition:.18s}
+.section-nav a:hover{background:#fff;color:var(--ink)}
+section{margin-bottom:52px;scroll-margin-top:70px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.sec-head h2{font-size:24px;letter-spacing:-.4px}
+.sec-head p{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+
+/* cards */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow-sm)}
+.card h3{font-size:16px;margin-bottom:8px}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi .card{padding:18px 20px}
+.kpi b{display:block;font-size:26px;color:var(--green-2);line-height:1.2;margin:6px 0 2px}
+.kpi small{color:var(--muted);font-size:12px}
+
+/* journey map */
+.journey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.jstep{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:16px;position:relative}
+.jstep .num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--green-2);font-weight:800;font-size:12px;margin-bottom:10px}
+.jstep h4{font-size:14px;margin-bottom:8px}
+.jstep .ok{font-size:12px;color:var(--green-2);background:var(--lime-2);padding:6px 8px;border-radius:8px;margin-bottom:8px}
+.jstep .bad{font-size:12px;color:var(--danger);background:var(--danger-soft);padding:6px 8px;border-radius:8px}
+.jstep .meta{font-size:11px;color:var(--muted-2);margin-top:10px}
+
+/* issue cards */
+.issue{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+.issue-top{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+.issue h3{font-size:16.5px}
+.issue ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.issue li{margin:4px 0}
+.issue code{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--canvas-2);padding:2px 6px;border-radius:5px;color:var(--green-deep)}
+.evidence{background:var(--canvas-2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.evidence img{width:100%;max-height:280px;object-fit:contain;object-position:top;border-radius:8px;border:1px solid var(--line);background:#fff}
+.evidence small{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+
+/* prototype lab */
+.lab{background:#fff;border:1px solid var(--line);border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow-sm)}
+.lab-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.lab-head h3{font-size:17px}
+.lab-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.switch{display:inline-flex;background:var(--canvas-2);padding:4px;border-radius:12px;gap:4px}
+.switch button{padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.switch button.active{background:#fff;color:var(--green-2);box-shadow:0 2px 8px rgba(20,50,44,.08)}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:980px){.stage,.g2,.g3,.journey,.kpi{grid-template-columns:1fr}.issue{grid-template-columns:1fr}.hero-score{position:static;margin-top:22px}}
+.phone{width:310px;max-width:100%;margin:0 auto;border:9px solid #16332f;border-radius:34px;overflow:hidden;background:var(--canvas);position:relative;box-shadow:var(--shadow-md)}
+.phone-screen{height:560px;overflow-y:auto;position:relative;padding-bottom:74px}
+.phone-top{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(245,246,241,.94);border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);font-weight:700}
+.phone-title{padding:14px 14px 8px}
+.phone-title h4{font-size:16px}
+.phone-title p{font-size:11.5px;color:var(--muted);margin:3px 0 0}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:66px;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 4px;z-index:5}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#7b8b85;min-width:50px;padding:6px 2px;border-radius:9px}
+.tabbar a.active{color:var(--green)}
+.tabbar a .i{width:20px;height:20px;border-radius:6px;background:var(--mint);display:grid;place-items:center;font-size:11px}
+.tabbar a.active .i{background:var(--lime);color:var(--green-deep)}
+.tabbar.bad a{min-width:56px;font-size:10px}
+.tabbar .clipped{opacity:.35;background:var(--danger-soft);color:var(--danger)}
+.more-sheet{position:absolute;bottom:66px;left:0;right:0;background:#fff;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -12px 32px rgba(20,50,44,.12);z-index:6;display:none}
+.more-sheet.open{display:block}
+.more-sheet h5{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.more-grid button{padding:10px 4px;border-radius:12px;background:var(--canvas-2);font-size:11.5px;font-weight:700;color:var(--ink-2)}
+.more-grid button:hover{background:var(--mint);color:var(--green-2)}
+.sentence-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 12px;font-size:12.5px}
+.sentence-card .en{line-height:1.8;color:var(--ink)}
+.sentence-card .zh{color:var(--muted);font-size:11.5px;margin-top:6px}
+.w-plain{font-weight:600}
+.w-key{background:var(--lime-2);padding:1px 4px;border-radius:4px;font-weight:750;cursor:pointer;border-bottom:2px solid var(--green)}
+.w-noise{background:#eaf2fa;padding:0 3px;border-radius:4px;margin:0 1px;color:#3d6685}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--mint);color:var(--green-2)}
+.chip.warn{background:var(--danger-soft);color:var(--danger)}
+.player{height:132px;background:linear-gradient(145deg,#113832,#1f6b5c);border-radius:14px;margin:8px 12px;color:#fff;display:flex;align-items:center;justify-content:center;position:relative}
+.player .play{width:48px;height:48px;border-radius:50%;background:#fff;color:var(--green-deep);display:grid;place-items:center;font-size:18px;font-weight:800}
+.player .rate{position:absolute;right:10px;bottom:9px;font-size:10.5px;background:rgba(255,255,255,.16);padding:3px 8px;border-radius:8px}
+.mode-note{font-size:12px;color:var(--muted);padding:0 12px}
+.mini-btn{font-size:11px;font-weight:700;padding:6px 10px;border-radius:9px;background:var(--mint);color:var(--green-2)}
+.mini-btn.primary{background:var(--green);color:#fff}
+.banner{padding:12px 14px;border-radius:12px;background:var(--lime-2);color:var(--green-deep);font-size:12px;margin:0 12px 8px}
+/* desktop prototype */
+.desktop{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--canvas);min-height:470px;display:grid;grid-template-columns:172px 1fr}
+.desktop aside{background:#fcfcfa;border-right:1px solid var(--line);padding:14px 10px}
+.desktop .logo{font-weight:800;font-size:14px;letter-spacing:.5px;padding:4px 8px 14px}
+.desktop .logo small{display:block;font-size:9px;color:var(--muted);letter-spacing:1px}
+.nav-label{font-size:9px;color:var(--muted-2);font-weight:800;letter-spacing:1.2px;padding:8px 8px 4px}
+.nav-item{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:9px;font-size:11.5px;font-weight:650;color:#5c6f69}
+.nav-item.on{background:var(--mint);color:var(--green-2);font-weight:800}
+.d-body{padding:16px 20px}
+.d-hero{border-radius:16px;background:linear-gradient(135deg,#113832,#1f6b5c);color:#fff;padding:22px 24px;position:relative;overflow:hidden}
+.d-hero h4{font-size:20px;margin:6px 0 6px}
+.d-hero p{font-size:11.5px;color:rgba(255,255,255,.75);margin:0 0 14px;max-width:420px}
+.d-cta{display:flex;gap:8px}
+.d-cta button{padding:7px 13px;border-radius:9px;font-size:11.5px;font-weight:750}
+.d-cta .main{background:var(--lime);color:var(--green-deep)}
+.d-cta .sub{background:rgba(255,255,255,.13);color:#fff}
+.d-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}
+.d-stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:10px;color:var(--muted)}
+.d-stat b{display:block;font-size:18px;color:var(--ink);line-height:1.2}
+.d-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px}
+.d-card h5{font-size:12.5px;margin:0 0 6px}
+.d-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.d-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.d-thumb{height:60px;border-radius:8px;background:linear-gradient(135deg,#173f3a,#2d6c5d);margin-bottom:8px}
+.d-item b{font-size:11.5px;display:block}
+.d-item small{font-size:10px;color:var(--muted)}
+/* modal prototype */
+.modal-demo{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow-md);position:relative}
+.modal-demo h4{font-size:16px}
+.modal-demo p{font-size:12px;color:var(--muted);margin:6px 0 14px}
+.opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:left;background:#fff;transition:.18s}
+.opt.active{border-color:var(--green);background:var(--mint)}
+.opt b{display:block;font-size:12px}
+.opt small{font-size:10.5px;color:var(--muted)}
+.foot-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.foot-row .sum{font-size:11.5px;color:var(--muted)}
+.toast-demo{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:99;background:#8e3a2d;color:#fff;padding:10px 16px;border-radius:12px;font-size:12.5px;font-weight:700;box-shadow:var(--shadow-md);display:none}
+.toast-demo.show{display:block}
+.compare-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:10px}
+.compare-label .pill{font-size:10px}
+
+/* plan table */
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13px;border:1px solid var(--line)}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--canvas-2);font-size:11.5px;letter-spacing:.4px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td code{font:11.5px ui-monospace,Menlo,Consolas,monospace;background:var(--canvas-2);padding:2px 5px;border-radius:4px}
+.callout{margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--gold-soft);border:1px solid #f0dfb8;font-size:13px;color:#6d521f}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <span class="eyebrow">UX AUDIT &amp; PROTOTYPE · 2026.12.30</span>
+  <h1>LINGUA 精听工坊<br/>用户体验走查与优化方案</h1>
+  <p>以「真实学习者」身份在隔离实例中完整跑通登录、选课、逐句精听、听词认词、单词本、复习与 AI 助手，覆盖桌面 1440×900 与移动 390×844 两种场景，基于真实交互与截图定位问题，并给出可点击体验的优化原型。</p>
+  <div class="hero-meta">
+    <span>角色：用户体验设计专家</span>
+    <span>方法：真实浏览器任务走查 + 可用性评估</span>
+    <span>范围：Web 前端 10 个页面 / 4 关学习旅程</span>
+    <span>声明：未改动原项目代码</span>
+  </div>
+  <div class="hero-score">
+    <div><b>4</b><small>核心优势</small></div>
+    <div><b>2</b><small>P0 阻断</small></div>
+    <div><b>4</b><small>P1 体验</small></div>
+    <div><b>2</b><small>P2 打磨</small></div>
+  </div>
+</div>
+
+<nav class="section-nav">
+  <a href="#overview">总体判断</a>
+  <a href="#journey">体验旅程地图</a>
+  <a href="#issues">问题清单与证据</a>
+  <a href="#prototype">可交互优化原型</a>
+  <a href="#plan">落地方案</a>
+</nav>
+
+<section id="overview">
+  <div class="sec-head">
+    <div><span class="eyebrow">01 · OVERVIEW</span><h2>总体判断：内核很优秀，外壳在拖后腿</h2>
+    <p>学习旅程的设计水准明显高于外围导航与课程详情页，优化重点应放在「降低外围噪音」与「修复移动端可达性」。</p></div>
+  </div>
+  <div class="kpi">
+    <div class="card"><small>最大亮点</small><b>聚焦式学习旅程</b><span class="pill good">先听 → 再看 → 判断</span></div>
+    <div class="card"><small>最严重问题</small><b>移动端导航裁切</b><span class="pill p0">P0 · 功能不可达</span></div>
+    <div class="card"><small>最大噪音源</small><b>1,582 个小按钮</b><span class="pill p0">P0 · 逐词按钮化</span></div>
+    <div class="card"><small>优化策略</small><b>把专注感前置</b><span class="pill">少决策 · 少干扰</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>值得保留的产品优势</h3>
+      <ul style="margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px">
+        <li><b>学习闭环设计扎实</b>：听词认词 → 逐句精听 → 英文复述 → 完成奖章，每步只做一件事，进度条与跳过机制清晰。</li>
+        <li><b>认知顺序正确</b>：盲听优先，「查看单词」「查看意思」「查看原句」按揭晓节奏分层，符合语言习得规律。</li>
+        <li><b>视觉系统统一</b>：深绿 / 米白 / 青柠的配色与圆角体系克制、有辨识度，卡片层次稳定。</li>
+        <li><b>反馈及时</b>：音频预取、异步提交、词通过 / 加入单词本的规则都在界面上讲得明白。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>一句话结论</h3>
+      <p style="font-size:14.5px;color:var(--ink)">用户一旦进入「精听旅程」，体验是 8.5 分；但到达旅程之前，要穿过 <b>10 项无分组侧栏 / 9 项溢出的移动底栏 / 1,500+ 个逐词小按钮 / 三选一的高密度弹窗</b>，流失主要发生在这段路上。</p>
+      <div class="banner" style="margin:14px 0 0">优化主线：把「旅程页的专注感」向前延伸到首页与课程详情页，让第一步只需 1 次点击。</div>
+    </div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="sec-head">
+    <div><span class="eyebrow">02 · JOURNEY MAP</span><h2>体验旅程地图：断点在哪里</h2>
+    <p>按真实任务顺序回放，标注每一关「做得好的」与「阻碍推进的」。</p></div>
+  </div>
+  <div class="journey">
+    <div class="jstep"><div class="num">1</div><h4>登录 / 首屏</h4><div class="ok">品牌文案有感染力，登录表单简洁</div><div class="bad">微信按钮在网页端仅弹提示</div><div class="meta">#/login · 桌面 + 移动</div></div>
+    <div class="jstep"><div class="num">2</div><h4>视频库首页</h4><div class="ok">统计、推荐、筛选、复习入口齐全</div><div class="bad">10 项侧栏无分组；上传 CTA 重复 4 处；推荐课与列表重复</div><div class="meta">#/home</div></div>
+    <div class="jstep"><div class="num">3</div><h4>课程详情页</h4><div class="ok">字幕 / 遮挡 / 倍速 / 切片控制完备</div><div class="bad">1582 个 &lt;32px 按钮；移动端满屏彩色词块、视觉过载</div><div class="meta">#/video/{id}</div></div>
+    <div class="jstep"><div class="num">4</div><h4>开始精听弹窗</h4><div class="ok">7 级词表与词量可选，规则解释透明</div><div class="bad">一次要求 3 项决策 + 长段说明，首次进入门槛高</div><div class="meta">弹窗 · 决策点</div></div>
+    <div class="jstep"><div class="num">5</div><h4>4 关学习旅程</h4><div class="ok">单任务聚焦、先听后看、反馈明确</div><div class="bad">Toast 压住词释义；移动端底栏遮字幕区</div><div class="meta">#/journey/{id} · 最佳体验区</div></div>
+  </div>
+</section>
+
+<section id="issues">
+  <div class="sec-head">
+    <div><span class="eyebrow">03 · FINDINGS</span><h2>问题清单与真实现场证据</h2>
+    <p>优先级按「是否阻断任务」→「是否造成高频误触 / 困惑」→「打磨」排序。</p></div>
+  </div>
+  <div class="grid" style="gap:14px">
+
+    <div class="card issue">
+      <div>
+        <div class="issue-top"><span class="pill p0">P0 · 阻断</span><h3>移动端底部导航溢出裁切，「批量 / 词库 / 账号」不可达</h3></div>
+        <p>底栏塞了 9 个入口，每项 <code>min-width:56px</code>，合计至少 504px，超过 390px 视口；<code>body{overflow-x:hidden}</code> 直接把后两项裁掉且没有横向滚动，用户无任何方式触达「批量生成」「词库与来源」和账号设置。</p>
+        <ul>
+          <li>实测 390×844：可见 7 项，第 7 项「单词本」被切掉一半。</li>
+          <li>在逐句精听页，固定底栏还覆盖了字幕区域与页面末尾内容。</li>
+          <li>位置：<code>index.html:75-85</code>、<code>styles.css:748-750</code>。</li>
+        </ul>
+      </div>
+      <div class="evidence"><img src="ux-shots/22-mobile-sentence.png" alt="移动端底栏裁切证据"/><small>现场截图：底栏只露出 7 项，单词本被裁切</small></div>
+    </div>
+
+    <div class="card issue">
+      <div>
+        <div class="issue-top"><span class="pill p0">P0 · 高噪音</span><h3>课程详情逐词按钮化：1,582 个 &lt;32px 触控目标</h3></div>
+        <p>逐句列表把英文里几乎每个单词都渲染成可点击 <code>&lt;button&gt;</code>（发音 / 音标 / 加词），桌面端 1,582 个、移动端 1,611 个高度小于 32px 的按钮；移动端句子被拆成满屏蓝绿高亮碎片，既难扫读也极易误触。</p>
+        <ul>
+          <li>同一重点词（如 risk、architecture）在句内和句末标签里重复出现多次。</li>
+          <li>与「精听旅程」的极简聚焦形成强烈反差，用户看不到该先看哪。</li>
+          <li>位置：<code>pages-video.js</code> 句子渲染、<code>sentence-view.js</code>、<code>styles.css:1132/1465</code>。</li>
+        </ul>
+      </div>
+      <div class="evidence"><img src="ux-shots/17-mobile-video.png" alt="移动端课程详情逐词按钮证据"/><small>现场截图：满屏彩色词块，纵向极长</small></div>
+    </div>
+
+    <div class="card issue">
+      <div>
+        <div class="issue-top"><span class="pill p1">P1 · 决策负担</span><h3>「开始精听」弹窗一次要求 3 项决策，说明文字过长</h3></div>
+        <p>首次点击「开始精听之旅」即弹出 7 个等级卡 + 8 个词预览 + 5 档词量 + 片段选择 + 一大段「差集 / 互不重叠」规则说明，用户还没听一句就要先做选择。</p>
+        <ul>
+          <li>默认选中「六级」由系统推断，但没有解释依据，用户容易怀疑选错。</li>
+          <li>建议：默认给「推荐方案 + 一键开始」，把等级 / 词量 / 范围收进「自定义」二级面板。</li>
+        </ul>
+      </div>
+      <div class="evidence"><img src="ux-shots/13-journey-modal.png" alt="开始精听弹窗证据"/><small>现场截图：信息密度高，首屏难扫读</small></div>
+    </div>
+
+    <div class="card issue">
+      <div>
+        <div class="issue-top"><span class="pill p1">P1 · 信息架构</span><h3>首页重复入口多、导航无分组</h3></div>
+        <p>侧栏 10 项全部平铺在「学习空间」下（视频库 / 系列 / 上传 / AI / 备忘 / 复习 / 单词本 / 批量 / 词库 / 管理端）；首页「上传新视频」出现 4 次，Hero 的「开始这一节精听」与下方「推荐开始 → 进入课程」指向同一节课。</p>
+        <ul>
+          <li>建议按「学 / 记 / 工具」三组归类，把「批量 / 词库 / 管理端」降为次级入口。</li>
+          <li>Hero 只保留 1 个主 CTA + 1 个次级 CTA，推荐卡承载课程进入。</li>
+        </ul>
+      </div>
+      <div class="evidence"><img src="ux-shots/02-home.png" alt="首页信息密度证据"/><small>现场截图：Hero、推荐卡、课程库、统计层层叠加</small></div>
+    </div>
+
+    <div class="card issue">
+      <div>
+        <div class="issue-top"><span class="pill p1">P1 · 反馈干扰</span><h3>Toast 压住核心学习信息</h3></div>
+        <p>音频加载失败等红色 Toast 出现在视口中下部，实测「整句音频暂时播不了」提示直接盖在单词中文释义上，恰好打断用户最需要读的信息。</p>
+        <ul>
+          <li>位置：<code>styles.css:721</code> <code>.toast-wrap{bottom:28px}</code>。</li>
+          <li>建议：移至顶部导航下方（<code>top:80px</code>），并给移动端留出底栏安全区。</li>
+        </ul>
+      </div>
+      <div class="evidence"><img src="ux-shots/20-quiz-meaning.png" alt="Toast 遮挡释义证据"/><small>现场截图：红色提示盖住 humanity 的中文释义</small></div>
+    </div>
+
+    <div class="card issue">
+      <div>
+        <div class="issue-top"><span class="pill p2">P2 · 打磨</span><h3>微信登录按钮与复习数字语义易误解</h3></div>
+        <p>网页端点「微信登录」只弹出「请在小程序内使用」的长 Toast，可改为次级文字入口并直接说明；今日复习页「过期未复习 6」与「建议新词 6」同为 6，容易让人误以为是同一批词。</p>
+      </div>
+      <div class="evidence"><img src="ux-shots/01-login.png" alt="登录页证据"/><small>现场截图：微信登录与邮箱登录同等权重</small></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="prototype">
+  <div class="sec-head">
+    <div><span class="eyebrow">04 · INTERACTIVE PROTOTYPE</span><h2>可交互优化原型</h2>
+    <p>每个模块都可切换「现状 / 优化后」并点击体验，配色与组件延续现有 LINGUA 设计系统。</p></div>
+  </div>
+
+  <!-- Prototype A -->
+  <div class="lab" style="margin-bottom:20px">
+    <div class="lab-head">
+      <div><span class="pill">原型 A · P0</span><h3>移动端底部导航：9 项溢出 → 5 项 + 「更多」抽屉</h3>
+      <p>高频 5 入口常驻，低频 4 入口与账号收进抽屉；触控区 ≥ 50×54px，不再裁切。</p></div>
+      <div class="switch"><button class="active" data-a="before">现状</button><button data-a="after">优化后</button></div>
+    </div>
+    <div class="stage">
+      <div><div class="compare-label"><span class="pill p0">BEFORE</span> 9 项平铺，后 2 项不可达</div>
+        <div class="phone"><div class="phone-screen">
+          <div class="phone-top"><span>LINGUA</span><span>上传视频</span></div>
+          <div class="phone-title"><h4>逐句精听</h4><p>第 1 / 17 句 · 纯音频精听</p></div>
+          <div class="player"><div class="play">▶</div><span class="rate">1.0×</span></div>
+          <div class="banner">字幕已遮挡 · 想核对时点「显示字幕」</div>
+        </div>
+        <div class="tabbar bad">
+          <a class="active"><span class="i">▤</span>视频库</a><a><span class="i">▧</span>系列</a><a><span class="i">↑</span>上传</a><a><span class="i">✦</span>AI</a><a><span class="i">▤</span>备忘</a><a><span class="i">↻</span>复习</a><a class="clipped"><span class="i">▥</span>单词</a>
+        </div></div>
+      </div>
+      <div><div class="compare-label"><span class="pill good">AFTER</span> 5 项常驻 + 点击「更多」展开</div>
+        <div class="phone"><div class="phone-screen" id="phoneA">
+          <div class="phone-top"><span>LINGUA</span><span>上传视频</span></div>
+          <div class="phone-title"><h4>逐句精听</h4><p>第 1 / 17 句 · 纯音频精听</p></div>
+          <div class="player"><div class="play">▶</div><span class="rate">1.0×</span></div>
+          <div class="banner">字幕已遮挡 · 想核对时点「显示字幕」</div>
+          <div class="mode-note" style="margin-top:10px">内容底部已预留 74px 安全区，不再被底栏盖住。</div>
+        </div>
+        <div class="more-sheet" id="moreSheetA">
+          <h5>更多功能</h5>
+          <div class="more-grid">
+            <button>单词本 <span style="color:var(--green)">6</span></button><button>AI 助手</button><button>备忘录</button>
+            <button>系列课程</button><button>批量生成</button><button>词库与来源</button>
+            <button>账号设置</button><button>今日复习</button><button>视频库</button>
+          </div>
+        </div>
+        <div class="tabbar">
+          <a class="active"><span class="i">▤</span>视频库</a><a><span class="i">↻</span>复习</a><a><span class="i">↑</span>上传</a><a><span class="i">▥</span>单词本</a><a id="moreBtnA"><span class="i">☰</span>更多</a>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prototype B -->
+  <div class="lab" style="margin-bottom:20px">
+    <div class="lab-head">
+      <div><span class="pill">原型 B · P0</span><h3>逐句列表：沉浸精听模式 vs 逐词模式</h3>
+      <p>默认只高亮 3–5 个重点词，点词才展开 US/UK 发音与加入单词本；其余单词为纯文本，视觉噪音下降约 90%。</p></div>
+      <div class="switch"><button class="active" data-b="calm">沉浸精听（推荐）</button><button data-b="dense">现状·逐词按钮</button></div>
+    </div>
+    <div class="stage">
+      <div id="sentenceProto"></div>
+      <div>
+        <div class="card" style="padding:16px">
+          <h3 style="font-size:15px">改了什么</h3>
+          <ul style="margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px">
+            <li><b>默认聚焦</b>：句子只做「读懂」用，重点词以青柠下划线提示，不铺满彩色块。</li>
+            <li><b>渐进披露</b>：点重点词才在该句下方展开音标、美/英发音、释义与「加入单词本」。</li>
+            <li><b>触控达标</b>：句末词标签合并为胶囊组，单按钮 ≥ 36px，移动端 ≥ 44px。</li>
+            <li><b>控制吸顶</b>：字幕 / 遮挡 / 倍速控制条随滚动吸顶，不用滚回播放器。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prototype C -->
+  <div class="lab" style="margin-bottom:20px">
+    <div class="lab-head">
+      <div><span class="pill">原型 C · P1</span><h3>开始精听弹窗：默认推荐一键开始，进阶设置按需展开</h3>
+      <p>把「选类别 + 词量 + 范围」压缩为 1 个推荐动作，首次学习从 3 次决策降为 0 次。</p></div>
+      <div class="switch"><button class="active" data-c="simple">优化后</button><button data-c="full">现状·全量选项</button></div>
+    </div>
+    <div class="stage" id="modalProto"></div>
+  </div>
+
+  <!-- Prototype D -->
+  <div class="lab">
+    <div class="lab-head">
+      <div><span class="pill">原型 D · P1</span><h3>首页与侧栏：分组降噪 + 去重 CTA</h3>
+      <p>侧栏按「学习 / 记录 / 工具」三组，管理端与批量收进工具组；Hero 只留一个主 CTA。</p></div>
+      <div class="switch"><button class="active" data-d="after">优化后</button><button data-d="before">现状</button></div>
+    </div>
+    <div class="stage" id="homeProto"></div>
+  </div>
+</section>
+
+<section id="plan">
+  <div class="sec-head">
+    <div><span class="eyebrow">05 · IMPLEMENTATION PLAN</span><h2>落地方案（待确认后执行）</h2>
+    <p>以下改动均限于前端静态文件，不涉及后端接口与数据库；按优先级分两批推进。</p></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:70px">优先级</th><th style="width:230px">改动</th><th>涉及文件</th><th>验证方式</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill p0">P0</span></td><td>移动底栏改 5 项 + 「更多」抽屉；内容区增加 <code>padding-bottom: env(safe-area-inset-bottom) + 76px</code></td><td><code>web/index.html</code><br/><code>web/assets/styles.css</code><br/><code>web/assets/js/app.js</code></td><td>390×844 下 5 项全部可点、抽屉覆盖全部 9 项 + 账号；逐句精听字幕区不被遮挡</td></tr>
+      <tr><td><span class="pill p0">P0</span></td><td>新增「沉浸 / 逐词」模式开关，默认沉浸；仅重点词可交互、触控目标 ≥ 44px；控制条吸顶</td><td><code>web/assets/js/pages-video.js</code><br/><code>web/assets/js/sentence-view.js</code><br/><code>web/assets/styles.css</code></td><td>详情页 &lt;32px 按钮数从 1582 降到 &lt;40；移动端无横向溢出，误触率下降</td></tr>
+      <tr><td><span class="pill p1">P1</span></td><td>开始精听弹窗改为「推荐一键开始 + 自定义折叠区」，保留全部原选项</td><td><code>web/assets/js/pages-video.js</code></td><td>新用户 1 次点击进入旅程；老用户自定义能力不退化</td></tr>
+      <tr><td><span class="pill p1">P1</span></td><td>侧栏三组归类；Hero 去重 CTA；Toast 移至顶部安全区</td><td><code>web/index.html</code><br/><code>web/assets/js/app.js</code><br/><code>web/assets/js/pages-library.js</code><br/><code>web/assets/styles.css</code></td><td>桌面 + 移动逐页回归；音频失败 Toast 不遮挡释义</td></tr>
+      <tr><td><span class="pill p2">P2</span></td><td>微信登录降级为文字入口；复习页区分「过期词」与「建议新词」文案</td><td><code>web/assets/js/pages-auth.js</code><br/><code>web/assets/js/pages-review.js</code></td><td>文案走查与点击验证</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>风险与边界：</b>静态资源带内容指纹版本号（<code>_current_assets_version</code>），改完刷新浏览器即生效，无需重建 Docker 镜像；建议改前对 <code>web/</code> 做一次 git 提交或备份，改动后跑一次现有 116 项 pytest 并在 8010 实例上按本报告路径回归。本次仅做诊断与原型，<b>尚未修改 <code>C:\lingua-video</code> 的任何代码</b>。</div>
+</section>
+
+</div>
+
+<div class="toast-demo" id="toastDemo">⚠ 整句音频暂时播不了，先听单词发音（新位置：顶部安全区，不遮挡释义）</div>
+
+<script>
+// Prototype A: more sheet
+const moreBtnA = document.getElementById('moreBtnA');
+const moreSheetA = document.getElementById('moreSheetA');
+moreBtnA.addEventListener('click', () => moreSheetA.classList.toggle('open'));
+document.querySelectorAll('.switch button[data-a]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.switch button[data-a]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  moreSheetA.classList.remove('open');
+  document.querySelectorAll('.tabbar')[1].style.display = btn.dataset.a === 'after' ? 'flex' : 'none';
+}));
+
+// Prototype B: sentence list
+const SENT = "So Geoff, as everybody knows, helped create the architecture of neural networks, which led very much to the moment we're in.";
+function renderSentence(mode){
+  const dense = mode === 'dense';
+  let html = `<div class="compare-label"><span class="pill ${dense?'p0':'good'}">${dense?'BEFORE · 逐词按钮':'AFTER · 沉浸精听'}</span> ${dense?'1582 个迷你按钮':'仅 3 个重点词可交互'}</div>
+    <div class="phone"><div class="phone-screen">
+      <div class="phone-top"><span>逐句切片 · 17 句</span><span>字幕 · 中英</span></div>
+      <div class="player"><div class="play">▶</div><span class="rate">1.0×</span></div>
+      <div style="display:flex;gap:6px;padding:4px 12px;flex-wrap:wrap"><span class="mini-btn">重听本句</span><span class="mini-btn">遮挡字幕</span><span class="mini-btn">1.0×</span></div>
+      <div class="sentence-card">
+        <div style="font-size:10.5px;color:var(--muted-2);margin-bottom:6px">01 · 00:00 – 00:06</div>
+        <div class="en">`;
+  if(dense){
+    html += SENT.split(' ').map(w=>{
+      const clean = w.replace(/[,.]/g,'');
+      const key = /^(architecture|neural|networks|moment)$/i.test(clean);
+      return `<button class="w-noise" style="border:0" title="发音 / 加词">${w} ${key?'<small style="font-size:8px">US UK</small>':''}</button>`;
+    }).join(' ');
+  } else {
+    html += 'So Geoff, as everybody knows, helped create the <span class="w-key">architecture</span> of <span class="w-key">neural networks</span>, which led very much to the <span class="w-key">moment</span> we\'re in.';
+  }
+  html += `</div><div class="zh">大家都知道，杰弗里参与创建了神经网络的架构，也促成了今天的 AI 发展。</div>
+      <div class="chip-row">`;
+  html += dense
+    ? `<span class="chip warn">architecture ✓</span><span class="chip warn">neural +</span><span class="chip warn">network +</span><span class="chip warn">neural network +</span><span class="chip warn" style="opacity:.7">US UK 重复出现…</span>`
+    : `<span class="chip">architecture · 点击展开</span><span class="chip">neural networks</span><span class="chip">moment</span><span class="chip" style="background:var(--canvas-2);color:var(--muted)">+ 3 个重点词</span>`;
+  html += `</div></div>
+      <div class="sentence-card"><div style="font-size:10.5px;color:var(--muted-2);margin-bottom:6px">02 · 00:06 – 00:08</div>
+        <div class="en">${dense?'<button class="w-noise">He\'s</button> <button class="w-noise">been</button> <button class="w-noise">warning,</button> <button class="w-noise">quite</button> <button class="w-noise">presciently</button> <button class="w-noise">about</button> <button class="w-noise">the</button> <button class="w-noise">risks</button>.':'He\'s been warning, quite <span class="w-key">presciently</span>, about the <span class="w-key">risks</span>.'}</div>
+        <div class="zh">他一直在提醒风险，很有远见。</div>
+      </div>
+    </div></div>`;
+  document.getElementById('sentenceProto').innerHTML = html;
+}
+renderSentence('calm');
+document.querySelectorAll('.switch button[data-b]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.switch button[data-b]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); renderSentence(btn.dataset.b);
+}));
+
+// Prototype C: modal
+function renderModal(mode){
+  const el = document.getElementById('modalProto');
+  if(mode === 'simple'){
+    el.innerHTML = `
+      <div><div class="compare-label"><span class="pill good">AFTER · 默认推荐</span> 0 次决策，1 键开始</div>
+        <div class="modal-demo">
+          <h4>开始这一节精听</h4><p>AI 教父 Hinton：我最担心的风险 · 约 2 分钟</p>
+          <div style="background:var(--lime-2);border-radius:14px;padding:14px;margin-bottom:12px">
+            <div style="font-size:12px;font-weight:800;color:var(--green-deep)">为你推荐 · 六级精听</div>
+            <div style="font-size:11.5px;color:var(--green-2);margin:4px 0 10px">8 个重点词 · 17 句切片 · 先听词，再逐句，最后复述</div>
+            <button class="btn sm" id="goSimple">开始精听 →</button>
+          </div>
+          <details><summary style="font-size:12px;font-weight:700;color:var(--green);cursor:pointer">自定义等级、词量与精听范围</summary>
+            <div style="padding-top:12px">
+              <div class="opt-grid"><div class="opt"><b>四级</b><small>6 词</small></div><div class="opt active"><b>六级 ✓</b><small>8 词</small></div><div class="opt"><b>专四</b><small>1 词</small></div></div>
+              <div style="margin-top:10px;font-size:11.5px;color:var(--muted)">本轮词量：12 / 20 / 全部 · 范围：全片 / 分段</div>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div><div class="compare-label"><span class="pill p1">BEFORE · 现状</span> 3 项决策 + 长规则说明</div>
+        <div class="modal-demo" style="max-height:380px;overflow:auto">
+          <h4>选择类别与精听范围（可多选）</h4>
+          <p>可以同时选择多个等级 / 类别（例如「六级 + 专四」）。单词按等级互不重叠（差集）：同时属于多个词表的单词只计入最低的等级……</p>
+          <div class="opt-grid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="opt"><b>初中</b><small>9 词</small></div><div class="opt"><b>高中</b><small>14 词</small></div><div class="opt"><b>四级</b><small>6 词</small></div><div class="opt active"><b>六级</b><small>4 词</small></div>
+            <div class="opt"><b>专四</b><small>1 词</small></div><div class="opt"><b>专八</b><small>2 词</small></div><div class="opt"><b>进阶</b><small>0 词</small></div><div class="opt"><b>…</b><small></small></div>
+          </div>
+          <div style="background:var(--canvas-2);border-radius:10px;padding:9px;margin-top:10px;font-size:11px">本视频需要你知道的单词 · 六级（4 个）：humanity / prescient / hierarchy / …</div>
+          <div style="display:flex;gap:6px;margin-top:10px"><span class="mini-btn">12 个</span><span class="mini-btn">20 个</span><span class="mini-btn">30 个</span><span class="mini-btn">50 个</span><span class="mini-btn">全部</span></div>
+          <div class="foot-row"><span class="sum">1 类 · 约 2 分钟 · 本轮 12 词</span><button class="btn sm">开始精听 · 本轮 12 词</button></div>
+        </div>
+      </div>`;
+    document.getElementById('goSimple')?.addEventListener('click', () => showToast());
+  } else {
+    el.innerHTML = `
+      <div><div class="compare-label"><span class="pill p1">BEFORE · 现状</span> 3 项决策 + 长规则说明</div>
+        <div class="modal-demo">
+          <h4>选择类别与精听范围（可多选）</h4>
+          <p>单词按等级互不重叠（差集）：同时属于多个词表的单词只计入最低的等级……</p>
+          <div class="opt-grid" style="grid-template-columns:repeat(4,1fr)">
+            <div class="opt"><b>初中</b><small>9 词</small></div><div class="opt"><b>高中</b><small>14 词</small></div><div class="opt"><b>四级</b><small>6 词</small></div><div class="opt active"><b>六级</b><small>4 词</small></div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:12px"><span class="mini-btn">12 个</span><span class="mini-btn">20 个</span><span class="mini-btn">全部</span></div>
+          <div class="foot-row"><span class="sum">1 类 · 约 2 分钟 · 本轮 12 词</span><button class="btn sm" onclick="showToast()">开始精听</button></div>
+        </div>
+      </div>
+      <div><div class="compare-label"><span class="pill good">AFTER · 默认推荐</span> 0 次决策，1 键开始</div>
+        <div class="modal-demo">
+          <h4>开始这一节精听</h4><p>为你推荐 · 六级精听 · 8 词 / 17 句</p>
+          <button class="btn" onclick="showToast()">开始精听 →</button>
+          <details style="margin-top:14px"><summary style="font-size:12px;font-weight:700;color:var(--green);cursor:pointer">自定义等级、词量与精听范围</summary><p style="margin-top:8px">展开后可见完整 7 个等级与词量设置。</p></details>
+        </div>
+      </div>`;
+  }
+}
+renderModal('simple');
+document.querySelectorAll('.switch button[data-c]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.switch button[data-c]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); renderModal(btn.dataset.c);
+}));
+
+// Prototype D: home
+function renderHome(mode){
+  const after = mode === 'after';
+  document.getElementById('homeProto').innerHTML = `
+    <div><div class="compare-label"><span class="pill ${after?'good':'p1'}">${after?'AFTER · 分组降噪':'BEFORE · 现状'}</span> ${after?'CTA 去重 + 导航分组':'10 项平铺 + 4 处上传入口'}</div>
+      <div class="desktop">
+        <aside>
+          <div class="logo">LINGUA<small>LISTEN LAB</small></div>
+          ${after ? `
+            <div class="nav-label">学习</div><div class="nav-item on">▤ 视频库</div><div class="nav-item">▧ 系列课程</div>
+            <div class="nav-label">记录</div><div class="nav-item">↻ 今日复习</div><div class="nav-item">▥ 单词本 <span style="margin-left:auto">6</span></div><div class="nav-item">▤ 备忘录</div>
+            <div class="nav-label">工具</div><div class="nav-item">↑ 上传视频</div><div class="nav-item">✦ AI 助手</div><div class="nav-item">▧ 批量生成</div><div class="nav-item">ⓘ 词库与来源</div>
+          ` : `
+            <div class="nav-label">学习空间</div>
+            <div class="nav-item on">▤ 视频库</div><div class="nav-item">▧ 系列课程</div><div class="nav-item">↑ 上传视频</div><div class="nav-item">✦ AI 助手</div>
+            <div class="nav-item">▤ 备忘录</div><div class="nav-item">↻ 今日复习</div><div class="nav-item">▥ 单词本</div><div class="nav-item">▧ 批量生成</div>
+            <div class="nav-item">ⓘ 词库与来源</div><div class="nav-item">⚙ 管理端</div>
+          `}
+        </aside>
+        <div class="d-body">
+          <div class="d-hero">
+            <div style="font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--lime)">LISTEN · SHADOW · SPEAK</div>
+            <h4>把字幕关掉，让耳朵先醒过来。</h4>
+            <p>${after?'今天继续「AI 教父 Hinton」：第 2 关逐句精听，还有 8 个待通过词。':'上传一段视频，自动生成双语逐句切片、四六级 / 专四专八重点词汇与发音……'}</p>
+            <div class="d-cta"><button class="main">${after?'继续今天的精听':'开始这一节精听'}</button>${after?'<button class="sub">上传新视频</button>':'<button class="sub">上传新视频</button>'}</div>
+          </div>
+          <div class="d-row"><div class="d-stat"><b>3</b>精听课程</div><div class="d-stat"><b>43</b>逐句切片</div><div class="d-stat"><b>97</b>重点词汇</div><div class="d-stat"><b>6</b>待复习词</div></div>
+          <div class="d-card"><h5>${after?'今日推荐（1 节）':'推荐开始 + 精听课程库（重复展示）'}</h5>
+            <div class="d-list">
+              <div class="d-item"><div class="d-thumb"></div><b>AI 教父 Hinton</b><small>难度 53 · 进阶</small></div>
+              <div class="d-item"><div class="d-thumb"></div><b>语言：人类独有的超能力</b><small>难度 51 · 基础</small></div>
+              <div class="d-item" style="${after?'opacity:.45':''}"><div class="d-thumb" style="background:var(--canvas-2)"></div><b>${after?'上传占位卡（降权）':'上传新视频（第 4 处）'}</b><small>本地 / 链接</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:16px">
+      <h3 style="font-size:15px">关键变化</h3>
+      <ul style="margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px">
+        <li>导航按<b>学习 / 记录 / 工具</b>三层分组，低频入口下沉。</li>
+        <li>Hero 从泛泛的功能介绍改为<b>「今天学什么」</b>，主 CTA 直达续学。</li>
+        <li>去掉 Hero 与推荐卡的重复课程入口，上传入口仅在侧栏 + 顶栏保留。</li>
+      </ul>
+    </div>`;
+}
+renderHome('after');
+document.querySelectorAll('.switch button[data-d]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.switch button[data-d]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); renderHome(btn.dataset.d);
+}));
+function showToast(){ const t=document.getElementById('toastDemo'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+</script>
+</body>
+</html>

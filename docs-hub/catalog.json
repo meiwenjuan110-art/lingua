@@ -1,0 +1,536 @@
+{
+  "generated_at": "2026-12-31T10:00:38",
+  "categories": [
+    {
+      "id": "00-总览",
+      "title": "项目总览",
+      "description": "项目主文档、交接说明与库使用指引"
+    },
+    {
+      "id": "01-产品与设计",
+      "title": "产品与设计",
+      "description": "音频链路、滚动预取、句子切片、产品决策"
+    },
+    {
+      "id": "02-技术与部署",
+      "title": "技术与部署",
+      "description": "Windows Docker 迁移、容器运行、多端说明"
+    },
+    {
+      "id": "03-内容与课程",
+      "title": "内容与课程",
+      "description": "视频片单、课程清单、导入计划与 TODO"
+    },
+    {
+      "id": "04-会话归档",
+      "title": "会话归档",
+      "description": "从 WorkBuddy 分享页导入的历史会话归档"
+    },
+    {
+      "id": "05-上下文与日志",
+      "title": "上下文与日志",
+      "description": "阶段记忆、上下文日志与截图附件"
+    }
+  ],
+  "documents": [
+    {
+      "title": "LINGUA 文档库总览",
+      "category": "00-总览",
+      "path": "C:\\lingua-video\\docs-hub\\00-总览\\LINGUA-文档库总览.md",
+      "link": "00-%E6%80%BB%E8%A7%88/LINGUA-%E6%96%87%E6%A1%A3%E5%BA%93%E6%80%BB%E8%A7%88.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "本库统一管理 LINGUA（英语精听工坊）的项目文档，代码与数据仍在 C:\\lingua-video，本库不复制源码，只做分类、索引与全文检索。",
+      "size": 1984,
+      "mtime": "2026-12-30 17:33",
+      "words": 448,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA Notion 产品设计对齐与差距清单",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-Notion产品设计对齐与差距清单.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-Notion%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%AF%B9%E9%BD%90%E4%B8%8E%E5%B7%AE%E8%B7%9D%E6%B8%85%E5%8D%95.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "Discover → Read → Collect → Practice → Optimize，六大模块：",
+      "size": 3850,
+      "mtime": "2026-12-31 10:00",
+      "words": 918,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA-产品经理-执行结果",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-产品经理-执行结果.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E4%BA%A7%E5%93%81%E7%BB%8F%E7%90%86-%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "- 状态：部分完成（已交付需求与优先级清单；5 项决策待规划方/用户拍板，未满足全部验收前不结列）",
+      "size": 2838,
+      "mtime": "2026-12-31 09:21",
+      "words": 729,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 精听工坊 · 产品需求与迭代优先级清单",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-产品需求与迭代优先级清单.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E4%BA%A7%E5%93%81%E9%9C%80%E6%B1%82%E4%B8%8E%E8%BF%AD%E4%BB%A3%E4%BC%98%E5%85%88%E7%BA%A7%E6%B8%85%E5%8D%95.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 产品定位应收敛为：面向中国成人学习者的「视频精听训练工具」——用真实视频（课程/访谈/公开课）做听力考试 → 单词背诵 → 无字幕盲听 → 逐句精听 → 英文复述的闭环；不是通用英语阅读平台，也不是词典或背词 Ap",
+      "size": 17797,
+      "mtime": "2026-12-31 09:21",
+      "words": 4522,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 精听工坊 · 内测发版前检查单（PM-P0-6）",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-内测发版前检查单.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E5%86%85%E6%B5%8B%E5%8F%91%E7%89%88%E5%89%8D%E6%A3%80%E6%9F%A5%E5%8D%95.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "- 每项判据写「通过 / 不通过 / 待验证」，不写「大概可以」。",
+      "size": 10670,
+      "mtime": "2026-12-31 09:35",
+      "words": 2673,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA-内测检查单-执行结果",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-内测检查单-执行结果.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E5%86%85%E6%B5%8B%E6%A3%80%E6%9F%A5%E5%8D%95-%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "- 状态：部分完成（检查单已起草并落盘；发版验收依赖 PM-P0-1～P0-5 完成，种子用户侧动作待用户执行；不满足全部验收前不结列）",
+      "size": 2594,
+      "mtime": "2026-12-31 09:36",
+      "words": 691,
+      "indexable": true
+    },
+    {
+      "title": "音频与句子切片设计要点",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\音频与句子切片设计要点.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/%E9%9F%B3%E9%A2%91%E4%B8%8E%E5%8F%A5%E5%AD%90%E5%88%87%E7%89%87%E8%AE%BE%E8%AE%A1%E8%A6%81%E7%82%B9.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "来源：分享会话「完善 Lingua 后端产品设计」；完整过程见 聊天归档../04-会话归档/LINGUA-完善后端产品设计-聊天归档.md。以下为已落地的确认结论。",
+      "size": 2956,
+      "mtime": "2026-12-30 17:33",
+      "words": 706,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 精听工坊 · 测试清单与执行结果摘要",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-测试清单与执行结果摘要.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-%E6%B5%8B%E8%AF%95%E6%B8%85%E5%8D%95%E4%B8%8E%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C%E6%91%98%E8%A6%81.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "- 现有 pytest 套件：16 个测试文件 / 125 个测试函数 / 135 个收集用例（参数化展开 10 例）。",
+      "size": 8502,
+      "mtime": "2026-12-31 10:00",
+      "words": 1816,
+      "indexable": true
+    },
+    {
+      "title": "后端开发工程师 · 角色定义与工作规范",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\后端开发工程师-角色定义.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/%E5%90%8E%E7%AB%AF%E5%BC%80%E5%8F%91%E5%B7%A5%E7%A8%8B%E5%B8%88-%E8%A7%92%E8%89%B2%E5%AE%9A%E4%B9%89.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "后端开发工程师负责 LINGUA 后端的业务实现、数据模型、API 契约、媒体与数据目录、运行部署与相关测试，是「前端工程师 / 用户体验设计 / 测试开发 / 产品经理 / 代码管理进程」各板块之间的服务端契约提供方。",
+      "size": 24120,
+      "mtime": "2026-12-31 10:00",
+      "words": 4743,
+      "indexable": true
+    },
+    {
+      "title": "运行与核查速查",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\运行与核查速查.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/%E8%BF%90%E8%A1%8C%E4%B8%8E%E6%A0%B8%E6%9F%A5%E9%80%9F%E6%9F%A5.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "详细迁移步骤见库外引用文档 docs\\MIGRATE-WINDOWS.md；以下为日常速查与已核实结论。",
+      "size": 1287,
+      "mtime": "2026-12-30 17:33",
+      "words": 266,
+      "indexable": true
+    },
+    {
+      "title": "内容导入现状",
+      "category": "03-内容与课程",
+      "path": "C:\\lingua-video\\docs-hub\\03-内容与课程\\内容导入现状.md",
+      "link": "03-%E5%86%85%E5%AE%B9%E4%B8%8E%E8%AF%BE%E7%A8%8B/%E5%86%85%E5%AE%B9%E5%AF%BC%E5%85%A5%E7%8E%B0%E7%8A%B6.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "- 数据库 data\\lingua_video.db：videos 123 条、sentences 16,640 条，clip_path 全部非空。",
+      "size": 966,
+      "mtime": "2026-12-30 17:33",
+      "words": 247,
+      "indexable": true
+    },
+    {
+      "title": "完善 Lingua 后端产品设计 — 聊天归档",
+      "category": "04-会话归档",
+      "path": "C:\\lingua-video\\docs-hub\\04-会话归档\\LINGUA-完善后端产品设计-聊天归档.md",
+      "link": "04-%E4%BC%9A%E8%AF%9D%E5%BD%92%E6%A1%A3/LINGUA-%E5%AE%8C%E5%96%84%E5%90%8E%E7%AB%AF%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1-%E8%81%8A%E5%A4%A9%E5%BD%92%E6%A1%A3.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "我发现是词变了，但是音频没变",
+      "size": 78045,
+      "mtime": "2026-12-30 17:33",
+      "words": 13684,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 迁移到 Windows Docker — 聊天归档（脱敏）",
+      "category": "04-会话归档",
+      "path": "C:\\lingua-video\\docs-hub\\04-会话归档\\LINGUA-聊天归档.md",
+      "link": "04-%E4%BC%9A%E8%AF%9D%E5%BD%92%E6%A1%A3/LINGUA-%E8%81%8A%E5%A4%A9%E5%BD%92%E6%A1%A3.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "RUst desk 你帮我安装一下呢",
+      "size": 93073,
+      "mtime": "2026-12-30 17:33",
+      "words": 17619,
+      "indexable": true
+    },
+    {
+      "title": "会话归档",
+      "category": "04-会话归档",
+      "path": "C:\\lingua-video\\docs-hub\\04-会话归档\\README.md",
+      "link": "04-%E4%BC%9A%E8%AF%9D%E5%BD%92%E6%A1%A3/README.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "从 WorkBuddy 分享页导入的历史会话，作为独立资产保存在本目录，便于项目上下文回溯。",
+      "size": 1056,
+      "mtime": "2026-12-30 17:33",
+      "words": 220,
+      "indexable": true
+    },
+    {
+      "title": "上下文与日志",
+      "category": "05-上下文与日志",
+      "path": "C:\\lingua-video\\docs-hub\\05-上下文与日志\\README.md",
+      "link": "05-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E6%97%A5%E5%BF%97/README.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "库外引用 C:\\lingua-video\\docs\\context\\ 下的阶段记忆与上下文日志：",
+      "size": 497,
+      "mtime": "2026-12-30 17:33",
+      "words": 110,
+      "indexable": true
+    },
+    {
+      "title": "项目 README",
+      "category": "00-总览",
+      "path": "C:\\lingua-video\\README.md",
+      "link": "file:///C:/lingua-video/README.md",
+      "kind": "引用",
+      "tags": [
+        "总览",
+        "使用说明"
+      ],
+      "note": "工程根目录主文档",
+      "summary": "一个可直接运行的 Python 全栈应用：上传 / 导入视频 → 自动生成字幕与翻译 → 定位四级、六级重点词汇、短语与发音 → 逐句切片 → 单词本与发音录音 → 五步精听用户旅程 → 批量生成精听视频。",
+      "size": 70703,
+      "mtime": "2026-12-17 23:35",
+      "words": 16208,
+      "indexable": true
+    },
+    {
+      "title": "项目交接 / 上下文说明",
+      "category": "00-总览",
+      "path": "C:\\lingua-video\\docs\\PROJECT-HANDOFF.md",
+      "link": "file:///C:/lingua-video/docs/PROJECT-HANDOFF.md",
+      "kind": "引用",
+      "tags": [
+        "交接",
+        "架构",
+        "技术栈"
+      ],
+      "note": "接手必读；不含密钥明文",
+      "summary": "本地/自托管的英语精听学习应用：上传视频 + 中英字幕（或无字幕自动识别），自动生成逐句中英文本、词汇/短语抽取、单词与短语扩展、美式/英式双口音发音，并提供「听力考试 → 单词背诵 → 无字幕精听（盲听/慢听/逐句/回",
+      "size": 12858,
+      "mtime": "2026-12-18 09:32",
+      "words": 2642,
+      "indexable": true
+    },
+    {
+      "title": "Windows Docker 迁移文档",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs\\MIGRATE-WINDOWS.md",
+      "link": "file:///C:/lingua-video/docs/MIGRATE-WINDOWS.md",
+      "kind": "引用",
+      "tags": [
+        "Docker",
+        "迁移",
+        "Windows"
+      ],
+      "note": "镜像与外挂工程目录说明",
+      "summary": "整个应用只有一个 Docker 容器 lingua-video。镜像只包含运行环境，项目代码与全部数据以「外挂目录」形式挂载进容器 /app。",
+      "size": 6684,
+      "mtime": "2026-12-17 23:35",
+      "words": 1323,
+      "indexable": true
+    },
+    {
+      "title": "UniApp 移动端 README",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\mobile-uniapp\\README.md",
+      "link": "file:///C:/lingua-video/mobile-uniapp/README.md",
+      "kind": "引用",
+      "tags": [
+        "移动端",
+        "uni-app"
+      ],
+      "note": "小程序/H5 端说明",
+      "summary": "一套 Vue3 + uni-app 代码，同时构建 微信小程序 和 安卓 App（也支持 H5 预览调试）。",
+      "size": 4945,
+      "mtime": "2026-12-18 16:26",
+      "words": 1080,
+      "indexable": true
+    },
+    {
+      "title": "英语学习视频片单",
+      "category": "03-内容与课程",
+      "path": "C:\\lingua-video\\docs\\英语学习视频片单.md",
+      "link": "file:///C:/lingua-video/docs/%E8%8B%B1%E8%AF%AD%E5%AD%A6%E4%B9%A0%E8%A7%86%E9%A2%91%E7%89%87%E5%8D%95.md",
+      "kind": "引用",
+      "tags": [
+        "片单",
+        "YouTube",
+        "B站"
+      ],
+      "note": "待导入与已导入课程清单",
+      "summary": "| 系列 | 平台 / 源 | 集数 | 单集时长 | 系列 ID | 状态 |",
+      "size": 17381,
+      "mtime": "2026-12-22 16:43",
+      "words": 3893,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 一周冲刺 TODO",
+      "category": "03-内容与课程",
+      "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-18-00-45-45\\LINGUA-下一步TODO.md",
+      "link": "file:///C:/Users/mwjma/WorkBuddy/2026-12-18-00-45-45/LINGUA-%E4%B8%8B%E4%B8%80%E6%AD%A5TODO.md",
+      "kind": "引用",
+      "tags": [
+        "TODO",
+        "计划"
+      ],
+      "note": "12.21–12.27 冲刺任务板，历史计划",
+      "summary": "-   Day 1（12-21） 课程搜索 + 难度分级 + 分类筛选",
+      "size": 6152,
+      "mtime": "2026-12-21 11:40",
+      "words": 1498,
+      "indexable": true
+    },
+    {
+      "title": "YouTube 系列课程清单",
+      "category": "03-内容与课程",
+      "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-18-00-45-45\\YouTube系列课程清单.md",
+      "link": "file:///C:/Users/mwjma/WorkBuddy/2026-12-18-00-45-45/YouTube%E7%B3%BB%E5%88%97%E8%AF%BE%E7%A8%8B%E6%B8%85%E5%8D%95.md",
+      "kind": "引用",
+      "tags": [
+        "YouTube",
+        "课程"
+      ],
+      "note": "系列课程候选清单",
+      "summary": "| 系列 | 类别 | 集数 | 单集时长 | 来源 / 播放列表 | 抽样验证结果 |",
+      "size": 13560,
+      "mtime": "2026-12-21 11:17",
+      "words": 2784,
+      "indexable": true
+    },
+    {
+      "title": "工作区长期记忆",
+      "category": "05-上下文与日志",
+      "path": "C:\\lingua-video\\docs\\context\\MEMORY.md",
+      "link": "file:///C:/lingua-video/docs/context/MEMORY.md",
+      "kind": "引用",
+      "tags": [
+        "记忆",
+        "配置"
+      ],
+      "note": "含敏感配置说明，勿外传",
+      "summary": "- 路径 /Users/mergo/Desktop/workspace/lingua-video；FastAPI + SQLite + 原生 JS 前端；./start.sh（unset PYTHONPATH）默认启动 ",
+      "size": 4190,
+      "mtime": "2026-12-18 09:34",
+      "words": 865,
+      "indexable": true
+    },
+    {
+      "title": "上下文日志 2026-12-16",
+      "category": "05-上下文与日志",
+      "path": "C:\\lingua-video\\docs\\context\\2026-12-16.md",
+      "link": "file:///C:/lingua-video/docs/context/2026-12-16.md",
+      "kind": "引用",
+      "tags": [
+        "日志"
+      ],
+      "note": "",
+      "summary": "- 新建项目 /Users/mergo/Desktop/workspace/lingua-video：Python FastAPI + SQLite + 原生 HTML/CSS/ES Modules 前端，同源托管；./",
+      "size": 28017,
+      "mtime": "2026-12-18 09:34",
+      "words": 5813,
+      "indexable": true
+    },
+    {
+      "title": "上下文日志 2026-12-17",
+      "category": "05-上下文与日志",
+      "path": "C:\\lingua-video\\docs\\context\\2026-12-17.md",
+      "link": "file:///C:/lingua-video/docs/context/2026-12-17.md",
+      "kind": "引用",
+      "tags": [
+        "日志"
+      ],
+      "note": "",
+      "summary": "- 背景：用户指出开始精听弹窗里 23+15+15+37+39=129 但合并后只有 39 个，是同一个词带多个考试标签被重复计数；要求做成差集：每个词只属于最低级别，并新增「初中」「高中」两个等级。",
+      "size": 25581,
+      "mtime": "2026-12-18 09:34",
+      "words": 5311,
+      "indexable": true
+    },
+    {
+      "title": "上下文日志 2026-12-18",
+      "category": "05-上下文与日志",
+      "path": "C:\\lingua-video\\docs\\context\\2026-12-18.md",
+      "link": "file:///C:/lingua-video/docs/context/2026-12-18.md",
+      "kind": "引用",
+      "tags": [
+        "日志"
+      ],
+      "note": "",
+      "summary": "- 按用户要求将 Docker 方案改为「镜像只含运行环境，项目文件外挂」：",
+      "size": 4061,
+      "mtime": "2026-12-18 09:34",
+      "words": 809,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA-项目关联说明",
+      "category": "00-总览",
+      "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\LINGUA-项目关联说明.md",
+      "link": "file:///C:/Users/mwjma/WorkBuddy/2026-12-30-16-53-29/LINGUA-%E9%A1%B9%E7%9B%AE%E5%85%B3%E8%81%94%E8%AF%B4%E6%98%8E.md",
+      "kind": "引用",
+      "tags": [
+        "归档",
+        "关联"
+      ],
+      "note": "聊天导入与目录关联记录",
+      "summary": "本工作区（C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29）不存放代码副本，仅保存从分享页导入的聊天归档，并关联到本机原有项目目录。",
+      "size": 4446,
+      "mtime": "2026-12-30 17:34",
+      "words": 1010,
+      "indexable": true
+    },
+    {
+      "title": "迁移 LINGUA 到 Windows Docker（原始脱敏 JSON）",
+      "category": "04-会话归档",
+      "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data.sanitized.json",
+      "link": "file:///C:/Users/mwjma/WorkBuddy/2026-12-30-16-53-29/conversation-data.sanitized.json",
+      "kind": "引用",
+      "tags": [
+        "原始数据"
+      ],
+      "note": "不参与全文索引",
+      "summary": "",
+      "size": 565778,
+      "mtime": "2026-12-30 17:06",
+      "words": 0,
+      "indexable": false
+    },
+    {
+      "title": "完善 Lingua 后端产品设计（原始 JSON）",
+      "category": "04-会话归档",
+      "path": "C:\\Users\\mwjma\\WorkBuddy\\2026-12-30-16-53-29\\conversation-data-backend-design.json",
+      "link": "file:///C:/Users/mwjma/WorkBuddy/2026-12-30-16-53-29/conversation-data-backend-design.json",
+      "kind": "引用",
+      "tags": [
+        "原始数据"
+      ],
+      "note": "不参与全文索引",
+      "summary": "",
+      "size": 487544,
+      "mtime": "2026-12-30 17:14",
+      "words": 0,
+      "indexable": false
+    },
+    {
+      "title": "前端工程师角色定义",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs\\前端工程师角色定义.md",
+      "link": "file:///C:/lingua-video/docs/%E5%89%8D%E7%AB%AF%E5%B7%A5%E7%A8%8B%E5%B8%88%E8%A7%92%E8%89%B2%E5%AE%9A%E4%B9%89.md",
+      "kind": "引用",
+      "tags": [
+        "角色定义",
+        "前端"
+      ],
+      "note": "前端板块职责边界与协作规范；原件在仓库 docs/ 下，未复制入库",
+      "summary": "一句话：负责 LINGUA 精听工坊全部用户界面的实现、维护与联调 —— 包括 Web 端（web/，原生 ES Module 单页应用）与 移动端（mobile-uniapp/，uni-app Vue 3，一套代码覆盖",
+      "size": 28604,
+      "mtime": "2026-12-31 09:19",
+      "words": 5885,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA-UX体验走查与优化方案",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-UX体验走查与优化方案.html",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-UX%E4%BD%93%E9%AA%8C%E8%B5%B0%E6%9F%A5%E4%B8%8E%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88.html",
+      "kind": "引用",
+      "tags": [
+        "UX",
+        "走查",
+        "优化方案"
+      ],
+      "note": "单页 HTML 报告，浏览器打开；build_index 仅解析 .md 正文，故以引用方式登记",
+      "summary": "",
+      "size": 47935,
+      "mtime": "2026-12-31 10:00",
+      "words": 0,
+      "indexable": false
+    }
+  ],
+  "assets": [
+    {
+      "path": "C:\\lingua-video\\docs\\screenshots\\home.png",
+      "note": "首页截图"
+    },
+    {
+      "path": "C:\\lingua-video\\docs\\screenshots\\journey-done.png",
+      "note": "学习旅程完成页"
+    },
+    {
+      "path": "C:\\lingua-video\\docs\\screenshots\\upload.png",
+      "note": "上传页"
+    },
+    {
+      "path": "C:\\lingua-video\\docs\\screenshots\\video.png",
+      "note": "课程页"
+    }
+  ]
+}
