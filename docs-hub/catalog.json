@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T17:42:36",
+  "generated_at": "2026-12-31T17:44:53",
   "categories": [
     {
       "id": "00-总览",
@@ -381,6 +381,20 @@
       "size": 33258,
       "mtime": "2026-12-31 11:06",
       "words": 6964,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA v0.1 发布后复测与性能 Phase 0 收益验证（2026-12-31）",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-v0.1-复测与性能验证-2026-12-31.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-v0.1-%E5%A4%8D%E6%B5%8B%E4%B8%8E%E6%80%A7%E8%83%BD%E9%AA%8C%E8%AF%81-2026-12-31.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 门禁 | 结论 | 依据 |",
+      "size": 4635,
+      "mtime": "2026-12-31 17:44",
+      "words": 986,
       "indexable": true
     },
     {
