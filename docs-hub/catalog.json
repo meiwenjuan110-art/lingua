@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T11:17:30",
+  "generated_at": "2026-12-31T11:20:06",
   "categories": [
     {
       "id": "00-总览",
@@ -101,6 +101,20 @@
       "size": 9624,
       "mtime": "2026-12-31 11:11",
       "words": 2369,
+      "indexable": true
+    },
+    {
+      "title": "方案 PROP-01：知识库分类扩展（Word / Phrase / Collocation / Pattern / Expression / Phrasal Verb）",
+      "category": "00-总览",
+      "path": "C:\\lingua-video\\docs-hub\\00-总览\\方案-PROP-01-知识库分类扩展.md",
+      "link": "00-%E6%80%BB%E8%A7%88/%E6%96%B9%E6%A1%88-PROP-01-%E7%9F%A5%E8%AF%86%E5%BA%93%E5%88%86%E7%B1%BB%E6%89%A9%E5%B1%95.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "给评审方的一句话：把现有「单词本」（item_type 只有 word / phrase 两类）升级为 Notion 式六类知识库——在 wordbook_entries 上新增正交字段 knowledge_type（六",
+      "size": 34382,
+      "mtime": "2026-12-31 11:19",
+      "words": 6417,
       "indexable": true
     },
     {

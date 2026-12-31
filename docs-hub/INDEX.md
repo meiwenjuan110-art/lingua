@@ -1,5 +1,5 @@
 # LINGUA 文档总索引
-> 由 `tools\build_index.py` 自动生成；共 41 篇文档（库内 25 / 引用 16）。
+> 由 `tools\build_index.py` 自动生成；共 42 篇文档（库内 26 / 引用 16）。
 > 全文检索：`python tools\search_docs.py 关键词`；详见 [README](README.md)。
 
 ## 00-总览 — 项目总览
@@ -13,6 +13,7 @@
 | [LINGUA 版本规划（Roadmap）](00-%E6%80%BB%E8%A7%88/LINGUA-%E7%89%88%E6%9C%AC%E8%A7%84%E5%88%92.md) | 库内 | 7400 | 2026-12-31 11:16 | 1. v0.1 已完成并正式 GO / v0.2 是「内容与阅读闭环」/ v0.3 是「增长与优化」：三版主题不变，本稿补齐每版的范围清单（含优先级、负责板块、依赖、验收标准、并行 |
 | [LINGUA 竞品分析 第 1 期（2026-12-31）](00-%E6%80%BB%E8%A7%88/%E7%AB%9E%E5%93%81%E5%88%86%E6%9E%90/LINGUA-%E7%AB%9E%E5%93%81%E5%88%86%E6%9E%90-2026-12-31.md) | 库内 | 8271 | 2026-12-31 11:16 | 国内 6 家竞品（每日英语听力、可可英语、扇贝单词、百词斩、流利说、多邻国）横向对比：与它们相比，LINGUA 的差异化应落在「用户导入视频自动成课 + 带原句语境的 SRS 复习 |
 | [LINGUA 组织架构与协作流程（老大模式 v1）](00-%E6%80%BB%E8%A7%88/LINGUA-%E7%BB%84%E7%BB%87%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%8D%8F%E4%BD%9C%E6%B5%81%E7%A8%8B.md) | 库内 | 2369 | 2026-12-31 11:11 | \| 层级 \| 角色 \| 职责 \| 产出/边界 \| |
+| [方案 PROP-01：知识库分类扩展（Word / Phrase / Collocation / Pattern / Expression / Phrasal Verb）](00-%E6%80%BB%E8%A7%88/%E6%96%B9%E6%A1%88-PROP-01-%E7%9F%A5%E8%AF%86%E5%BA%93%E5%88%86%E7%B1%BB%E6%89%A9%E5%B1%95.md) | 库内 | 6417 | 2026-12-31 11:19 | 给评审方的一句话：把现有「单词本」（item_type 只有 word / phrase 两类）升级为 Notion 式六类知识库——在 wordbook_entries 上新增正 |
 | [方案 PROP-02：练习扩展（Collocation Practice / Sentence Writing / Reading Comprehension 证据题）](00-%E6%80%BB%E8%A7%88/%E6%96%B9%E6%A1%88-PROP-02-%E7%BB%83%E4%B9%A0%E6%89%A9%E5%B1%95.md) | 库内 | 4734 | 2026-12-31 11:16 | 【方案编号】PROP-02 |
 | [LINGUA-项目关联说明](file:///C:/Users/mwjma/WorkBuddy/2026-12-30-16-53-29/LINGUA-%E9%A1%B9%E7%9B%AE%E5%85%B3%E8%81%94%E8%AF%B4%E6%98%8E.md) | 引用 | 1010 | 2026-12-30 17:34 | 归档, 关联 / 聊天导入与目录关联记录 |
 | [项目 README](file:///C:/lingua-video/README.md) | 引用 | 16208 | 2026-12-17 23:35 | 总览, 使用说明 / 工程根目录主文档 |
