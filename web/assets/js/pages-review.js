@@ -106,6 +106,10 @@ export async function renderReview(view, ctx, query = {}) {
 
       <section class="review-mode-panel">
         <div class="section-head"><div><h2>选择练习方式</h2><p>三种模式共享同一词条与复习计划；每个词可以在不同模式里分别练。</p></div></div>
+        <div class="row wrap review-start-row">
+          <button class="btn lg" id="startReview" ${plan.due_total + plan.recommended_new_count <= 0 ? "disabled" : ""}>${icon("play")} ${plan.due_total + plan.recommended_new_count <= 0 ? "今日暂无待复习" : `开始复习（${plan.due_total + plan.recommended_new_count} 个词）`}</button>
+          <span class="small muted">每天新词目标 <b>${prefs.daily_new_target ?? 10}</b> 个 · 复习上限 <b>${prefs.daily_review_limit ?? 100}</b> 个${plan.due_total + plan.recommended_new_count <= 0 ? " · <a class=\"link\" href=\"#/wordbook\">去单词本加词 ›</a>" : ""}</span>
+        </div>
         <div class="review-modes" id="reviewModes">
           ${MODES.map((m) => `
             <button type="button" class="review-mode-card ${m.key === "text" ? "active" : ""}" data-mode="${m.key}">
@@ -113,10 +117,6 @@ export async function renderReview(view, ctx, query = {}) {
               <strong>${esc(m.label)}</strong>
               <small>${esc(m.hint)}</small>
             </button>`).join("")}
-        </div>
-        <div class="row wrap review-start-row">
-          <button class="btn lg" id="startReview" ${plan.due_total + plan.recommended_new_count <= 0 ? "disabled" : ""}>${icon("play")} ${plan.due_total + plan.recommended_new_count <= 0 ? "今日暂无待复习" : `开始复习（${plan.due_total + plan.recommended_new_count} 个词）`}</button>
-          <span class="small muted">每天新词目标 <b>${prefs.daily_new_target ?? 10}</b> 个 · 复习上限 <b>${prefs.daily_review_limit ?? 100}</b> 个${plan.due_total + plan.recommended_new_count <= 0 ? " · <a class=\"link\" href=\"#/wordbook\">去单词本加词 ›</a>" : ""}</span>
         </div>
       </section>
 
@@ -221,7 +221,7 @@ export async function renderReviewSession(view, ctx, sessionId) {
     const pct = s.total ? Math.round((s.answered_count / s.total) * 100) : 0;
     return `
       <div class="review-session-head">
-        <a class="link" href="#/review">${icon("arrowLeft")} 退出复习</a>
+        <a class="link" href="#/review" data-exit-review>${icon("arrowLeft")} 退出复习</a>
         <div class="rs-progress"><div class="rs-progress-track"><span style="width:${pct}%"></span></div>
           <small>${s.answered_count} / ${s.total} · ${esc(s.mode_label || "")}</small></div>
       </div>`;
@@ -295,6 +295,12 @@ export async function renderReviewSession(view, ctx, sessionId) {
         ${cardHtml()}
       </div>`;
     hydrate(view);
+    // DEF-01：startReview / resumeReview 未改 location.hash，退出链接的 #/review 不会触发 hashchange。
+    // 直接重渲染今日复习首页并重置标题（评分后与 resumeReview 后均适用）。
+    view.querySelector("[data-exit-review]")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      renderReview(view, ctx).catch((err) => toast(err.message || "返回今日复习失败", "error"));
+    });
     view.querySelector("#revealBtn")?.addEventListener("click", () => { state.reveal = true; render(); });
     view.querySelectorAll("#rvRatings [data-rating]").forEach((btn) => {
       btn.addEventListener("click", () => submitRating(btn.dataset.rating));

@@ -111,19 +111,20 @@ async function skipStage(stage, { confirmTitle, confirmMessage } = {}) {
       J.mode = "done"; J.confettiShown = false;
       if (appCtx) appCtx.refreshStats();
       render();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // 与路由切页 instant 策略一致：阶段跃迁瞬时归零，不做平滑滚动。
+      window.scrollTo({ top: 0, behavior: "instant" });
       toast("已跳过复述，本次精听完成");
       return true;
     }
     if (stage === "listening" || stage === "recognition") {
       J.mode = "video"; J.vstep = "sentence"; J.sIdx = firstIncompleteSentence();
-      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+      render(); window.scrollTo({ top: 0, behavior: "instant" });
       toast("已跳过单词环节，直接进入逐句精听");
       return true;
     }
     if (stage === "video") {
       J.mode = "summary"; J.sumPhase = J.sumText ? "transcribed" : "idle";
-      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+      render(); window.scrollTo({ top: 0, behavior: "instant" });
       return true;
     }
     decideInitialMode(); render();

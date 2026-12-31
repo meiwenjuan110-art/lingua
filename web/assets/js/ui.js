@@ -280,7 +280,21 @@ export function toast(message, kind = "ok", ms = 2600) {
 let modalRoot = null;
 let modalKeyHandler = null;
 let modalOpener = null; // 打开弹窗前的焦点元素，关闭时还原（F-05）
+let modalCancelHandler = null; // 关闭弹窗时的兜底回调（confirmDialog 取消 Promise 清理）
 const MODAL_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// DEF-03：优先复用 index.html 中的静态 #modalRoot，保证全站只有一个弹窗根节点；
+// pages-video.js / pages-tutor.js / confirmDialog 都按 ID 查找该节点。
+function getModalRoot() {
+  let root = document.getElementById("modalRoot");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "modalRoot";
+    document.body.appendChild(root);
+  }
+  return root;
+}
+
 function modalFocusables(panel) {
   if (!panel) return [];
   return Array.from(panel.querySelectorAll(MODAL_FOCUSABLE)).filter((el) => el.getClientRects().length > 0 && !el.hasAttribute("disabled"));
@@ -288,11 +302,7 @@ function modalFocusables(panel) {
 export function openModal(html, { onMount, width = "" } = {}) {
   closeModal();
   const opener = document.activeElement && document.activeElement !== document.body && typeof document.activeElement.focus === "function" ? document.activeElement : null;
-  if (!modalRoot) {
-    modalRoot = document.createElement("div");
-    modalRoot.id = "modalRoot";
-    document.body.appendChild(modalRoot);
-  }
+  modalRoot = getModalRoot();
   modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal-panel" role="dialog" aria-modal="true" tabindex="-1" ${width ? `style="width:${width}"` : ""}>${html}</div></div>`;
   const backdrop = modalRoot.firstElementChild;
   const panel = backdrop.querySelector(".modal-panel");
@@ -325,7 +335,9 @@ export function openModal(html, { onMount, width = "" } = {}) {
 export function closeModal() {
   if (!modalRoot) return;
   const restore = modalOpener;
+  const cancel = modalCancelHandler;
   modalOpener = null;
+  modalCancelHandler = null;
   modalRoot.innerHTML = "";
   document.body.style.overflow = "";
   if (modalKeyHandler) { document.removeEventListener("keydown", modalKeyHandler); modalKeyHandler = null; }
@@ -333,6 +345,8 @@ export function closeModal() {
   if (restore && restore.isConnected && typeof restore.focus === "function") {
     try { restore.focus({ preventScroll: true }); } catch (e) { /* noop */ }
   }
+  // Esc / 点遮罩 / 程序清理关闭时兜底 resolve，避免 confirmDialog 的 Promise 悬挂。
+  if (cancel) { try { cancel(); } catch (e) { /* noop */ } }
 }
 export function confirmDialog({ title, message, confirmText = "确认", cancelText = "取消", danger = false }) {
   return new Promise((resolve) => {
@@ -348,21 +362,14 @@ export function confirmDialog({ title, message, confirmText = "确认", cancelTe
         <button class="btn ${danger ? "danger-solid" : ""}" type="button" id="cfOk">${esc(confirmText)}</button>
       </div>`, {
       width: "460px",
-      onMount(panel, close) {
+      onMount(panel) {
         panel.querySelector("#cfClose").addEventListener("click", () => finish(false));
         panel.querySelector("#cfCancel").addEventListener("click", () => finish(false));
         panel.querySelector("#cfOk").addEventListener("click", () => finish(true));
         panel.closest(".modal-backdrop").addEventListener("mousedown", (e) => { if (e.target === e.currentTarget) finish(false); });
-        panel._cancel = () => finish(false);
+        modalCancelHandler = () => finish(false);
       },
     });
-    const origClose = closeModal;
-    // If modal is closed by Escape / programmatic cleanup, resolve false.
-    const root = document.getElementById("modalRoot");
-    const obs = new MutationObserver(() => {
-      if (!root || !root.innerHTML) { obs.disconnect(); if (!settled) { settled = true; resolve(false); } }
-    });
-    obs.observe(root, { childList: true, subtree: false });
   });
 }
 

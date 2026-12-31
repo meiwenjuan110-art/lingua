@@ -119,7 +119,8 @@ export async function renderWordbook(view, ctx, query = {}) {
     try {
       const resp = await get(`/wordbook${qs ? "?" + qs : ""}`);
       if (stopped) return;
-      data = { ...data, items: resp.items || [], counts: resp.counts || data.counts, has_more: false };
+      // DEF-02：服务端 counts.total 是全量词本数（不受筛选影响），保留它即可区分「真的没词」与「筛选无匹配」。
+      data = { ...data, items: resp.items || [], counts: resp.counts || data.counts, has_more: false, filtered: !!qs };
       state.hasMore = false;
       renderToolbars();
       renderGrid();
@@ -128,7 +129,8 @@ export async function renderWordbook(view, ctx, query = {}) {
 
   function renderGrid() {
     const items = filtered();
-    if (!data.items.length) {
+    const totalEntries = recalcCounts().total;
+    if (!totalEntries) {
       gridEl.innerHTML = `<div class="empty" style="padding:56px 24px">
         <span style="display:contents;color:var(--muted-2)">${icon("book")}</span>
         <strong>单词本还是空的</strong>
@@ -138,9 +140,13 @@ export async function renderWordbook(view, ctx, query = {}) {
       return;
     }
     if (!items.length) {
-      gridEl.innerHTML = `<div class="empty" style="padding:44px 24px"><span style="display:contents;color:var(--muted-2)">${icon("search")}</span><strong>没有符合条件的词</strong><div class="small">换一个筛选条件或清空搜索关键词试试。</div><button class="btn soft sm" id="wbClearFilter" type="button">清空筛选</button></div>`;
+      gridEl.innerHTML = `<div class="empty" style="padding:44px 24px"><span style="display:contents;color:var(--muted-2)">${icon("search")}</span><strong>没有匹配的单词</strong><div class="small">没有符合条件的词，换一个筛选条件或清空搜索关键词试试。</div><button class="btn soft sm" id="wbClearFilter" type="button">清空筛选</button></div>`;
       const clear = gridEl.querySelector("#wbClearFilter");
-      if (clear) clear.addEventListener("click", () => { state.q = ""; state.type = "all"; state.status = "all"; searchEl.value = ""; renderToolbars(); renderGrid(); });
+      if (clear) clear.addEventListener("click", () => {
+        state.q = ""; state.type = "all"; state.status = "all"; searchEl.value = "";
+        // 重新拉取全量第一页，避免只清空状态却仍显示上次筛选的空结果。
+        loadFilteredFromServer();
+      });
       return;
     }
     const more = state.hasMore && state.type === "all" && state.status === "all" && !state.q.trim()

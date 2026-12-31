@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T13:27:48",
+  "generated_at": "2026-12-31T15:55:23",
   "categories": [
     {
       "id": "00-总览",
@@ -98,9 +98,9 @@
       "tags": [],
       "note": "",
       "summary": "| 层级 | 角色 | 职责 | 产出/边界 |",
-      "size": 10543,
-      "mtime": "2026-12-31 11:52",
-      "words": 2597,
+      "size": 12354,
+      "mtime": "2026-12-31 15:55",
+      "words": 3092,
       "indexable": true
     },
     {
@@ -171,6 +171,20 @@
       "size": 3850,
       "mtime": "2026-12-31 10:00",
       "words": 918,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA · UX 评价台账（持续追加）",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-UX评价台账.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-UX%E8%AF%84%E4%BB%B7%E5%8F%B0%E8%B4%A6.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "本台账的每一次打分，都回到这句话检验：用户能否在正确的视口、用最少的滚动与误触、顺利走完「听 → 记 → 复习」闭环。分数只记录可复现的几何与交互事实，不记录主观印象；P0/P1 未清零前，易用性分数按口径封顶。",
+      "size": 20658,
+      "mtime": "2026-12-31 15:53",
+      "words": 4686,
       "indexable": true
     },
     {
@@ -272,6 +286,34 @@
       "indexable": true
     },
     {
+      "title": "LINGUA 手机端用户旅程与审美 / 丝滑度评审（复评基线）",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-手机端用户旅程与审美丝滑度评审.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E6%89%8B%E6%9C%BA%E7%AB%AF%E7%94%A8%E6%88%B7%E6%97%85%E7%A8%8B%E4%B8%8E%E5%AE%A1%E7%BE%8E%E4%B8%9D%E6%BB%91%E5%BA%A6%E8%AF%84%E5%AE%A1.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 手机端基准体验可用，但存在 2 个 P0 阻断、5 个 P1、4 个 P2。核心「逐句精听」在 390×844 / 430×932 竖屏已实现一屏闭环（字幕切换零布局位移、语速菜单 132×138 完整可见、路由切",
+      "size": 32817,
+      "mtime": "2026-12-31 14:36",
+      "words": 7074,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 网页端（桌面）用户旅程与四维体验基线",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-网页端用户旅程与四维体验基线.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-%E7%BD%91%E9%A1%B5%E7%AB%AF%E7%94%A8%E6%88%B7%E6%97%85%E7%A8%8B%E4%B8%8E%E5%9B%9B%E7%BB%B4%E4%BD%93%E9%AA%8C%E5%9F%BA%E7%BA%BF.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 四维基线（桌面，2026-12-31）：审美 8.5 ｜ 易用性 7.5 ｜ 交互性 8.5 ｜ 丝滑度 8.0（各 1–10；打分口径见 §3，后续每次修改后按同一口径复评）。",
+      "size": 31679,
+      "mtime": "2026-12-31 14:13",
+      "words": 7092,
+      "indexable": true
+    },
+    {
       "title": "LINGUA 记忆曲线与复习功能差距调研",
       "category": "01-产品与设计",
       "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-记忆曲线与复习功能差距调研.md",
@@ -328,6 +370,20 @@
       "indexable": true
     },
     {
+      "title": "LINGUA 手机端用户旅程测试报告",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-手机端用户旅程测试报告.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-%E6%89%8B%E6%9C%BA%E7%AB%AF%E7%94%A8%E6%88%B7%E6%97%85%E7%A8%8B%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 指标 | 结果 |",
+      "size": 101879,
+      "mtime": "2026-12-31 15:54",
+      "words": 18994,
+      "indexable": true
+    },
+    {
       "title": "LINGUA 精听工坊 · 测试清单与执行结果摘要",
       "category": "02-技术与部署",
       "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-测试清单与执行结果摘要.md",
@@ -339,6 +395,20 @@
       "size": 8502,
       "mtime": "2026-12-31 10:00",
       "words": 1816,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 网页端（桌面）端到端用户旅程测试报告",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-网页端用户旅程测试报告.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-%E7%BD%91%E9%A1%B5%E7%AB%AF%E7%94%A8%E6%88%B7%E6%97%85%E7%A8%8B%E6%B5%8B%E8%AF%95%E6%8A%A5%E5%91%8A.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 项 | 值 |",
+      "size": 22415,
+      "mtime": "2026-12-31 15:40",
+      "words": 5050,
       "indexable": true
     },
     {

@@ -414,4 +414,8 @@ hydrateIcons(document);
 applyUser();
 if (!location.hash) history.replaceState(null, "", "#/home");
 window.addEventListener("hashchange", handleRoute);
+// 横竖屏旋转后视口高度变化，瞬时归零避免残留滚动位置（P0-M02 可选加固）。
+window.addEventListener("orientationchange", () => {
+  window.scrollTo({ top: 0, behavior: "instant" });
+});
 handleRoute();
