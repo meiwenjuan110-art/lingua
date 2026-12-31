@@ -4,6 +4,7 @@
 import http.server
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -127,6 +128,40 @@ def save_registry(reg):
     os.replace(tmp, REGISTRY)
 
 
+def parse_briefing():
+    """Extract the latest product version and changelog from the version roadmap doc."""
+    path = os.path.join(DOCS_DIR, "00-总览", "LINGUA-版本规划.md")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except Exception:
+        return {"plan_version": "", "plan_date": "", "versions": [], "changes": [],
+                "source": "docs-hub/00-总览/LINGUA-版本规划.md"}
+    head = "\n".join(lines[:8])
+    m = re.search(r"定稿\s*(v\d+)\s*·\s*(\d{4}-\d{2}-\d{2})", head)
+    plan_version, plan_date = (m.group(1), m.group(2)) if m else ("", "")
+    versions, changes = [], []
+    section = ""
+    for ln in lines:
+        if ln.startswith("## "):
+            section = ln.strip()
+            continue
+        if not ln.startswith("|"):
+            continue
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) < 4 or set("".join(cells)) <= set("-: "):
+            continue
+        ver = cells[0].replace("**", "").strip()
+        if section.startswith("## 1.") and re.match(r"^v\d", ver):
+            versions.append({"version": ver, "theme": cells[1], "status": cells[3].replace("**", "").strip()})
+        elif section.startswith("## 7.") and re.match(r"\d{4}-\d{2}-\d{2}", cells[0]):
+            changes.append({"date": cells[0], "version": cells[1].replace("**", "").strip(),
+                            "change": cells[2], "note": cells[3]})
+    return {"plan_version": plan_version, "plan_date": plan_date,
+            "versions": versions, "changes": changes[-3:][::-1],
+            "source": "docs-hub/00-总览/LINGUA-版本规划.md"}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -220,6 +255,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        if path == "/api/briefing":
+            reg = load_registry()
+            data = parse_briefing()
+            data["ack"] = reg.get("briefing_ack")
+            data["generated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            self._send(200, json.dumps(data, ensure_ascii=False), "application/json")
+            return
         if path == "/api/state":
             reg = load_registry()
             state = {
@@ -269,6 +311,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
             with open(REGISTRY, "w", encoding="utf-8") as f:
                 json.dump(reg, f, ensure_ascii=False, indent=2)
             self._send(200, json.dumps({"ok": True, "name": name, "desc": desc}, ensure_ascii=False), "application/json")
+            return
+        if path == "/api/briefing":
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            except Exception:
+                self._send(400, json.dumps({"ok": False, "error": "invalid json"}), "application/json")
+                return
+            action = payload.get("action")
+            message = str(payload.get("message") or "").strip()[:600]
+            if action not in ("read", "note"):
+                self._send(400, json.dumps({"ok": False, "error": "action must be read/note"}), "application/json")
+                return
+            with _WRITE_LOCK:
+                reg = load_registry()
+                ack = {"by": "大虎虎", "action": action, "message": message,
+                       "at": datetime.now().isoformat(timespec="seconds")}
+                reg["briefing_ack"] = ack
+                save_registry(reg)
+            self._send(200, json.dumps({"ok": True, "ack": ack}, ensure_ascii=False), "application/json")
             return
         if path == "/api/report":
             try:

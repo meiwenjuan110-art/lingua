@@ -121,6 +121,11 @@
   .amenity:hover{transform:translateY(-2px)}
   .amenity .a-title{font-size:11px;font-weight:800;color:#3b2a14;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
   .amenity .a-sub{font-size:10px;color:#6b5233;line-height:1.35}
+  .amenity-visitors{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:flex-end;min-height:40px;margin-top:4px}
+  .loiter{display:flex;align-items:center;gap:3px;background:#fff;border:1.5px solid #c9a06a;border-radius:8px;padding:2px 4px;cursor:pointer;animation:walkBob .65s ease-in-out infinite alternate;box-shadow:0 2px 0 rgba(122,78,34,.2)}
+  .loiter .loiter-sprite{line-height:0}
+  .loiter .loiter-sprite .sprite{width:22px;height:28px}
+  .loiter-tag{font-size:8.5px;color:#5b3a12;line-height:1.15;max-width:52px}
   .amenity svg{display:block;margin:0 auto}
   .dispenser{width:54px;height:66px}
   .bubble-water{animation:waterRise 2s ease-in infinite;opacity:.8}
@@ -171,6 +176,25 @@
   .report-card .rc-review{font-size:10.5px;color:#065f46;margin-top:6px}
   .report-card .m-score{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:8px;padding:2px 8px;font-size:11px;margin-left:auto}
   .modal .rc-actions input.rc-input{background:#fff;color:#3b2a14;border:1px solid #d6c3a1;border-radius:7px;padding:5px 8px;font-size:11.5px;flex:1;min-width:150px}
+
+  /* 猫头鹰 → 大虎虎 版本简报递送 */
+  .briefing-desk{margin:0 20px 14px;background:linear-gradient(100deg,#fffbeb,#eff6ff);border:3px solid #d97706;border-radius:14px;padding:10px 14px;box-shadow:0 6px 0 #7a4e22;color:#3b2a14}
+  .briefing-desk .bd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13px}
+  .briefing-desk .bd-flow{font-size:11px;color:#6b5233;font-weight:400}
+  .briefing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}
+  .bd-card{background:#fff;border:1.5px solid #fcd34d;border-radius:9px;padding:7px 9px}
+  .bd-card h4{margin:0 0 4px;font-size:11.5px;color:#b45309}
+  .bd-card .bd-txt{font-size:11px;color:#4b5563;line-height:1.45}
+  .bd-changes{margin-top:8px;background:#fff;border:1.5px solid #bfdbfe;border-radius:9px;padding:7px 9px}
+  .bd-changes h4{margin:0 0 4px;font-size:11.5px;color:#1d4ed8}
+  .bd-item{font-size:11px;color:#4b5563;line-height:1.5;padding:3px 0;border-top:1px dashed #e2e8f0}
+  .bd-item:first-of-type{border-top:0}
+  .bd-actions{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .bd-actions input{flex:1;min-width:160px;border:1px solid #d6c3a1;border-radius:7px;padding:5px 8px;font-size:11.5px;color:#3b2a14;background:#fff}
+  .bd-actions button{border:0;border-radius:7px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;color:#fff}
+  .bd-actions .b-accept{background:#16a34a}.bd-actions .b-note{background:#2563eb}
+  .bd-ack{font-size:11px;color:#065f46;margin-left:auto}
+  .bd-source{font-size:10.5px;color:#1d4ed8;text-decoration:none}
   @media(max-width:860px){.amenities{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -204,7 +228,7 @@
         <div id="bossSprite" style="margin-top:-6px"></div>
       </div>
       <div class="center-lead">
-        <div class="boss-bubble">版本上线 / 版本方案，才来找我汇报！</div>
+        <div class="boss-bubble">版本上线 / 版本方案，才来找我汇报！<div style="font-size:10.5px;font-weight:500;color:#92400e;margin-top:4px">🦉 猫头鹰已递送最新产品版本与变更说明 ↓</div></div>
         <div id="reporters" class="reporters"></div>
       </div>
       <div class="boss-desk">
@@ -216,6 +240,7 @@
         <div id="leadReporters" class="reporters lead-reporters"></div>
       </div>
     </div>
+    <div id="briefingDesk" class="briefing-desk"></div>
     <div id="reportDesk" class="report-desk"></div>
     <div id="floor" class="floor"></div>
     <div class="amenities">
@@ -233,6 +258,7 @@
           <circle class="bubble-water" cx="27" cy="36" r="2" fill="#38bdf8"/>
         </svg>
         <div class="a-sub" style="text-align:center">补水 · 顺便摸会儿鱼</div>
+        <div class="amenity-visitors" data-facility="water"></div>
       </div>
       <div class="amenity" onclick="openDecor('coffee')" title="茶水角 · 点一下看看">
         <div class="a-title"><span>☕ 茶水角</span><span class="a-sub">续命区</span></div>
@@ -248,6 +274,7 @@
           <path d="M40 36 q-2 -3 0 -6 M44 36 q-2 -3 0 -6" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round"/>
         </svg>
         <div class="a-sub" style="text-align:center">咖啡续命 · 需求别加</div>
+        <div class="amenity-visitors" data-facility="coffee"></div>
       </div>
       <div class="amenity" onclick="openDecor('plant')" title="绿植角 · 点一下看看">
         <div class="a-title"><span>🪴 绿植角</span><span class="a-sub">吸只 Bug</span></div>
@@ -269,6 +296,7 @@
             <path d="M12 40 h18 l-2 13 h-14 z" fill="#a16207"/><rect x="10" y="38" width="22" height="4" rx="2" fill="#d97706"/>
           </svg>
         </div>
+        <div class="amenity-visitors" data-facility="plant"></div>
       </div>
       <div class="amenity" onclick="openDecor('wc')" title="洗手间 · 摸鱼圣地">
         <div class="a-title"><span>🚻 洗手间</span><span class="wc-sign">摸鱼通道</span></div>
@@ -281,6 +309,7 @@
           <rect x="12" y="52" width="32" height="3" fill="#64748b"/>
         </svg>
         <div class="a-sub" style="text-align:center">带薪放空 · 限时往返</div>
+        <div class="amenity-visitors" data-facility="wc"></div>
       </div>
       <div class="amenity" onclick="openDecor('notice')" title="摸鱼公告栏">
         <div class="a-title"><span>📋 摸鱼公告栏</span><span class="a-sub" id="fishCount">--</span></div>
@@ -516,6 +545,10 @@ const FISH_QUOTES = [
   "周报写完了，可以喘口气", "看看竞品又更新了啥 👀", "茶水间的饼干是谁拿的 🍪"
 ];
 let FISH_STEP = 0;
+const FACILITIES = ["water", "coffee", "plant", "wc"];
+const FACILITY_ACT = { water:"接水中 🚰", coffee:"续命咖啡 ☕", plant:"浇浇水 🪴", wc:"带薪放空 🚻" };
+const FACILITY_SHORT = { water:"💨 溜去喝水", coffee:"💨 溜去续杯", plant:"💨 溜去看绿植", wc:"💨 溜去放空" };
+let LOITER = {};
 const DECOR_TOASTS = {
   water: ["饮水机：刚补满新水，后端开发-02 已经接了第 3 杯 🚰", "饮水机：咕噜咕噜…摸鱼队伍排到茶水角了 🐟", "饮水机：提示：多喝水，少背锅 💧"],
   coffee: ["茶水角：浓缩咖啡余量充足，续命无压力 ☕", "茶水角：谁又把速溶喝成了意式？😄", "茶水角：咖啡香飘到老板工位了，大虎虎深吸一口 🐯"],
@@ -558,8 +591,8 @@ function render(){
       const rawSt = (a.reporting === true || a.status === "reporting") ? "reporting" : (a.status || "idle");
       const stt = (rawSt === "done" || rawSt === "idle") ? "idle" : rawSt;
       const isFish = stt === "idle";
-      const label = stt === "running" ? "typing…" : stt === "reporting" ? (reportTarget(a) === "boss" ? "→ 大虎虎" : "→ 猫头鹰") : stt === "paused" ? "zzz…" : "摸鱼 🐟";
-      return `<div class="seat ${stt}" onclick="openAgent('${a.id}')" title="${esc(a.name)} · ${esc(a.summary || "")}（点击看日志）">
+      const label = stt === "running" ? "typing…" : stt === "reporting" ? (reportTarget(a) === "boss" ? "→ 大虎虎" : "→ 猫头鹰") : stt === "paused" ? "zzz…" : (LOITER[a.id] ? FACILITY_SHORT[LOITER[a.id].facility] : "摸鱼 🐟");
+      return `<div class="seat ${stt}" data-agent="${a.id}" onclick="openAgent('${a.id}')" title="${esc(a.name)} · ${esc(a.summary || "")}（点击看日志）">
         ${look.acc ? `<span class="acc" title="配饰">${look.acc}</span>` : ""}
         <span class="dotx ${stt}"></span>
         <div class="sprite-wrap" style="filter:hue-rotate(${look.hue}deg)">${sprite(role)}</div>
@@ -643,6 +676,51 @@ async function submitReview(id, action, btn){
   } finally {
     if (btn) btn.disabled = false;
   }
+}
+let BRIEFING = null;
+async function loadBriefing(){
+  try{
+    const r = await fetch("/api/briefing", { cache: "no-store" });
+    if (!r.ok) return;
+    BRIEFING = await r.json();
+    renderBriefing();
+  }catch(e){}
+}
+function renderBriefing(){
+  const el = document.getElementById("briefingDesk");
+  if (!el || !BRIEFING) return;
+  const vs = BRIEFING.versions || [];
+  const vCards = vs.map(v => `<div class="bd-card"><h4>${esc(v.version)} · ${esc(v.status)}</h4><div class="bd-txt">${esc(v.theme)}</div></div>`).join("");
+  const changes = (BRIEFING.changes || []).slice(0, 2).map(c =>
+    `<div class="bd-item"><b>${esc(c.date)} · ${esc(c.version)}</b>：${esc(c.change.length > 320 ? c.change.slice(0, 320) + "…" : c.change)}</div>`
+  ).join("");
+  const ack = BRIEFING.ack;
+  el.innerHTML = `<div class="bd-head">
+      <span>📜 老大猫头鹰 → 老板大虎虎 · 最新产品版本与变更说明</span>
+      <span class="bd-flow">${BRIEFING.plan_version ? "版本规划 " + esc(BRIEFING.plan_version) + " · " + esc(BRIEFING.plan_date) + " · " : ""}<a class="bd-source" href="/docs" target="_blank">查看完整文档库 ›</a></span>
+    </div>
+    <div class="briefing-grid">${vCards}</div>
+    <div class="bd-changes"><h4>📝 最近变更说明（来自《LINGUA 版本规划》§7 变更记录）</h4>${changes || "<div class='bd-txt'>暂无变更记录</div>"}</div>
+    <div class="bd-actions">
+      <input id="bdMsg" placeholder="给猫头鹰的批注或指示（可选）" />
+      <button class="b-accept" onclick="submitBriefing('read')">✅ 已阅并采纳</button>
+      <button class="b-note" onclick="submitBriefing('note')">💬 批注</button>
+      ${ack ? `<span class="bd-ack">大虎虎 ${ack.action === "read" ? "已阅采纳" : "已批注"} · ${esc(String(ack.at || "").slice(5, 16))}${ack.message ? "：" + esc(ack.message) : ""}</span>` : ""}
+    </div>`;
+}
+async function submitBriefing(action){
+  const inp = document.getElementById("bdMsg");
+  const message = (inp ? inp.value : "").trim();
+  try{
+    const r = await fetch("/api/briefing", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, message })
+    });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || ("HTTP " + r.status));
+    openDecor("notice", action === "read" ? "✅ 大虎虎已阅并采纳猫头鹰递送的版本简报" : "💬 批注已回传给猫头鹰");
+    await loadBriefing();
+  }catch(e){ openDecor("notice", "签收失败：" + e.message); }
 }
 function reporterHtml(a, mini){
   return `<div class="reporter${mini ? " mini" : ""}" onclick="openAgent('${a.id}')" title="点击查看 ${esc(a.name)} 的运行日志">
@@ -803,6 +881,38 @@ function rotateFish(){
   if (lq) lq.textContent = "🐟 " + FISH_QUOTES[FISH_STEP % FISH_QUOTES.length];
   updateFishPanel();
 }
+function pickLoiterers(){
+  const now = Date.now();
+  const fish = (STATE.agents || []).filter(a => (a.status === "idle" || a.status === "done") && !isReporting(a));
+  for (const id of Object.keys(LOITER)){
+    const a = fish.find(x => x.id === id);
+    if (!a || LOITER[id].until < now) delete LOITER[id];
+  }
+  const target = fish.length ? Math.min(fish.length, 1 + Math.floor(Math.random() * 3)) : 0;
+  const free = fish.filter(a => !LOITER[a.id]);
+  while (Object.keys(LOITER).length < target && free.length){
+    const a = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+    LOITER[a.id] = { facility: FACILITIES[Math.floor(Math.random() * FACILITIES.length)], until: now + 9000 + Math.random() * 9000 };
+  }
+  renderLoiterers();
+}
+function renderLoiterers(){
+  for (const f of FACILITIES){
+    const box = document.querySelector(`.amenity-visitors[data-facility="${f}"]`);
+    if (!box) continue;
+    const list = Object.keys(LOITER).filter(id => LOITER[id].facility === f)
+      .map(id => (STATE.agents || []).find(a => a.id === id)).filter(Boolean);
+    box.innerHTML = list.map(a => `<div class="loiter" onclick="event.stopPropagation();openAgent('${a.id}')" title="${esc(a.name)} · ${FACILITY_ACT[f]}（点击看日志）">
+      <span class="loiter-sprite">${sprite(a.role)}</span>
+      <span class="loiter-tag">${esc(a.name)}<br>${FACILITY_ACT[f]}</span>
+    </div>`).join("");
+  }
+  document.querySelectorAll(".seat[data-agent]").forEach(el => {
+    const id = el.dataset.agent;
+    const task = el.querySelector(".seat-task");
+    if (task && el.classList.contains("idle")) task.textContent = LOITER[id] ? FACILITY_SHORT[LOITER[id].facility] : "摸鱼 🐟";
+  });
+}
 let decorTimer = null;
 function openDecor(kind, customMsg){
   const list = DECOR_TOASTS[kind] || DECOR_TOASTS.notice;
@@ -818,7 +928,7 @@ function updateClock(){
   if (c) c.textContent = new Date().toLocaleTimeString("zh-CN", { hour:"2-digit", minute:"2-digit", hour12:false });
 }
 updateClock(); setInterval(updateClock, 15000);
-tick(); setInterval(tick, 5000); setInterval(rotateFish, 4000);
+tick().then(pickLoiterers); loadBriefing(); setInterval(tick, 5000); setInterval(rotateFish, 4000); setInterval(pickLoiterers, 4500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 </script>
 <div class="modal-mask" id="modalMask">
