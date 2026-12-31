@@ -27,6 +27,7 @@ from app.routers import audio as audio_router
 from app.routers import auth as auth_router
 from app.routers import batch as batch_router
 from app.routers import contents as contents_router
+from app.routers import digests as digests_router
 from app.routers import journey as journey_router
 from app.routers import review as review_router
 from app.routers import subscriptions as subscriptions_router
@@ -225,6 +226,12 @@ def create_app() -> FastAPI:
             logger.exception("resuming interrupted jobs failed")
         # Warm one-time caches in the background (never blocks startup / health checks).
         threading.Thread(target=_warm_request_caches, name="lingua-warmup", daemon=True).start()
+        try:
+            from app.services import digest_scheduler
+
+            digest_scheduler.start_digest_scheduler()
+        except Exception:
+            logger.exception("starting digest scheduler failed")
         yield
 
     application = FastAPI(
@@ -272,6 +279,7 @@ def create_app() -> FastAPI:
     application.include_router(tutor_router.router, prefix=prefix)
     application.include_router(subscriptions_router.router, prefix=prefix)
     application.include_router(contents_router.router, prefix=prefix)
+    application.include_router(digests_router.router, prefix=prefix)
 
     # Static media (videos, clips, thumbnails, word audio, recordings)
     settings.media_path.mkdir(parents=True, exist_ok=True)

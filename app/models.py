@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from sqlalchemy import (
     JSON,
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -610,5 +611,30 @@ class Content(Base):
     body_hash: Mapped[str] = mapped_column(String(32), nullable=False, default="")
     analysis: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+
+class DailyDigest(Base):
+    """PROP-03 Daily Digest：固定形态「1 片段 + 3 词 + 1 复习卡」站内快照，同日幂等。
+
+    payload 为生成时快照（不随订阅/内容/词库后续变动而改写），零 AI 外呼、零外发通道。
+    """
+
+    __tablename__ = "daily_digests"
+    __table_args__ = (
+        UniqueConstraint("user_id", "digest_date", name="uq_digest_user_date"),
+        Index("ix_digest_user_created", "user_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("ddg_"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    digest_date: Mapped[object] = mapped_column(Date, nullable=False)
+    status: Mapped[str] = mapped_column(String(12), nullable=False, default="ready")  # ready|empty|failed
+    subscription_ids: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    payload: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    feedback: Mapped[str | None] = mapped_column(String(12), nullable=True)  # like|dislike|None
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
