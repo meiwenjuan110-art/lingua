@@ -10,7 +10,7 @@
 4. **音频起播链路**：播放器侧机制已到位（切片播放器池、预取窗口 4 词、并发 3、失败回退 mp4）；「进入逐句精听 → 听到第一句」≈ 2.3–3.3s（Fast 4G，按实测分段推算），其中 **state 接口 0.66–0.74s 服务端 + 448KB 响应**是主因，其次是单句切片体积（m4a 中位 80KB、p90 141KB、约 111kbps，16,640 个文件共 1.45GB）。未缓存词首次点击还会在请求线程内同步走在线 TTS 回退链（超时预算合计 >20s）。
 5. **3 个 quick win（均 ≤ 半天）**：
    - **QW-1 静态资源 gzip/brotli**（`app/main.py` 中间件目前只压 `/api/`）：首屏 CSS+JS 362KB → 约 98KB（gzip -9 实测），首屏总量 789KB → ≈528KB（-33%）；估算 Fast 4G LCP 2.2s→约 1.8s、Slow 4G 4.3s→约 3.2s。
-   - **QW-2 `GET /api/v1/videos` 去掉 N+1**（`app/routers/videos.py:148-156`）：138 → 约 15 条 SQL，121–130ms → 约 25ms。
+   - **QW-2 `GET /api/v1/videos` 去掉 N+1**（`app/routers/videos.py:148-157`）：138 → 约 15 条 SQL，121–130ms → 约 25ms。
    - **QW-3 句子注释进程内 LRU 缓存**（`app/services/collocations.py:265`、`app/services/sentence_view.py:86-109`）：`GET /videos/{id}` 858ms → 约 120ms、`GET /journey/{id}` 657ms → 约 100ms；逐句精听每次作答后的状态刷新（也就是「下一句多久能开始播」）直接省 0.7s+。
    - 次快赢（半天级）：versioned 静态资源加 `immutable` 长缓存；首页 `difficulty.json` 去 `no-store` 且不阻塞首渲染；首页封面图 WebP/多尺寸。
 
@@ -148,7 +148,7 @@
 | `GET /api/v1/meta` | — | 15.4ms | 0 | 3,796B | |
 | `GET /api/v1/contents/meta` / `/contents` | 新模块 | 2.2 / 6.7ms | — | 656 / 186B | 生产容器尚未加载（404） |
 
-- gzip 生效范围：仅 `/api/`（`_ApiGZipMiddleware`，`app/main.py:45-56,220`）。实测压缩比约 10×：videos 116,899→12,162；home/summary 27,908→4,477；stats 27,664→4,224；wordbook 293,874→53,944；video 详情 448,429→89,255；demo 详情 121,034→22,170。
+- gzip 生效范围：仅 `/api/`（`_ApiGZipMiddleware`，`app/main.py:45-56,229`）。实测压缩比约 10×：videos 116,899→12,162；home/summary 27,908→4,477；stats 27,664→4,224；wordbook 293,874→53,944；video 详情 448,429→89,255；demo 详情 121,034→22,170。
 - API 响应无 `Cache-Control` / `ETag`（`/stats`、`/home/summary` 每次全量重算）。
 
 ### 3.4 热点剖析（cProfile，每端点 5 次累计；profiler 放大 3–4×，看占比）
@@ -156,7 +156,7 @@
 | 端点 | 累计 | 主要函数（cumtime） | 解读 |
 | --- | ---: | --- | --- |
 | `GET /videos/v_de56c0bf6c1b` | 16.90s | `get_video` 16.90s → `sentence_view.build_sentence_payloads` **15.91s（94%）** → `collocations.sentence_annotations` 15.41s（1,725 次=345 句/次）；`collocations._tokens` 12.30s（63,745 次）；`_find_phrase_occurrences` 11.96s（30,930 次）；`_token_info` 9.67s；`lexicon.lemmatize` 6.68s | 注释是**确定性**结果（句子文本 + 词/短语表 + 词典），却在每次请求重算；`_find_phrase_occurrences` 对每个存储短语在每句里重新分词比较 → 与句数×短语数乘积成正比 |
-| `GET /journey/{id}`（stage=video） | 同一条路径 | `journey.py:476-490` 在 `serialize_state` 中调用 `build_sentence_payloads`（仅 `stage=="video"` 时） | 每次状态刷新（提交答案、轮询、换设备）都重算 179–345 句注释 |
+| `GET /journey/{id}`（stage=video） | 同一条路径 | `journey.py:477-491` 在 `serialize_state` 中调用 `build_sentence_payloads`（仅 `stage=="video"` 时） | 每次状态刷新（提交答案、轮询、换设备）都重算 179–345 句注释 |
 | `GET /videos` | 1.40s（0.26s/次） | `list_videos` 1.29s；Python 内排序 + 123 次逐视频查询 | 瓶颈是 SQL 次数（138 条），不是 Python |
 | `GET /wordbook` | 1.29s（0.23s/次） | `entry_to_dict` 0.99s → `audio.serialize_audio` 0.93s（361 次/请求，每个词条 US+UK）；`_lookup_cached → _index_get → _load_index` 0.295s；`_file_ready` 0.339s | 每条词条都做 2 次文件探测 + 索引读取；`_load_index` 有 mtime 缓存但仍每项加锁+stat |
 | `GET /home/summary` | 0.27s（0.042s/次） | `srs.short_plan` 0.185s → `get_or_create_daily_plan` 0.185s（其中 `commit` 0.063s） | 读接口触发写事务（`daily_plans` upsert） |
@@ -172,13 +172,13 @@
 | `GET /favicon.svg` | 200, 316B | `no-cache, must-revalidate` | 可忽略 |
 | `/media/**`（seed/公开） | 200/206 | `cache-control: public, max-age=86400`，`accept-ranges: bytes` | 句子 m4a 161,708B（12.3s 句）Range TTFB 16–22ms；切片 mp4 306,509B；视频 4.15MB Range 正常 |
 | `/api/v1/audio/word` | 200 | `cache-control: public, max-age=86400`，`audio/mpeg` | 6,872 / 11,232B，TTFB 12–14ms |
-| `GET /` 的资产指纹计算 | — | `_compute_assets_version` 对 `web/assets/**` 全量 SHA-256，1s 节流（`app/main.py:109-130,255-263`） | 缓存过期后的首个 `/` 12ms vs 命中 2ms；当前可忽略，资产继续变多会线性增长 |
+| `GET /` 的资产指纹计算 | — | `_compute_assets_version` 对 `web/assets/**` 全量 SHA-256，1s 节流（`app/main.py:118-139,266-272`） | 缓存过期后的首个 `/` 12ms vs 命中 2ms；当前可忽略，资产继续变多会线性增长 |
 
 ### 3.6 音频起播链路（现状 + 实测）
 
 **链路（逐句精听 / 听词认词）**
 
-1. 进入 `#/journey/{sid}` → `GET /api/v1/journey/{sid}`（**服务端 657–744ms**，448KB raw / 96KB gz；`app/services/journey.py:476-490` → `sentence_view.build_sentence_payloads`）→ 前端拿到 `sentences[].clip_audio_url` 才开始音频预取。课程页同理：`GET /videos/{id}`（858ms，345 句）× 渲染 345 张 `.sentence-card`（`pages-video.js:537`）。
+1. 进入 `#/journey/{sid}` → `GET /api/v1/journey/{sid}`（**服务端 657–744ms**，448KB raw / 96KB gz；`app/services/journey.py:477-491` → `sentence_view.build_sentence_payloads`）→ 前端拿到 `sentences[].clip_audio_url` 才开始音频预取。课程页同理：`GET /videos/{id}`（858ms，345 句）× 渲染 345 张 `.sentence-card`（`pages-video.js:537`）。
 2. 预取：`prefetchListeningAudio` → 窗口 = 当前词 + 后 3 个词（`AUDIO_PREFETCH_AHEAD = 4`），并发 3（`PREFETCH_CONCURRENCY = 3`），每个词先整句 m4a 再单词 mp3（`web/assets/js/pages-journey.js:574-576, 627-660, 705-745`）；已下载 URL 去重、失败 TTL 60s、离开听词环节取消在飞请求释放带宽。
 3. 播放：整句走单个常驻 `<audio>` 元素 `playClipAudio`（`ui.js:499-596`），m4a 失败回退 mp4 切片；单词点击 → `/words/quick`（18–48ms）→ 词卡 → `/api/v1/audio/word?text=…&accent=us`（已缓存 12–14ms，6.9–11.2KB）。
 4. 视频课页：切片播放器池 `getClipAudio`（`pages-video.js:783-860`），播放时预取下一句，池只保留相邻 ±1 句。
@@ -192,7 +192,7 @@
 | 第一句实际可播估算（Fast 4G 冷） | state 0.66–0.74s + 渲染/排队 + 首片 175–184KB 下载 0.34s + 解码 ⇒ **≈2.3–3.3s**（目标 <1s） |
 | 单词语音（已缓存） | TTFB 12–14ms，6.9–11.2KB；Range 支持 |
 | 句子切片 m4a 体积 | 全库 16,640 个共 1.45GB，平均 84.9KB；抽样 800 句：p50 **80.3KB**、p75 110.2KB、p90 **141.1KB**、p99 174.9KB、最大 566KB；码率 p10 104.6 / p50 **111.2** / p90 135.8 kbps；句长中位 4.8s、p90 9.5s |
-| 未缓存词首次点击 | `word_audio_file`（`app/services/audio.py:618-671`）在请求线程内同步按序尝试：edge-tts（`edge_tts_timeout_seconds=10`）→ Merriam-Webster（6s）→ Youdao（8s）→ DictionaryAPI（4s）→ 本地 `say`；词卡详情 `serialize_audio(..., ensure=True)`（`app/routers/words.py:293`）也会同步确保音频。命中的缓存词不受影响，但冷词可能拖到数秒至十几秒（代码推导，未实际触发外呼） |
+| 未缓存词首次点击 | `word_audio_file`（`app/services/audio.py:618-671`）在请求线程内同步按序尝试：edge-tts（`edge_tts_timeout_seconds=10`）→ Merriam-Webster（6s）→ Youdao（8s）→ DictionaryAPI（4s）→ 本地 `say`；词卡详情 `serialize_audio(..., ensure=True)`（`app/routers/words.py:291`）也会同步确保音频。命中的缓存词不受影响，但冷词可能拖到数秒至十几秒（代码推导，未实际触发外呼） |
 
 **判断**：前端预取/播放器机制已经比较完善；**起播慢的主因是 state 接口（CPU 重算）与切片体积**，不是播放器或服务端 I/O。
 
@@ -202,21 +202,21 @@
 
 | 编号 | 问题 | 证据 | 预期收益 | 成本 | 建议板块 | 并行/串行 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **P-01** | 静态资源（CSS/JS/JSON/SVG）完全未压缩 | `app/main.py:45-56,220` 仅压 `/api/`；`styles.css` 171,266B 无 `content-encoding`；首屏 JS 190,612B | 首屏 -260KB（789→≈528KB，-33%）；CSS 171→35KB、首屏 JS 190→约 60KB；估算 Fast 4G LCP -0.4s、Slow 4G -1.0s；懒加载块（journey 99→29KB 等）同步受益 | 0.5h | 后端开发工程师 | 并行组 A（`main.py`） |
-| **P-02** | versioned 静态资源仍 `no-cache, must-revalidate` | `app/main.py:59-65,276-280`；重载时 8 个资源各 304/1 RTT | 重复访问 0 个条件请求（省 1–2 RTT，约 0.1–0.3s）；也是让 CDN/Cloudflare 能长缓存静态资源的前提 | 0.5h | 后端开发工程师 | 并行组 A（与 P-01 同文件，串行一次改完） |
-| **P-03** | `GET /api/v1/videos` 逐视频 N+1 | `app/routers/videos.py:148-156`；138 条 SQL/次，其中 123 条 `journey_sessions` | 138→约 15 条，121–130ms→约 25ms；首页三并行请求中最慢者被拉平 | 1–2h | 后端开发工程师 | 并行组 A（`videos.py`） |
-| **P-04** | 课程页/逐句精听状态每次请求重算句子注释（热点 #1） | `app/services/sentence_view.py:86-109`、`app/services/collocations.py:265+`、`app/services/journey.py:476-490`；`get_video` 777–1003ms、`journey/{id}` 854–923ms，cProfile 94% 在 `build_sentence_payloads` | 两个接口降到 ≤150ms：课程页就绪 5.56s→约 4.7s（Fast 4G）、逐句精听页就绪 2.0–3.0s→约 1.4–2.2s（首音 -0.7s+）、作答后的下一次刷新同样 -0.7s；单 worker 服务端 CPU 省约 70% | 0.5–1 天 | 后端开发工程师（核心） | 并行组 B（`collocations.py` / `sentence_view.py`） |
+| **P-01** | 静态资源（CSS/JS/JSON/SVG）完全未压缩 | `app/main.py:45-56,229` 仅压 `/api/`；`styles.css` 171,266B 无 `content-encoding`；首屏 JS 190,612B | 首屏 -260KB（789→≈528KB，-33%）；CSS 171→35KB、首屏 JS 190→约 60KB；估算 Fast 4G LCP -0.4s、Slow 4G -1.0s；懒加载块（journey 99→29KB 等）同步受益 | 0.5h | 后端开发工程师 | 并行组 A（`main.py`） |
+| **P-02** | versioned 静态资源仍 `no-cache, must-revalidate` | `app/main.py:59-65,286-289`；重载时 8 个资源各 304/1 RTT | 重复访问 0 个条件请求（省 1–2 RTT，约 0.1–0.3s）；也是让 CDN/Cloudflare 能长缓存静态资源的前提 | 0.5h | 后端开发工程师 | 并行组 A（与 P-01 同文件，串行一次改完） |
+| **P-03** | `GET /api/v1/videos` 逐视频 N+1 | `app/routers/videos.py:148-157`；138 条 SQL/次，其中 123 条 `journey_sessions` | 138→约 15 条，121–130ms→约 25ms；首页三并行请求中最慢者被拉平 | 1–2h | 后端开发工程师 | 并行组 A（`videos.py`） |
+| **P-04** | 课程页/逐句精听状态每次请求重算句子注释（热点 #1） | `app/services/sentence_view.py:86-109`、`app/services/collocations.py:265+`、`app/services/journey.py:477-491`；`get_video` 777–1003ms、`journey/{id}` 854–923ms，cProfile 94% 在 `build_sentence_payloads` | 两个接口降到 ≤150ms：课程页就绪 5.56s→约 4.7s（Fast 4G）、逐句精听页就绪 2.0–3.0s→约 1.4–2.2s（首音 -0.7s+）、作答后的下一次刷新同样 -0.7s；单 worker 服务端 CPU 省约 70% | 0.5–1 天 | 后端开发工程师（核心） | 并行组 B（`collocations.py` / `sentence_view.py`） |
 | **P-05** | 首页封面图过重 | 首屏 9 张 401.5KB（单张 15.5–62.0KB）；全库 123 张共 6.61MB、中位 49.8KB | 首屏图片 ≤150KB（-250KB，占总传输 -32%）；Fast 4G LCP 约 -0.2~-0.4s；弱网更明显 | 2–3h 脚本 + 0.5h 前端 | 后端/代码管理（生成 WebP 多尺寸）+ 前端（`srcset`/`sizes`/`decoding=async`） | 并行组 C |
 | **P-06** | 首页数据整形与重复请求 | `pages-library.js:16-24`（`difficulty.json` `no-store`+时间戳）、`:43-52`（`await` 完 `/videos`、`/stats`、`/home/summary`、`difficulty.json` 才首渲染）；`app.js:256` 每次路由切换都 `refreshStats()` → `/stats`（21–28ms、8 SQL、27.7KB） | 首页少 1 个阻塞请求/-21KB（服务端可把难度并入 `/videos` 响应或改成带版本 URL）；切页省 1 次 `/stats`；首页就绪 -0.1~-0.2s | 2–3h | 前端 + 后端 | 并行组 C/D |
 | **P-07** | 单个 171KB CSS 阻塞渲染、无分层 | `web/index.html:9`；`styles.css` 1,875 规则 / 39 `@media` | gzip 后 35KB；拆 critical（首屏壳）+ 按页懒加载后，首屏 CSS raw 可降到 ≤60KB（对齐「首屏增量 ≤ 30KB/次」约束） | 0.5–1 天 | 前端工程师 | 串行热点（`styles.css` + `index.html`；排在 #37 体验修复批次之后，单一写入者） |
 | **P-08** | 首屏 JS 闭包过大 | `app.js:2-4,21-22`：静态 import `ui.js` 38K + `pages-library.js` 86K + `pages-auth.js` 15K + `word-card.js`/`word-detail.js` 30K = 188.5KB | 拆出 `pages-home.js`；`upload/batch/sources` 懒加载；`word-card/word-detail/pages-auth(注册)` 改动态 import → 首屏 JS 约 -70KB raw（-18KB gz） | 0.5 天 | 前端工程师 | 串行热点（`app.js` + `index.html`） |
 | **P-09** | 句子切片音频码率偏高（约 111kbps AAC-LC） | p50 80KB / p90 141KB；16,640 个共 1.45GB；`pages-journey.js:574-576` 预取窗口 4 词 | 转 48–64kbps（HE-AAC 或 Opus，按兼容性选型）→ p50 约 40KB / p90 约 70KB；慢 4G 单句 0.7→0.35s；预取 4 词流量减半；磁盘省约 0.7GB | 2h 脚本 + 后台批处理 + 兼容性验证（iOS Safari/微信 WebView 对 m4a HE-AAC 可、Opus 需回退） | 后端/代码管理 | 并行组 E（离线批处理，不动在线代码） |
-| **P-10** | 未缓存词在请求内同步外呼 TTS/词典 | `app/services/audio.py:618-671`（超时预算 edge 10s + MW 6s + Youdao 8s + DictAPI 4s + 本地 say）、`app/routers/words.py:293` `ensure=True` | 消除偶发 3–20s 词卡/音频请求长尾；请求内总预算 ≤1s，生成转后台 + 前端 1s 后重试 | 2–3h | 后端开发工程师 | 并行组 B（`audio.py` / `words.py`） |
-| **P-11** | `/wordbook` 默认全量返回、搜索无分页 | `app/routers/wordbook.py:44-47`（`limit` 默认 0）；`pages-wordbook.js:112-126` 搜索/筛选请求不带 `limit`；86–119ms / 294KB raw | 默认或搜索默认 `limit=30`（30ms / 38KB）；搜索改服务端分页 | 1–1.5h | 前端 + 后端 | 并行组 D |
+| **P-10** | 未缓存词在请求内同步外呼 TTS/词典 | `app/services/audio.py:618-671`（超时预算 edge 10s + MW 6s + Youdao 8s + DictAPI 4s + 本地 say）、`app/routers/words.py:291` `ensure=True` | 消除偶发 3–20s 词卡/音频请求长尾；请求内总预算 ≤1s，生成转后台 + 前端 1s 后重试 | 2–3h | 后端开发工程师 | 并行组 B（`audio.py` / `words.py`） |
+| **P-11** | `/wordbook` 默认全量返回、搜索无分页 | `app/routers/wordbook.py:42`（`limit` 默认 0）；`pages-wordbook.js:112-126` 搜索/筛选请求不带 `limit`；86–119ms / 294KB raw | 默认或搜索默认 `limit=30`（30ms / 38KB）；搜索改服务端分页 | 1–1.5h | 前端 + 后端 | 并行组 D |
 | **P-12** | `/words/detail` 例句检索对 16,640 句做 `LIKE '%term%'` 扫表 | `app/routers/words.py:260-278`；DB 16–73ms/次（`abandon` 72.5ms） | 降到 ≤30ms：建 FTS5 虚表或「词 → 句 idx」倒排表；或缓存结果 | 3–4h（含迁移，需方案评审） | 后端开发工程师 | 后续（Phase 3） |
-| **P-13** | 读接口触发写库 / `/stats` 隐藏 N+1 | `videos.py:292-295`（每次 `GET /videos/{id}` 写 `video_opened` 事件 + commit）；`analytics.py:259` → `srs.py:525-540`（`daily_plan` upsert + commit）；`wordbook.py:57-62`（`ensure_state_for_entries` + commit）；`system.py:174-176`（对每个 completed 会话 `db.get(Video)`） | 去掉读路径写放大（SQLite `DELETE` 日志模式下写事务会阻塞其他写），`/stats` 改聚合 SQL；事件改批量/异步 | 2–3h | 后端开发工程师 | 后续（Phase 3） |
+| **P-13** | 读接口触发写库 / `/stats` 隐藏 N+1 | `videos.py:292-295`（每次 `GET /videos/{id}` 写 `video_opened` 事件 + commit）；`analytics.py:259` → `srs.py:525-560`（`daily_plan` upsert + commit）；`wordbook.py:56-59`（`ensure_state_for_entries` + commit）；`system.py:174-176`（对每个 completed 会话 `db.get(Video)`） | 去掉读路径写放大（SQLite `DELETE` 日志模式下写事务会阻塞其他写），`/stats` 改聚合 SQL；事件改批量/异步 | 2–3h | 后端开发工程师 | 后续（Phase 3） |
 | **P-14** | 公网链路（Cloudflare 隧道，TTFB 1.5–3.3s、丢包 25%） | PM 文档《产品需求与迭代优先级清单》PM-P1-7；`cloudflared-lingua` 容器在跑 | 国内直连/备案域名；静态资源用 versioned URL + immutable（P-02）吃边缘缓存，HTML/API 走动态 | 另立项 | 代码管理进程 + 后端 | 不在本轮（已有 PM-P1-7） |
-| **P-15** | `/` 每次（指纹缓存过期后）重算全量资源 SHA-256 | `app/main.py:109-130,255-263`；过期后首个 `/` 12ms vs 命中 2ms | 资产继续变多时保持 `/` 的 TTFB；改为 `(mtime,size)` 指纹或进程内监听变更 | 1h | 后端开发工程师 | 顺手，与 P-01/P-02 同文件 |
+| **P-15** | `/` 每次（指纹缓存过期后）重算全量资源 SHA-256 | `app/main.py:118-139,266-272`；过期后首个 `/` 12ms vs 命中 2ms | 资产继续变多时保持 `/` 的 TTFB；改为 `(mtime,size)` 指纹或进程内监听变更 | 1h | 后端开发工程师 | 顺手，与 P-01/P-02 同文件 |
 
 ---
 
@@ -224,8 +224,8 @@
 
 | QW | 改动点 | 做法 | 预期收益 | 验证方式 |
 | --- | --- | --- | --- | --- |
-| **QW-1 静态资源 gzip/brotli** | `app/main.py:45-56,220` | 把 `_ApiGZipMiddleware` 扩展为同时压缩 `/assets/` 下 `text/css`、`application/javascript`/`text/javascript`、`application/json`、`image/svg+xml`（≥1KB）；或改写为纯 ASGI 包装按 `Accept-Encoding` 选 br/gzip（level 5–6）。媒体（`/media/`）与 Range 响应保持不压 | 首屏 789→≈528KB（CSS 171→35KB、首屏 JS 190→约 60KB、`difficulty.json` 21→3.4KB）；估算 Fast 4G LCP 2.2→约 1.8s、Slow 4G 4.3→约 3.2s；懒加载块同样受益 | `wire_probe.py` 看首屏各资源 transfer / `content-encoding`；`perf_cdp.mjs` 看 LCP 与总传输；确认 `/media` Range 的 206 不被压缩 |
-| **QW-2 消除 `/api/v1/videos` 的 N+1** | `app/routers/videos.py:148-156` | 把循环里的 `db.query(JourneySession)...first()` 换成一次分组查询：`SELECT video_id, MAX(updated_at)`（限定 `user_id` 且 `video_id IN (当前页 ids)`）再按 video_id 取对应 `status`，Python 侧映射 `last_session` | SQL 138→约 15 条；耗时 121–130ms→约 25ms；首页三大并行接口里最慢的一块被拉平 | `query_probe.py`：`/api/v1/videos` 的 `queries_per_request` 与 `median_ms`；补 pytest 断言 `last_session.status` 与原实现一致（含无会话/已完成场景） |
+| **QW-1 静态资源 gzip/brotli** | `app/main.py:45-56,229` | 把 `_ApiGZipMiddleware` 扩展为同时压缩 `/assets/` 下 `text/css`、`application/javascript`/`text/javascript`、`application/json`、`image/svg+xml`（≥1KB）；或改写为纯 ASGI 包装按 `Accept-Encoding` 选 br/gzip（level 5–6）。媒体（`/media/`）与 Range 响应保持不压 | 首屏 789→≈528KB（CSS 171→35KB、首屏 JS 190→约 60KB、`difficulty.json` 21→3.4KB）；估算 Fast 4G LCP 2.2→约 1.8s、Slow 4G 4.3→约 3.2s；懒加载块同样受益 | `wire_probe.py` 看首屏各资源 transfer / `content-encoding`；`perf_cdp.mjs` 看 LCP 与总传输；确认 `/media` Range 的 206 不被压缩 |
+| **QW-2 消除 `/api/v1/videos` 的 N+1** | `app/routers/videos.py:148-157` | 把循环里的 `db.query(JourneySession)...first()` 换成一次分组查询：`SELECT video_id, MAX(updated_at)`（限定 `user_id` 且 `video_id IN (当前页 ids)`）再按 video_id 取对应 `status`，Python 侧映射 `last_session` | SQL 138→约 15 条；耗时 121–130ms→约 25ms；首页三大并行接口里最慢的一块被拉平 | `query_probe.py`：`/api/v1/videos` 的 `queries_per_request` 与 `median_ms`；补 pytest 断言 `last_session.status` 与原实现一致（含无会话/已完成场景） |
 | **QW-3 句子注释 LRU 缓存** | `app/services/collocations.py:265`（新增缓存层）+ `app/services/sentence_view.py:86-109` | `sentence_annotations` 的输入（`text_en`、`text_zh`、词表签名 `[(term, ipa, level, cet_tags…)]`、短语签名、词典版本）完全决定输出；用 `functools.lru_cache(maxsize=1024)` 包装（参数转 tuple），缓存键含词/短语签名，字幕编辑或词表重算后键自然变化即失效；`serialize_audio` 对短语的部分可保留（本身是查索引） | `GET /videos/{id}` 858ms→约 120ms、`GET /journey/{id}` 657ms→约 100ms；课程页就绪 -0.7~0.9s；逐句精听每次作答后的状态刷新 -0.7s+；服务端 CPU 大幅下降 | `perf_probe.py` / `query_probe.py` 前后对比两接口 `median_ms`；加一条单测：同输入二次调用命中缓存且结果与未缓存一致；关注内存上限（1024 条 × 每条约 1–2KB） |
 
 **次快赢（半天级，建议紧随 QW 之后）**：① versioned 静态资源响应改 `public, max-age=31536000, immutable`（仅当 `version == 当前指纹`，非版本化 `/assets/...` 保持 `no-cache`）；② `pages-library.js`：`difficulty.json` 改带版本 URL/ETag 缓存，且不要 `await` 阻塞首渲染（先渲染骨架/课程卡，难度徽标后补）；③ 首页封面图批量转 WebP（宽 480px 两档即可）+ 前端 `srcset`；④ `/` 的 `Cache-Control: no-store` 可保留，但 asset 指纹计算改为 `mtime+size`（P-15）。

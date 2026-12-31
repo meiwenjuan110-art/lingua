@@ -26,8 +26,40 @@ const crumbEl = document.getElementById("crumb");
 const cleanups = [];
 let shellStats = null;
 let shellUser = null;
+let shellReview = null; // F-06：今日复习统一口径 { total, hasTasks }（today_total / has_tasks，旧后端由前端兜底）
 let routeSeq = 0; // 路由代次：过期路由的延迟 loading 提示不再出现
 let authRestoring = false;
+
+// 今日复习数字：首页 Hero、侧栏、底栏角标统一走这一处（0 或空时不显示数字）
+function normalizeReview(total, hasTasks) {
+  const num = Number(total);
+  const n = Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+  const has = hasTasks != null ? !!hasTasks : n > 0;
+  return { total: n, hasTasks: has };
+}
+function reviewFromSummary(home) {
+  const tr = home && home.today_review;
+  if (!tr) return null;
+  const due = Number(tr.due_total || 0) || 0;
+  const rec = Number(tr.recommended_new_count || 0) || 0;
+  // 兼容旧后端（无 today_total / has_tasks）：按同一口径在前端兜底
+  const total = tr.today_total != null ? tr.today_total : due + rec;
+  const has = tr.has_tasks != null ? !!tr.has_tasks : !!(tr.has_due || Number(total) > 0);
+  return normalizeReview(total, has);
+}
+function paintReviewBadge() {
+  const show = !!(shellReview && shellReview.hasTasks && shellReview.total > 0);
+  const text = show ? (shellReview.total > 99 ? "99+" : String(shellReview.total)) : "0";
+  const label = show ? `今日复习 ${shellReview.total} 个任务` : "今日复习";
+  ["navReviewCount", "mobileReviewCount"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = !show;
+    const link = el.closest("a");
+    if (link) link.setAttribute("aria-label", label);
+  });
+}
 
 function applyUser() {
   const nameEl = document.getElementById("sideUserName");
@@ -53,6 +85,27 @@ const appCtx = {
   getUser() { return shellUser; },
   setUser(user) { shellUser = user || null; applyUser(); },
   getStats() { return shellStats; },
+  // F-06：首页算出今日复习口径后回写外壳角标（侧栏 + 底栏），保证 Hero / 侧栏 / 底栏三处一致
+  setReviewBadge(total, hasTasks) {
+    shellReview = normalizeReview(total, hasTasks);
+    paintReviewBadge();
+  },
+  // 复用在飞的 /home/summary 请求：首页渲染与外壳角标共用一次请求
+  _homePromise: null,
+  refreshHomeSummary() {
+    if (!shellUser) return Promise.resolve(null);
+    if (appCtx._homePromise) return appCtx._homePromise;
+    const run = get("/home/summary")
+      .catch(() => null)
+      .then((home) => {
+        const rv = reviewFromSummary(home);
+        if (rv) { shellReview = rv; paintReviewBadge(); }
+        return home;
+      })
+      .finally(() => { appCtx._homePromise = null; });
+    appCtx._homePromise = run;
+    return run;
+  },
   // 复用在飞的 /stats 请求：路由守卫 + 页面同时调用时只发一次。
   _statsPromise: null,
   async logout() {
@@ -60,6 +113,7 @@ const appCtx = {
     setToken("");
     shellUser = null;
     shellStats = null;
+    shellReview = null;
     applyUser();
     closeModal();
     if (location.hash === "#/login") handleRoute(); else location.hash = "#/login";
@@ -69,7 +123,10 @@ const appCtx = {
     if (appCtx._statsPromise) return appCtx._statsPromise;
     const run = (async () => {
       try {
-        shellStats = await get("/stats");
+        const statsPromise = get("/stats");
+        // 直接落在非首页路由时，补拉一次 /home/summary 以拿到今日复习口径（每个会话只补一次；首页会自行刷新）
+        if (shellReview === null) appCtx.refreshHomeSummary();
+        shellStats = await statsPromise;
         updateShell();
         return shellStats;
       } catch (e) {
@@ -113,8 +170,8 @@ function updateShell() {
   if (!shellStats || !shellUser) return;
   const count = document.getElementById("navWordCount");
   if (count) count.textContent = String(shellStats.wordbook?.total ?? 0);
-  const reviewCount = document.getElementById("navReviewCount");
-  if (reviewCount) reviewCount.textContent = String(shellStats.wordbook?.due ?? 0);
+  // 今日复习角标不再取 wordbook.due（口径与 Hero 不一致，F-06）：统一由 shellReview 绘制
+  paintReviewBadge();
   const tip = document.getElementById("sideTipText");
   if (tip) {
     const active = shellStats.continue_session;
@@ -157,15 +214,27 @@ function setActiveNav(name) {
 const MORE_NAV_KEYS = new Set(["series", "tutor", "memos", "batch", "sources", "read"]);
 const moreRoot = document.getElementById("mobileMore");
 const moreBtn = document.getElementById("mobileMoreBtn");
+// F-07：抽屉打开时给背景（主界面 + 底栏）加 inert，焦点只能在抽屉内
+const MORE_INERT_TARGETS = [".app", ".mobile-bottom"];
+function setMoreInert(on) {
+  MORE_INERT_TARGETS.forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    if (on) el.setAttribute("inert", "");
+    else el.removeAttribute("inert");
+  });
+}
 function setMoreOpen(open) {
   if (!moreRoot || !moreBtn) return;
+  if (open === !moreRoot.hidden) return; // 状态未变时不重复处理（避免路由切换时抢焦点）
   moreRoot.hidden = !open;
   moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
   document.body.classList.toggle("more-open", open);
+  setMoreInert(open);
   if (open) {
-    const first = moreRoot.querySelector(".more-grid a");
+    const first = moreRoot.querySelector(".more-grid a") || moreRoot.querySelector(".more-sheet");
     if (first) first.focus({ preventScroll: true });
-  } else if (moreRoot.contains(document.activeElement)) {
+  } else if (moreRoot.contains(document.activeElement) || document.activeElement === document.body) {
     moreBtn.focus({ preventScroll: true });
   }
 }
@@ -305,6 +374,7 @@ async function handleRoute() {
 window.addEventListener("lingua:unauthorized", () => {
   shellUser = null;
   shellStats = null;
+  shellReview = null;
   applyUser();
   if (!location.hash.startsWith("#/login") && !location.hash.startsWith("#/register")) {
     setAuthMode(true);
@@ -321,8 +391,23 @@ moreBtn?.addEventListener("click", () => setMoreOpen(moreRoot.hidden));
 moreRoot?.addEventListener("click", (e) => {
   if (e.target.closest("[data-more-close]") || e.target.closest(".more-grid a")) setMoreOpen(false);
 });
+function moreFocusables() {
+  if (!moreRoot) return [];
+  return Array.from(moreRoot.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.getClientRects().length > 0);
+}
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && moreRoot && !moreRoot.hidden) setMoreOpen(false);
+  if (!moreRoot || moreRoot.hidden) return;
+  if (e.key === "Escape") { e.preventDefault(); setMoreOpen(false); return; }
+  if (e.key !== "Tab") return;
+  // F-07：焦点陷阱——Tab / Shift+Tab 只在「更多」抽屉内循环，不再跳到背景页面
+  const list = moreFocusables();
+  if (!list.length) { e.preventDefault(); return; }
+  const first = list[0];
+  const last = list[list.length - 1];
+  const active = document.activeElement;
+  if (!moreRoot.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+  if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
 });
 
 hydrateIcons(document);

@@ -83,12 +83,15 @@ def build_sentence_payloads(
         for p in phrases
     ]
 
+    # Signature of the word/phrase lists is identical for every sentence of this video: compute it
+    # once so the per-sentence lookup is a plain LRU hit instead of re-hashing the full vocabulary.
+    words_sig, phrases_sig = collocations.annotation_inputs_signature(words_ann, phrases_ann)
     payloads: list[dict] = []
     for s in sentences:
         sd = sentence_to_dict(s, terms_by_sentence.get(s.idx, []))
         try:
-            sd["annotations"] = collocations.sentence_annotations(
-                s.text_en, s.text_zh or "", words_ann, phrases_ann, lexicon
+            sd["annotations"] = collocations.sentence_annotations_from_signature(
+                s.text_en, s.text_zh or "", words_sig, phrases_sig, lexicon
             )
         except Exception:
             sd["annotations"] = {"phrases": [], "hard_words": []}

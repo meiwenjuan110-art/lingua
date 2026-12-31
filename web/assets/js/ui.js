@@ -278,32 +278,61 @@ export function toast(message, kind = "ok", ms = 2600) {
 
 /* ---------------- modal ---------------- */
 let modalRoot = null;
-let modalEscHandler = null;
+let modalKeyHandler = null;
+let modalOpener = null; // 打开弹窗前的焦点元素，关闭时还原（F-05）
+const MODAL_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function modalFocusables(panel) {
+  if (!panel) return [];
+  return Array.from(panel.querySelectorAll(MODAL_FOCUSABLE)).filter((el) => el.getClientRects().length > 0 && !el.hasAttribute("disabled"));
+}
 export function openModal(html, { onMount, width = "" } = {}) {
   closeModal();
+  const opener = document.activeElement && document.activeElement !== document.body && typeof document.activeElement.focus === "function" ? document.activeElement : null;
   if (!modalRoot) {
     modalRoot = document.createElement("div");
     modalRoot.id = "modalRoot";
     document.body.appendChild(modalRoot);
   }
-  modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal-panel" role="dialog" aria-modal="true" ${width ? `style="width:${width}"` : ""}>${html}</div></div>`;
+  modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal-panel" role="dialog" aria-modal="true" tabindex="-1" ${width ? `style="width:${width}"` : ""}>${html}</div></div>`;
   const backdrop = modalRoot.firstElementChild;
   const panel = backdrop.querySelector(".modal-panel");
   const close = () => closeModal();
+  modalOpener = opener;
   requestAnimationFrame(() => backdrop.classList.add("open"));
   document.body.style.overflow = "hidden";
-  backdrop.addEventListener("mousedown", (e) => { if (e.target === backdrop) close(); });
-  modalEscHandler = (e) => { if (e.key === "Escape") close(); };
-  document.addEventListener("keydown", modalEscHandler);
+  // preventDefault：避免点遮罩时浏览器把焦点挪到 body，关闭后仍能还给触发元素（F-05）
+  backdrop.addEventListener("mousedown", (e) => { if (e.target === backdrop) { e.preventDefault(); close(); } });
+  // F-05：Esc 关闭 + Tab 焦点陷阱（只在弹窗内循环；背景不可达）
+  modalKeyHandler = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); return; }
+    if (e.key !== "Tab") return;
+    const list = modalFocusables(panel);
+    if (!list.length) { e.preventDefault(); panel.focus({ preventScroll: true }); return; }
+    const first = list[0];
+    const last = list[list.length - 1];
+    const active = document.activeElement;
+    if (!panel.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus({ preventScroll: true }); return; }
+    if (e.shiftKey && (active === first || active === panel)) { e.preventDefault(); last.focus({ preventScroll: true }); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
+  };
+  document.addEventListener("keydown", modalKeyHandler);
   panel.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", close));
   if (onMount) onMount(panel, close);
+  // 打开后把焦点移入弹窗（onMount 已自行聚焦某个控件时尊重它）
+  if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
   return close;
 }
 export function closeModal() {
   if (!modalRoot) return;
+  const restore = modalOpener;
+  modalOpener = null;
   modalRoot.innerHTML = "";
   document.body.style.overflow = "";
-  if (modalEscHandler) { document.removeEventListener("keydown", modalEscHandler); modalEscHandler = null; }
+  if (modalKeyHandler) { document.removeEventListener("keydown", modalKeyHandler); modalKeyHandler = null; }
+  // F-05：关闭后把焦点还给触发元素（若它仍在文档中）
+  if (restore && restore.isConnected && typeof restore.focus === "function") {
+    try { restore.focus({ preventScroll: true }); } catch (e) { /* noop */ }
+  }
 }
 export function confirmDialog({ title, message, confirmText = "确认", cancelText = "取消", danger = false }) {
   return new Promise((resolve) => {

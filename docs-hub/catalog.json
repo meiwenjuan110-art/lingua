@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T10:43:57",
+  "generated_at": "2026-12-31T11:00:20",
   "categories": [
     {
       "id": "00-总览",
@@ -238,9 +238,9 @@
       "tags": [],
       "note": "",
       "summary": "1. 服务端本身很快，首屏慢在三件事上：本机 HTML 2–12ms、已缓存单词语音 12–14ms、句切片音频 Range TTFB 16–22ms；但（a）首屏静态资源 CSS 171KB + JS 190KB 完全",
-      "size": 39842,
-      "mtime": "2026-12-31 10:43",
-      "words": 8274,
+      "size": 40152,
+      "mtime": "2026-12-31 10:44",
+      "words": 8273,
       "indexable": true
     },
     {

@@ -229,6 +229,8 @@ class Lexicon:
                 added += 1
         if added:
             self.lookup.cache_clear()
+            # Let caches keyed by the dictionary version (collocations.sentence_annotations) refresh.
+            self._annotation_version = None
         return added
 
     # ------------------------------------------------------------------ lemmatization

@@ -14,9 +14,11 @@ Everything is offline and deterministic (ECDICT POS/translations + CMUdict IPA).
 """
 from __future__ import annotations
 
+import copy
 import itertools
 import re
 from collections import defaultdict
+from functools import lru_cache
 
 from app.services import confusables
 from app.services.lexicon import EXAM_TAG_ORDER, Lexicon
@@ -262,7 +264,7 @@ def _find_phrase_occurrences(text_en: str, phrase: str, lexicon: Lexicon) -> lis
     return out
 
 
-def sentence_annotations(
+def _sentence_annotations_uncached(
     text_en: str,
     text_zh: str,
     vocab_words: list[dict],
@@ -368,6 +370,131 @@ def sentence_annotations(
             }
         )
     return {"phrases": kept, "hard_words": hard_words}
+
+
+# ------------------------------------------------------------------ annotation cache (QW-3)
+# sentence_annotations is deterministic and pure Python (tokenising every stored phrase against
+# every sentence), and each course/journey request recomputes it for 100-350 sentences. Cache the
+# result by (text_en, text_zh, word signature, phrase signature, lexicon version): editing a
+# subtitle changes the text, re-mining vocabulary changes the signatures, a new dictionary
+# changes the version — so stale entries are never read, they just age out of the LRU.
+_ANNOTATION_CACHE_MAX = 1024
+_WORD_SIG_KEYS = ("term", "ipa", "level", "cet_tags")
+_PHRASE_SIG_KEYS = ("id", "term", "ipa", "meaning_zh", "level", "cet_tags", "in_wordbook")
+
+
+def _hashable(value):
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, (list, tuple)):
+        return tuple(_hashable(v) for v in value)
+    try:
+        hash(value)
+        return value
+    except TypeError:
+        return repr(value)
+
+
+def _annotation_signature(items, keys: tuple[str, ...]) -> tuple:
+    signature: list[tuple] = []
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        signature.append(tuple(_hashable(item.get(k)) for k in keys))
+    return tuple(signature)
+
+
+def _lexicon_version(lexicon: Lexicon) -> str:
+    """Stable token for the dictionary file currently loaded (mtime + size, cached on the object)."""
+    version = getattr(lexicon, "_annotation_version", None)
+    if version is None:
+        path = getattr(lexicon, "path", None)
+        try:
+            st = path.stat()
+            version = f"{path}|{st.st_mtime_ns}|{st.st_size}"
+        except (AttributeError, OSError, TypeError):
+            version = str(path)
+        try:
+            lexicon._annotation_version = version
+        except Exception:
+            pass
+    return version
+
+
+@lru_cache(maxsize=_ANNOTATION_CACHE_MAX)
+def _sentence_annotations_cached(
+    text_en: str,
+    text_zh: str,
+    words_sig: tuple,
+    phrases_sig: tuple,
+    lexicon: Lexicon,
+    lexicon_version: str,
+) -> dict:
+    vocab_words = [
+        {"term": term, "ipa": ipa, "level": level, "cet_tags": list(tags or ())}
+        for term, ipa, level, tags in words_sig
+    ]
+    stored_phrases = [
+        {
+            "id": phrase_id,
+            "term": term,
+            "ipa": ipa,
+            "meaning_zh": meaning_zh or "",
+            "level": level,
+            "cet_tags": list(tags or ()),
+            "in_wordbook": bool(in_wordbook),
+        }
+        for phrase_id, term, ipa, meaning_zh, level, tags, in_wordbook in phrases_sig
+    ]
+    return _sentence_annotations_uncached(text_en, text_zh, vocab_words, stored_phrases, lexicon)
+
+
+def annotation_inputs_signature(vocab_words: list[dict], stored_phrases: list[dict]) -> tuple[tuple, tuple]:
+    """Hashable signatures of a video's word / phrase lists, shared by all of its sentences."""
+    return (
+        _annotation_signature(vocab_words, _WORD_SIG_KEYS),
+        _annotation_signature(stored_phrases, _PHRASE_SIG_KEYS),
+    )
+
+
+def sentence_annotations_from_signature(
+    text_en: str,
+    text_zh: str,
+    words_sig: tuple,
+    phrases_sig: tuple,
+    lexicon: Lexicon,
+) -> dict:
+    """Cached annotation lookup with pre-computed word / phrase signatures (see
+    :func:`annotation_inputs_signature`). Returns a private deep copy for the caller."""
+    cached = _sentence_annotations_cached(
+        text_en or "",
+        text_zh or "",
+        words_sig,
+        phrases_sig,
+        lexicon,
+        _lexicon_version(lexicon),
+    )
+    return copy.deepcopy(cached)
+
+
+def sentence_annotations(
+    text_en: str,
+    text_zh: str,
+    vocab_words: list[dict],
+    stored_phrases: list[dict],
+    lexicon: Lexicon,
+) -> dict:
+    """Annotate a sentence with contextual phrases (EN + ZH highlight) and hard words (with IPA).
+
+    Results are memoised in-process by :func:`_sentence_annotations_cached`; callers receive a
+    private deep copy because ``sentence_view`` merges phrase audio fields into the annotations.
+    """
+    words_sig, phrases_sig = annotation_inputs_signature(vocab_words, stored_phrases)
+    return sentence_annotations_from_signature(text_en, text_zh, words_sig, phrases_sig, lexicon)
+
+
+sentence_annotations.cache_info = _sentence_annotations_cached.cache_info  # type: ignore[attr-defined]
+sentence_annotations.cache_clear = _sentence_annotations_cached.cache_clear  # type: ignore[attr-defined]
 
 
 def extract_contextual_phrases(

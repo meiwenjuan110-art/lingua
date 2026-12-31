@@ -30,7 +30,7 @@
           <a class="nav-item" href="#/read" data-nav="read"><span data-ico="bookOpen"></span>自适应阅读</a>
           <a class="nav-item" href="#/tutor" data-nav="tutor"><span data-ico="sparkles"></span>AI 英语助手</a>
           <p class="nav-group-label">记</p>
-          <a class="nav-item" href="#/review" data-nav="review"><span data-ico="refresh"></span>今日复习<span class="nav-count" id="navReviewCount">0</span></a>
+          <a class="nav-item" href="#/review" data-nav="review"><span data-ico="refresh"></span>今日复习<span class="nav-count" id="navReviewCount" hidden>0</span></a>
           <a class="nav-item" href="#/wordbook" data-nav="wordbook"><span data-ico="book"></span>单词本<span class="nav-count" id="navWordCount">0</span></a>
           <a class="nav-item" href="#/memos" data-nav="memos"><span data-ico="bookmark"></span>备忘录</a>
           <p class="nav-group-label">工具</p>
@@ -76,7 +76,7 @@
 
   <nav class="mobile-bottom" aria-label="移动端主导航">
     <a href="#/home" data-nav="home"><span data-ico="library"></span>视频库</a>
-    <a href="#/review" data-nav="review"><span data-ico="refresh"></span>复习</a>
+    <a href="#/review" data-nav="review"><span data-ico="refresh"></span>复习<span class="nav-count" id="mobileReviewCount" hidden>0</span></a>
     <a href="#/upload" data-nav="upload"><span data-ico="upload"></span>上传</a>
     <a href="#/wordbook" data-nav="wordbook"><span data-ico="book"></span>单词本</a>
     <button type="button" id="mobileMoreBtn" class="mobile-more-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobileMore"><span data-ico="list"></span>更多</button>

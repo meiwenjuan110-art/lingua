@@ -1,7 +1,7 @@
 // 自适应阅读器（Adaptive Reader）：保留英文原文，对重点词做行内中文释义 + 音标，
 // 点击词弹出带「原文语境」的词汇卡片（发音 / 收藏复用现有单词本）；辅助程度与语言优先级持久化到 localStorage。
 import { get, post } from "./api.js";
-import { icon, esc, openModal, toast, speakerBtn, wordAudioUrl, highlightTerm, clickableEnglish, markQuickAdded } from "./ui.js";
+import { icon, esc, openModal, toast, speakerBtn, wordAudioUrl, highlightTerm, markQuickAdded } from "./ui.js";
 import { openWordCard, dispatchAdded } from "./word-card.js";
 
 /* ---------------- 本地持久化 ---------------- */
@@ -299,6 +299,8 @@ function annotHtml(surface, lemma, words) {
     `</span>`;
 }
 
+// F-04：正文只把「重点词」渲染成 <button class="rd-word">（每篇约 5–8 个），
+// 其余英文词是纯文本——不再生成 200+ 个 <32px 的逐词按钮（与 #9 沉浸模式同一规则：正文不是按钮墙）。
 function sentenceHtml(text, words) {
   const raw = String(text || "");
   let out = "";
@@ -306,11 +308,11 @@ function sentenceHtml(text, words) {
   let m;
   MARK_RE.lastIndex = 0;
   while ((m = MARK_RE.exec(raw))) {
-    out += clickableEnglish(raw.slice(last, m.index));
+    out += esc(raw.slice(last, m.index));
     out += annotHtml(m[1], m[2], words);
     last = m.index + m[0].length;
   }
-  out += clickableEnglish(raw.slice(last));
+  out += esc(raw.slice(last));
   return out;
 }
 
@@ -360,7 +362,7 @@ function renderList(view, ctx) {
     <header class="rd-hero">
       <span class="badge ok">${icon("bookOpen")} Adaptive Reader</span>
       <h1>自适应阅读</h1>
-      <p>保留英文原文，只对重点词做<strong>行内中文释义 + 音标</strong>；点任意词看词汇卡片与原文语境。辅助程度（Light / Balanced / Detailed）与语言优先级（English First / Chinese First）随时切换，设置与阅读进度保存在本机。</p>
+      <p>保留英文原文，只对重点词做<strong>行内中文释义 + 音标</strong>；点重点词看词汇卡片与原文语境。辅助程度（Light / Balanced / Detailed）与语言优先级（English First / Chinese First）随时切换，设置与阅读进度保存在本机。</p>
     </header>
     <div class="rd-list">${cards}</div>
     <p class="rd-list-note">${icon("info")} 当前为内置示例文章（后端暂无文章接口）；阅读进度与「已读」状态按文章保存在本机浏览器。</p>
@@ -429,6 +431,9 @@ function renderArticle(view, ctx, article) {
     lastSaved: Math.max(0, Math.min(100, Math.round(Number(pr.pct) || 0))),
     words: article.words || {},
     raf: 0,
+    lastY: 0,      // 上一帧滚动位置（判断设置栏是否随滚动隐藏）
+    barTop: 0,     // 设置栏在文档中的自然位置（未吸顶时）
+    landing: false, // 程序化滚动落点期间保持设置栏可见，保证落点计算准确
   };
   const wordCount = Object.keys(state.words).length;
 
@@ -448,16 +453,23 @@ function renderArticle(view, ctx, article) {
       <p class="rd-sub">${esc(article.subtitle || "")}</p>
     </header>
     <div class="rd-bar" role="region" aria-label="阅读设置">
-      <div class="rd-bar-row">
-        <span class="rd-bar-label">辅助程度</span>
-        <div class="rd-seg" role="group" aria-label="辅助程度">
-          ${LEVELS.map((l) => `<button type="button" class="rd-seg-btn" data-rd-level-set="${l.id}" aria-pressed="${state.prefs.level === l.id}">${l.label}<small>${l.zh}</small></button>`).join("")}
+      <button type="button" class="rd-bar-toggle" id="rdBarToggle" aria-expanded="false" aria-controls="rdBarPanel">
+        <span class="rd-bar-toggle-ico" aria-hidden="true">${icon("sliders")}</span>
+        <span class="rd-bar-toggle-text"><b id="rdBarSummary">均衡 · 英文优先</b><small>阅读设置 · 点此调整辅助程度与语言优先级</small></span>
+        <span class="rd-bar-toggle-act" aria-hidden="true">${icon("chevronDown")}</span>
+      </button>
+      <div class="rd-bar-panel" id="rdBarPanel">
+        <div class="rd-bar-row">
+          <span class="rd-bar-label">辅助程度</span>
+          <div class="rd-seg" role="group" aria-label="辅助程度">
+            ${LEVELS.map((l) => `<button type="button" class="rd-seg-btn" data-rd-level-set="${l.id}" aria-pressed="${state.prefs.level === l.id}">${l.label}<small>${l.zh}</small></button>`).join("")}
+          </div>
         </div>
-      </div>
-      <div class="rd-bar-row">
-        <span class="rd-bar-label">语言优先级</span>
-        <div class="rd-seg" role="group" aria-label="语言优先级">
-          ${LANGS.map((l) => `<button type="button" class="rd-seg-btn" data-rd-lang-set="${l.id}" aria-pressed="${state.prefs.lang === l.id}">${l.label}<small>${l.zh}</small></button>`).join("")}
+        <div class="rd-bar-row">
+          <span class="rd-bar-label">语言优先级</span>
+          <div class="rd-seg" role="group" aria-label="语言优先级">
+            ${LANGS.map((l) => `<button type="button" class="rd-seg-btn" data-rd-lang-set="${l.id}" aria-pressed="${state.prefs.lang === l.id}">${l.label}<small>${l.zh}</small></button>`).join("")}
+          </div>
         </div>
       </div>
       <div class="rd-progress" aria-hidden="true"><span id="rdProgressBar" style="width:0%"></span></div>
@@ -489,7 +501,7 @@ function renderArticle(view, ctx, article) {
       </div>
     </section>
     <footer class="rd-foot">
-      <div class="rd-foot-note">${icon("info")} 提示：文中所有英文词都可点击查看释义；带虚线下划线的为重点词，点击可看词性、音标、原文语境与例句，并可直接收藏到单词本。读完全文后，文末会汇总本文重点词汇，支持批量加入单词本。</div>
+      <div class="rd-foot-note">${icon("info")} 提示：带虚线下划线的词为重点词，点击可看词性、音标、原文语境与例句，并可直接收藏到单词本；其余英文词为普通正文。读完全文后，文末会汇总本文重点词汇，支持批量加入单词本。</div>
       <div class="rd-foot-actions">
         <button type="button" class="btn sm rd-finishbtn" id="rdFinishBtn"></button>
         <a class="btn outline sm" href="#/read">${icon("arrowLeft")} 返回文章列表</a>
@@ -506,6 +518,10 @@ function renderArticle(view, ctx, article) {
   const barEl = root.querySelector("#rdProgressBar");
   const articleEl = root.querySelector("#rdArticle");
   const vocabEl = root.querySelector("#rdVocab");
+  const barWrap = root.querySelector(".rd-bar");
+  const barToggle = root.querySelector("#rdBarToggle");
+  const barSummary = root.querySelector("#rdBarSummary");
+  const compactMq = window.matchMedia("(max-width: 640px)");
 
   const paintReadBtn = () => {
     readBtn.classList.toggle("is-read", state.read);
@@ -525,6 +541,12 @@ function renderArticle(view, ctx, article) {
     root.querySelectorAll("[data-rd-level-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rdLevelSet === state.prefs.level ? "true" : "false"));
     root.querySelectorAll("[data-rd-lang-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rdLangSet === state.prefs.lang ? "true" : "false"));
     hintEl.textContent = modeHint(state.prefs.level, state.prefs.lang);
+    // F-02：移动端折叠态的单行摘要（当前档位 · 语言优先级）
+    if (barSummary) {
+      const lv = LEVELS.find((l) => l.id === state.prefs.level) || LEVELS[1];
+      const lg = LANGS.find((l) => l.id === state.prefs.lang) || LANGS[0];
+      barSummary.textContent = `${lv.zh} · ${lg.zh}`;
+    }
     writeJson(PREFS_KEY, state.prefs);
   };
 
@@ -682,6 +704,25 @@ function renderArticle(view, ctx, article) {
   };
   activeCollection = { articleId: article.id, markSaved: markVocabSaved };
 
+  // F-01：滚到「本文词汇」时按设置栏的「实际底边」补偿（不再用固定 84px——桌面会盖 67px、移动会盖 145px）。
+  // 落点前先把设置栏恢复成紧凑可见态并临时关掉过渡，量到的就是停稳后的真实底边。
+  let landingTimer = 0;
+  const scrollToVocab = () => {
+    if (disposed || !vocabEl || vocabEl.hidden) return;
+    if (barWrap) {
+      barWrap.classList.add("is-measure");
+      barWrap.classList.remove("is-tucked", "is-open");
+      if (barToggle) barToggle.setAttribute("aria-expanded", "false");
+    }
+    const barBottom = barWrap ? Math.max(0, Math.round(barWrap.getBoundingClientRect().bottom)) : 0;
+    const top = window.scrollY + vocabEl.getBoundingClientRect().top - barBottom - 12;
+    if (barWrap) barWrap.classList.remove("is-measure");
+    state.landing = true;
+    clearTimeout(landingTimer);
+    landingTimer = setTimeout(() => { state.landing = false; }, 900);
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
+
   const revealVocab = (opts = {}) => {
     if (!vocabEl || disposed) return;
     const first = !collection.open;
@@ -694,8 +735,7 @@ function renderArticle(view, ctx, article) {
     if (opts.scroll) {
       requestAnimationFrame(() => {
         if (disposed || !vocabEl || vocabEl.hidden) return;
-        const top = window.scrollY + vocabEl.getBoundingClientRect().top - 84;
-        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        scrollToVocab();
       });
     }
   };
@@ -829,10 +869,31 @@ function renderArticle(view, ctx, article) {
   };
   window.addEventListener("lingua:wordbook-added", onWordbookAdded);
 
+  // F-02：移动端向下阅读时把设置栏收起（向上滚动 / 回到顶部 / 键盘焦点在栏内时恢复）；
+  // 展开的「调整」面板在继续向下滚动时自动折叠，避免长期占屏。
+  const updateBarTuck = (y, dy) => {
+    if (!barWrap) return;
+    if (!compactMq.matches) { barWrap.classList.remove("is-tucked"); return; }
+    if (barWrap.classList.contains("is-open")) {
+      if (dy > 6) { barWrap.classList.remove("is-open"); if (barToggle) barToggle.setAttribute("aria-expanded", "false"); }
+      barWrap.classList.remove("is-tucked");
+      return;
+    }
+    if (barWrap.contains(document.activeElement)) { barWrap.classList.remove("is-tucked"); return; }
+    if (state.landing) return;
+    const stuck = state.barTop > 0 && y + 60 >= state.barTop; // 设置栏已经吸顶（top:60px）
+    if (dy > 6 && stuck && y > 160) barWrap.classList.add("is-tucked");
+    else if (dy < -6 || y <= 120) barWrap.classList.remove("is-tucked");
+  };
+
   const onScroll = () => {
     if (state.raf) return;
     state.raf = requestAnimationFrame(() => {
       state.raf = 0;
+      const y = window.scrollY;
+      const dy = y - state.lastY;
+      state.lastY = y;
+      updateBarTuck(y, dy);
       const pct = scrollPct();
       paintBar(pct);
       // 只记录「最远读到哪」：不回退已保存的进度，也避免刚打开页面（未滚动）就把旧进度清零。
@@ -862,11 +923,23 @@ function renderArticle(view, ctx, article) {
   const onClick = (e) => {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
+    const toggleBtn = t.closest("#rdBarToggle");
+    if (toggleBtn && root.contains(toggleBtn)) {
+      if (!barWrap) return;
+      const open = barWrap.classList.toggle("is-open");
+      barWrap.classList.remove("is-tucked");
+      if (barToggle) barToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      // 鼠标/触摸点按后把焦点从按钮上移走，这样继续向下阅读时设置栏可以正常收起；键盘操作保留焦点
+      const pointer = e.detail > 0 || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents);
+      if (pointer && barToggle) barToggle.blur();
+      return;
+    }
     const lvBtn = t.closest("[data-rd-level-set]");
     if (lvBtn && root.contains(lvBtn)) {
       const val = lvBtn.dataset.rdLevelSet;
       if (LEVELS.some((l) => l.id === val) && state.prefs.level !== val) {
         state.prefs.level = val;
+        if (barWrap) barWrap.classList.remove("is-tucked");
         applyPrefs();
       }
       return;
@@ -876,6 +949,7 @@ function renderArticle(view, ctx, article) {
       const val = lgBtn.dataset.rdLangSet;
       if (LANGS.some((l) => l.id === val) && state.prefs.lang !== val) {
         state.prefs.lang = val;
+        if (barWrap) barWrap.classList.remove("is-tucked");
         applyPrefs();
       }
       return;
@@ -943,6 +1017,7 @@ function renderArticle(view, ctx, article) {
     }
     if (activeCollection && activeCollection.articleId === article.id) activeCollection = null;
     if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
+    clearTimeout(landingTimer);
     if (state.lastSaved !== state.savedPct) persist({ pct: state.lastSaved, read: state.read });
   });
 
@@ -951,6 +1026,7 @@ function renderArticle(view, ctx, article) {
   paintBar(state.savedPct);
   // 已读过的文章：直接展示文末「本文词汇」汇总面板；未读的等读到底部（≥90%）或点「完成阅读」再出现
   if (state.read) revealVocab();
+  if (barWrap) state.barTop = barWrap.getBoundingClientRect().top + window.scrollY; // 设置栏未吸顶时的自然位置
   onScroll();
 }
 
@@ -1102,8 +1178,18 @@ function openReaderCard(article, { lemma, surface = "", contextEn = "", contextZ
 
   const paint = () => {
     if (!panelRef || !document.body.contains(panelRef)) return;
+    // F-05：词库数据回来后会整块重绘卡片——若焦点原本在弹窗内，重绘后还回同一个控件（失效则回到弹窗本身）
+    const active = document.activeElement;
+    const hadFocus = !!(active && panelRef.contains(active));
+    const keepId = hadFocus && active.id ? active.id : "";
     panelRef.innerHTML = readerCardHtml(state, info);
     bind();
+    if (hadFocus) {
+      let again = null;
+      if (keepId) again = Array.from(panelRef.querySelectorAll("[id]")).find((el) => el.id === keepId) || null;
+      if (again && !again.disabled) again.focus({ preventScroll: true });
+      else if (typeof panelRef.focus === "function") panelRef.focus({ preventScroll: true }); // 回到弹窗本身（tabindex=-1）
+    }
   };
 
   const updateFavUi = () => {
@@ -1174,6 +1260,8 @@ function openReaderCard(article, { lemma, surface = "", contextEn = "", contextZ
 
   const bind = () => {
     if (!panelRef) return;
+    // F-05：语境 / 例句里的可点词保留鼠标点击，但移出 Tab 顺序——键盘只需经过「美音 / 英音 / 关闭 / 收藏 / 打开完整词卡」
+    panelRef.querySelectorAll(".word-tap").forEach((el) => el.setAttribute("tabindex", "-1"));
     panelRef.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", () => closeFn && closeFn()));
     panelRef.querySelector("#rdCardClose")?.addEventListener("click", () => closeFn && closeFn());
     panelRef.querySelector("#rdFavBtn")?.addEventListener("click", onFav);

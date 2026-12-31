@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from sqlalchemy import or_
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -101,6 +101,48 @@ def _get_video_for_manage(db: Session, video_id: str, user: User) -> Video:
     return video
 
 
+_LAST_SESSION_ID_CHUNK = 500
+
+
+def _last_session_status_by_video(db: Session, user_id: int, video_ids: list[str]) -> dict[str, str]:
+    """Latest journey session status per video for one user, in grouped queries (no N+1).
+
+    Equivalent to ``db.query(JourneySession).filter(video_id == v.id, user_id == ...)
+    .order_by(updated_at.desc()).first().status`` for every video id, but replaces one query per
+    video with ``GROUP BY video_id MAX(updated_at)`` joined back for the status.
+    """
+    status_by_video: dict[str, str] = {}
+    # SQLite caps the number of bound variables per statement; chunk large libraries.
+    for start in range(0, len(video_ids), _LAST_SESSION_ID_CHUNK):
+        chunk = video_ids[start : start + _LAST_SESSION_ID_CHUNK]
+        if not chunk:
+            continue
+        latest = (
+            db.query(
+                JourneySession.video_id.label("video_id"),
+                func.max(JourneySession.updated_at).label("last_updated_at"),
+            )
+            .filter(JourneySession.user_id == user_id, JourneySession.video_id.in_(chunk))
+            .group_by(JourneySession.video_id)
+            .subquery()
+        )
+        rows = (
+            db.query(JourneySession.video_id, JourneySession.status)
+            .join(
+                latest,
+                and_(
+                    JourneySession.video_id == latest.c.video_id,
+                    JourneySession.updated_at == latest.c.last_updated_at,
+                    JourneySession.user_id == user_id,
+                ),
+            )
+            .all()
+        )
+        for vid, status in rows:
+            status_by_video.setdefault(vid, status)
+    return status_by_video
+
+
 @router.get("/videos")
 def list_videos(
     q: str = Query(default="", max_length=80, description="搜索课程名 / 系列 / 来源"),
@@ -130,6 +172,8 @@ def list_videos(
     q_norm = (q or "").strip().lower()
     level_norm = (level or "").strip().lower()
     label_to_key = {str(lv.get("label", "")).lower(): lv.get("key") for lv in index.get("levels", [])}
+    # 「已精听」徽标：cards 需要 last_session.status（一次分组查询取全量，替代逐视频 N+1）
+    last_status = _last_session_status_by_video(db, user.id, [v.id for v in videos])
     filtered: list[dict] = []
     for v in videos:
         if series and v.series_id != series:
@@ -144,16 +188,8 @@ def list_videos(
             if not diff or str(diff.get("level", "")).lower() != want:
                 continue
         item = serializers.video_to_summary(v)
-        # 「已精听」徽标：cards 需要 last_session.status（lite 版只取本条的必要字段）
-        from app.models import JourneySession as _JS
-
-        last = (
-            db.query(_JS)
-            .filter(_JS.video_id == v.id, _JS.user_id == user.id)
-            .order_by(_JS.updated_at.desc())
-            .first()
-        )
-        item["last_session"] = {"status": last.status} if last is not None else None
+        status = last_status.get(v.id)
+        item["last_session"] = {"status": status} if status is not None else None
         filtered.append(item)
     return {"items": filtered}
 

@@ -42,15 +42,23 @@ from app.services.seed import seed_demo_videos
 logger = logging.getLogger("lingua")
 
 
+_COMPRESSIBLE_PREFIXES = ("/api/", "/assets/")
+
+
 class _ApiGZipMiddleware:
-    """GZip JSON API responses only; media files (Range video/audio streams) pass through untouched."""
+    """GZip JSON API responses and text-like front-end assets (CSS / JS / JSON / SVG).
+
+    Media files (``/media/`` Range video/audio streams and 206 partial responses) never reach the
+    gzip responder, so byte-range playback is untouched. Starlette's GZipMiddleware itself skips
+    206 responses, already-encoded bodies, non-text media types and bodies below ``minimum_size``.
+    """
 
     def __init__(self, app, minimum_size: int = 1024):
         self.app = app
         self._gzip = GZipMiddleware(app, minimum_size=minimum_size, compresslevel=5)
 
     async def __call__(self, scope, receive, send):
-        if scope.get("type") == "http" and str(scope.get("path", "")).startswith("/api/"):
+        if scope.get("type") == "http" and str(scope.get("path", "")).startswith(_COMPRESSIBLE_PREFIXES):
             await self._gzip(scope, receive, send)
         else:
             await self.app(scope, receive, send)
@@ -62,6 +70,16 @@ class _NoCacheStaticFiles(StaticFiles):
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
+
+
+class _ImmutableStaticFiles(_NoCacheStaticFiles):
+    """Versioned asset URLs (``/assets/v/<current fingerprint>/...``) never change content, so
+    browsers and shared caches may keep them for a year without revalidation."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
 
 
@@ -116,12 +134,13 @@ class _ProtectedMediaStaticFiles(StaticFiles):
 
 
 def _compute_assets_version(assets_dir: Path) -> str:
-    """Short content fingerprint of web/assets so a deploy changes every JS/CSS URL.
+    """Short fingerprint of web/assets so a deploy changes every JS/CSS URL.
 
     Cloudflare rewrites origin ``Cache-Control: no-cache`` to ``max-age=14400`` for static assets,
     so browsers may keep old JS for hours. Versioned URLs (``/assets/v/<fingerprint>/...``) make
     every release a fresh URL, and relative ES-module imports inherit the version automatically.
-    Hashed by file content (not startup mtime) so bind-mounted hot edits take effect without restart.
+    Fingerprints ``(relative path, mtime_ns, size)`` instead of hashing every file's bytes: it is
+    computed per request (1s throttle) and still changes on bind-mounted hot edits without restart.
     """
     h = hashlib.sha256()
     try:
@@ -130,7 +149,8 @@ def _compute_assets_version(assets_dir: Path) -> str:
                 h.update(str(p.relative_to(assets_dir)).encode("utf-8"))
                 h.update(b"\0")
                 try:
-                    h.update(p.read_bytes())
+                    st = p.stat()
+                    h.update(f"{st.st_mtime_ns}:{st.st_size}".encode("ascii"))
                 except OSError:
                     pass
                 h.update(b"\0")
@@ -261,6 +281,7 @@ def create_app() -> FastAPI:
     assets_dir = web_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
     versioned_assets = _NoCacheStaticFiles(directory=str(assets_dir))
+    immutable_assets = _ImmutableStaticFiles(directory=str(assets_dir))
     # 按请求计算内容指纹（1 秒内复用），这样热更新前端文件无需重启容器即可让浏览器换 URL。
     _version_cache = {"value": "", "at": 0.0}
 
@@ -284,7 +305,9 @@ def create_app() -> FastAPI:
     # 注册顺序很重要：带版本号的静态资源路由要在 /assets 挂载之前，否则会被 Mount 拦截。
     @application.get("/assets/v/{version}/{asset_path:path}", include_in_schema=False)
     async def versioned_asset(version: str, asset_path: str, request: Request):
-        return await versioned_assets.get_response(asset_path, request.scope)
+        # 只有与当前指纹一致的版本号才可长期强缓存（immutable）；旧版本/伪造版本回退到协商缓存。
+        files = immutable_assets if version == _current_assets_version() else versioned_assets
+        return await files.get_response(asset_path, request.scope)
 
     application.mount("/assets", _NoCacheStaticFiles(directory=str(assets_dir)), name="assets")
 

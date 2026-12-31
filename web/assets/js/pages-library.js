@@ -43,7 +43,7 @@ export async function renderHome(view, ctx) {
   const [videosResp, stats, home] = await Promise.all([
     get("/videos"),
     ctx.refreshStats() || ctx.getStats() || get("/stats"),
-    get("/home/summary").catch(() => null),
+    (typeof ctx.refreshHomeSummary === "function" ? ctx.refreshHomeSummary() : get("/home/summary").catch(() => null)),
   ]);
   // fire-and-forget home view event (analytics); never blocks rendering
   post("/events", { events: [{ name: "home_view", screen: "home" }] }).catch(() => {});
@@ -78,6 +78,8 @@ export async function renderHome(view, ctx) {
   const trNew = Number(tr?.recommended_new_count || 0);
   const trTotal = tr ? Number(tr.today_total != null ? tr.today_total : trDue + trNew) : 0;
   const trHasTasks = tr ? (tr.has_tasks != null ? !!tr.has_tasks : !!(tr.has_due || trTotal > 0)) : false;
+  // F-06：把同一口径（today_total / has_tasks）回写给侧栏与移动底栏角标，三处数字保持一致
+  if (typeof ctx.setReviewBadge === "function") ctx.setReviewBadge(trHasTasks ? trTotal : 0, trHasTasks);
   const reviewCta = trHasTasks
     ? { href: "#/review", label: trTotal > 0 ? `今日复习 ${trTotal}` : "今日复习" }
     : { href: "#/review", label: "今日复习" };
