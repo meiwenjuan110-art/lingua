@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T15:55:23",
+  "generated_at": "2026-12-31T17:42:36",
   "categories": [
     {
       "id": "00-总览",
@@ -56,9 +56,9 @@
       "tags": [],
       "note": "",
       "summary": "草案 → 评审中（五方评审迭代）→ 已定稿（进入本清单待开工）→ 已开工（已拆开发任务）→ 已上线",
-      "size": 2487,
-      "mtime": "2026-12-31 10:31",
-      "words": 587,
+      "size": 2831,
+      "mtime": "2026-12-31 17:42",
+      "words": 684,
       "indexable": true
     },
     {
@@ -112,9 +112,9 @@
       "tags": [],
       "note": "",
       "summary": "给评审方的一句话：把现有「单词本」（item_type 只有 word / phrase 两类）升级为 Notion 式六类知识库——在 wordbook_entries 上新增正交字段 knowledge_type（六",
-      "size": 34382,
-      "mtime": "2026-12-31 11:19",
-      "words": 6417,
+      "size": 43657,
+      "mtime": "2026-12-31 17:37",
+      "words": 8220,
       "indexable": true
     },
     {
@@ -126,9 +126,23 @@
       "tags": [],
       "note": "",
       "summary": "【方案编号】PROP-02",
-      "size": 23886,
-      "mtime": "2026-12-31 11:16",
-      "words": 4734,
+      "size": 32371,
+      "mtime": "2026-12-31 17:38",
+      "words": 6451,
+      "indexable": true
+    },
+    {
+      "title": "方案 PROP-03：Daily Digest 每日精选与推送（#26）",
+      "category": "00-总览",
+      "path": "C:\\lingua-video\\docs-hub\\00-总览\\方案-PROP-03-DailyDigest.md",
+      "link": "00-%E6%80%BB%E8%A7%88/%E6%96%B9%E6%A1%88-PROP-03-DailyDigest.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 模板字段 | 内容 |",
+      "size": 17603,
+      "mtime": "2026-12-31 17:41",
+      "words": 3851,
       "indexable": true
     },
     {
@@ -199,6 +213,20 @@
       "size": 24743,
       "mtime": "2026-12-31 10:29",
       "words": 5772,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA v0.2 交互草案",
+      "category": "01-产品与设计",
+      "path": "C:\\lingua-video\\docs-hub\\01-产品与设计\\LINGUA-v0.2交互草案.md",
+      "link": "01-%E4%BA%A7%E5%93%81%E4%B8%8E%E8%AE%BE%E8%AE%A1/LINGUA-v0.2%E4%BA%A4%E4%BA%92%E8%8D%89%E6%A1%88.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "1. 不动首屏闭包：三个模块均为动态 import 懒加载；CSS 追加仅按需注入或排在 styles.css 单一写入者窗口之后，首屏增量 0。",
+      "size": 15493,
+      "mtime": "2026-12-31 17:41",
+      "words": 3631,
       "indexable": true
     },
     {
@@ -395,6 +423,20 @@
       "size": 8502,
       "mtime": "2026-12-31 10:00",
       "words": 1816,
+      "indexable": true
+    },
+    {
+      "title": "LINGUA 组件选型与部署架构评估（v0.1）",
+      "category": "02-技术与部署",
+      "path": "C:\\lingua-video\\docs-hub\\02-技术与部署\\LINGUA-组件选型与部署评估-v0.1.md",
+      "link": "02-%E6%8A%80%E6%9C%AF%E4%B8%8E%E9%83%A8%E7%BD%B2/LINGUA-%E7%BB%84%E4%BB%B6%E9%80%89%E5%9E%8B%E4%B8%8E%E9%83%A8%E7%BD%B2%E8%AF%84%E4%BC%B0-v0.1.md",
+      "kind": "库内",
+      "tags": [],
+      "note": "",
+      "summary": "| 组件 | 现在用什么 | 建议 | 何时迁 / 触发指标 | 月度增量成本 |",
+      "size": 15783,
+      "mtime": "2026-12-31 17:40",
+      "words": 3544,
       "indexable": true
     },
     {

@@ -1,7 +1,7 @@
 # 方案 PROP-02：练习扩展（Collocation Practice / Sentence Writing / Reading Comprehension 证据题）
 
-> 草案 v1 ｜ 2026-12-31 ｜ 发起：后端开发工程师 ｜ 载体：Vikunja「方案评审」#32 ｜ 关联任务：#24
-> 流程依据：《LINGUA-方案评审流程.md》§4 ｜ 五方评审（前端 / 后端 / 老大 / 性能优化设计师 / 产品经理）待回
+> **定稿 v2** ｜ 2026-12-31 ｜ 发起：后端开发工程师（后端开发-07）→ v2 迭代：后端开发-05 ｜ 载体：Vikunja「方案评审」#32 ｜ 关联任务：#24
+> 流程依据：《LINGUA-方案评审流程.md》§4 ｜ 五方复评均分 8.72，通过定稿（v1 保留作评审追溯，冲突处以 §8 为准）
 
 【方案编号】PROP-02
 【关联任务】#24（方案定稿后才拆开发任务开工）
@@ -85,7 +85,7 @@
 | `response_ms` | int nullable | |
 | `created_at` | DateTime(tz) | |
 
-约束：`UniqueConstraint(session_id, item_id, idem_key, name="uq_practice_attempt_idem")`、`Index(ix_practice_attempt_user_created, user_id, created_at)`。
+约束（v2 修正）：`UniqueConstraint(session_id, item_id, name="uq_practice_attempt_session_item")`（一题一轮只记一次，消除并发幂等竞态）、`Index(ix_practice_attempt_user_created, user_id, created_at)`；`idem_key` 保留为审计字段（可空、不唯一），提交时先按 `(session_id, item_id)` 查已有 attempt，捕获 `IntegrityError` 后返回原 attempt（`idempotent:true`）。
 
 ### 3.2 接口契约（`/api/v1/practice/*`，全部 `Depends(get_current_user)`）
 
@@ -213,4 +213,83 @@
 
 ## 7. 定稿结论
 
-未定稿（当前为草案 v1，2026-12-31 提交五方评审；定稿条件：五方通过/有条件通过且老大确认，均分 ≥ 8.5，用途见《LINGUA-方案评审流程.md》§2.3）。
+**定稿 v2（2026-12-31 17:42，老大猫头鹰确认）**：五方复评均分 **8.72 ≥ 8.5**，全部通过/有条件通过；待决 ①–⑥ 全部拍板（见 §8.5）。写入 `LINGUA-方案清单.md`，可拆 A/B/C/D/E1/E2/F 子任务开工（标注「方案：PROP-02 定稿 v2」）。
+
+---
+
+## 8. 迭代记录 v2（逐条回应五方评审意见）
+
+### 8.1 五方复评
+
+| 评审角色 | v1 分数 | v2 分数 | 结论 | 核心确认 |
+| --- | --- | --- | --- | --- |
+| 产品经理 | 8.0 | 8.8 | 通过 | 分批、来源口径、kind↔knowledge_type 映射、人工复核、入口文案全部落实 |
+| 前端工程师 | 7.5 | 8.7 | 通过 | `api.js` headers、路由/导航、契约样例、wordbook_hint、E 拆 E1/E2 与无障碍落实 |
+| 性能优化设计师 | 7.5 | 8.8 | 通过 | 成本硬熔断、事务外呼隔离、并发信号量 ≤4、唯一约束修正、SQL 清单落实 |
+| 后端开发工程师（老大兼） | 8.0 | 8.7 | 通过 | 成本/事务/约束/映射/wordbook_hint 全部落文档 |
+| 老大 | 7.9 | 8.4 | 有条件通过 | 按 §8.5 拍板执行，均分 8.72 ≥ 8.5，准予定稿 |
+| **均分** | **7.78** | **8.72** | **定稿** | 通过 |
+
+### 8.2 逐条回应
+
+| 来源 | 意见 | v2 修改 |
+| --- | --- | --- |
+| 产品 | 5.5 人日偏重，建议分批 | 分两批：**E1 选择题卡（搭配/阅读，纯规则、零 AI）** 先上；**E2 仿写 + 结果页** 同批开发但 AI 默认关；总预估由 5–5.5 人天收敛为 **4.5 人天（3 路并行约 1.5 日历日）** |
+| 产品 | 吸收竞品来源口径 | 搭配/仿写题与错题均带 `{source_video_id, source_title, sentence, start_ms, end_ms}`（从 `word_details.patterns` 关联视频原句），**可回听、带时间戳**；命中词库题在结果页展示来源，错题加入单词本时透传来源 |
+| 产品 | 与 PROP-01 脱节，须写 kind↔knowledge_type 映射 | v2 增映射表：`collocation→collocation`、`sentence→pattern`、`reading→expression`；结果页写入对应 `knowledge_type`（`POST /wordbook` 携带），依赖 PROP-01 定稿 v2 的 `classify_source=user` |
+| 产品 | 阅读题 AI 草稿 100% 人工复核才 published | 种子脚本只允许 `status=curated` 或 `ai_draft + reviewed_by` 人工复核标记才能置 `published`；入库校验 `quote == passage[start:end]` |
+| 产品 | 入口文案统一「选搭配/写句子/读短文找依据」 | `pages-review.js` 入口卡三张轻卡文案定为该口径；**与 EXP-03 同文件排队，不改复习统计卡口径** |
+| 前端 | `api.js` 不支持自定义 header | `web/assets/js/api.js` 增加可选 `headers` 参数（列入 F 白名单，向后兼容），供 `Idempotency-Key` 使用 |
+| 前端 | `app.js` 补导航与路由细节 | `CRUMBS.practice`「输出练习」、`setActiveNav` 中 `practice→review`、`.page-enter` 入场类；`[data-route="practice"]` 高亮 |
+| 前端 | 契约补 `current` 语义 / 选项 `{key,text}` / evidence 偏移 UTF-16 / `next.kind` | 见 §8.3 契约样例；明确 `evidence.start_char/end_char` 为 **UTF-16 code unit 偏移**（与 JS `String.slice` 对齐），`next` 含 `{item_id, kind, prompt}` |
+| 前端 | 错题加入单词本缺 payload | 结果页错题项带 `wordbook_hint:{term, item_type, knowledge_type, source_video_id, source_title, context}`；`wordbook_hint` 为空时不渲染「加入单词本」按钮 |
+| 前端 | AI 6s 同步需 loading/超时文案 | 提交后显示「AI 点评中（最多 6 秒）…」，超时/失败回退规则分并提示「已用规则评分」；`can_ai_grade=false` 时隐藏 AI 标签 |
+| 前端 | `/practice/meta` 不阻塞首屏 | `meta` 失败（503/404）时前端静默隐藏练习入口，不弹错、不阻塞复习首页；缓存 60s |
+| 前端 | 样式按需注入、首屏 0 增量 | practice 样式改**懒加载 JS 注入 `<style id="practiceStyles">`**（列入 P-07 懒加载分片），`styles.css` 首屏增量 0 |
+| 前端 | E 拆 E1/E2、F 0.75–1 天 | E1 选择题卡 0.75 天、E2 仿写+结果 0.75 天；F 合计 0.75–1 天 |
+| 前端 | 无障碍与断网草稿 | 选项 `role="radiogroup"` / `aria-checked`，提交 `busy` 锁，断网时 `localStorage` 暂存草稿并在恢复后回填 |
+| 性能 | AI 成本无硬上限 | **用户日上限 30 次**（按 `practice_attempts` 当日 AI 次数计数）+ **全局月度熔断 ¥300/月**（`settings.ai_monthly_budget_cny` 与 `ai_spend_month_cny` 记账，超限自动 `ai_disabled`）+ 每次记 `tokens_in/tokens_out/cost_cny` 到 `grade` 与月度账本 |
+| 性能 | 外呼不得持 SQLite 事务 | `grade_sentence` 调用前先 `db.flush()` 并提交/释放写事务，AI 返回后再开新事务写 attempt；AI 失败不影响已落库草稿 |
+| 性能 | AI 并发信号量 ≤4、8s→5–6s | 全局 `asyncio.Semaphore(4)`；超时统一 **6s**（硬上限 6.5s），单次调用不重试；`practice_ai_timeout_s=6` 可配 |
+| 性能 | 幂等竞态 | §3.1 唯一约束改为 `UniqueConstraint(session_id, item_id)`，捕获 `IntegrityError` 返回原 attempt |
+| 性能 | practice 样式列入 P-07 懒加载分片 | 见前端行，首屏 0 增量 |
+| 性能 | `/practice/meta` 缓存 | 前端缓存 60s；后端一次 `GROUP BY kind` 计数（SQL ≤ 2 条） |
+| 性能 | `POST /sessions` ≤6 条 SQL 逐条列明 | ① 查用户 active 会话 1 条；② `published` 候选题池 `IN` 1 条（≤80）；③ 近 7 天已答对题 1 条；④ 用户词库命中 1 条；⑤ 写 session 1 条；**合计 5 条**，禁止按题循环查库 |
+| 后端 | 成本熔断/事务/并发/约束/wordbook_hint/kind 映射 | 全部落 §8.2 与 §8.3；新增 `app/services/practice_budget.py`（新文件，零热点冲突） |
+
+### 8.3 契约样例（v2 补充）
+
+`GET /practice/sessions/{id}` 的 `current`（无答案白名单）：
+
+```json
+{"session_id":"ps_a1b2c3d4e5f6","kind":"collocation","status":"active","total":5,
+ "answered_count":1,"correct_count":1,
+ "current":{"item_id":"pi_x1","kind":"collocation",
+   "prompt":{"stem":"Choose the natural collocation: ___ a decision",
+             "options":[{"key":"A","text":"make"},{"key":"B","text":"do"},{"key":"C","text":"take"},{"key":"D","text":"give"}]}},
+ "next":null}
+```
+
+`POST /sessions/{id}/answers`（`Idempotency-Key` 可选）：
+
+```json
+{"attempt_id":42,"item_id":"pi_x1","correct":true,"score":1.0,"method":"rule","fallback":false,
+ "feedback":["make a decision 是固定搭配"],
+ "answer":{"key":"B","reference":null,"must_use":null},
+ "explanation":"decision 常与 make 搭配",
+ "evidence":{"start_char":18,"end_char":52,"quote":"..."},
+ "wordbook_hint":{"term":"make a decision","item_type":"phrase","knowledge_type":"collocation","source_video_id":"v_xxx","source_title":"...","context":"..."},
+ "next":{"item_id":"pi_x2","kind":"collocation","prompt":{"stem":"...","options":[{"key":"A","text":"..."}]}},
+ "session":{"answered_count":1,"total":5,"correct_count":1,"status":"active"},
+ "completed":false,"idempotent":false}
+```
+
+`evidence.start_char/end_char` 为 **UTF-16 code unit 偏移**，与 JS `passage.slice(start, end) === quote` 一致；`next.kind` 指明下一题类型（mixed 时用于切换题卡模板）。`kind↔knowledge_type` 映射：`collocation→collocation`、`sentence→pattern`、`reading→expression`。
+
+### 8.4 测试增补（v2）
+
+新增用例：AI 月度熔断与用户日上限 30 次、AI 并发信号量 ≤4、外呼期间无未提交写事务、并发同题提交只留 1 条 attempt（`IntegrityError` 分支）、`wordbook_hint` 透传与 `kind→knowledge_type` 映射、入口文案、 `/practice/meta` 503 时前端隐藏入口不报错、UTF-16 证据偏移校验、样式首屏 0 增量断言。
+
+### 8.5 待决问题拍板（①–⑥ 全部关闭）
+
+① 规则评分 **P0**、AI 点评 **P1 且默认关**（用户日上限 30、全局月度熔断 ¥300、tokens/成本记录、信号量 ≤4、6s 超时）；② 题库以 `word_details.patterns` 派生 + 抽检、阅读题 AI 草稿 **100% 人工复核**才 `published`、补来源口径（视频+原句+时间戳、可回听）；③ 分两批 E1 选择题卡与 E2 仿写+结果，仿写同批开发但 AI 默认关；④ 首版**不回写 SRS**，结果落库并埋点供 #25；⑤ 阅读题入口列 P1 随 EXP-04；⑥ 本期不做 uni-app，H5 主入口可达。
