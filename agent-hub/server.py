@@ -291,10 +291,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     return
                 now = datetime.now().strftime("%Y-%m-%d %H:%M")
                 verb = {"accept": "验收通过", "reject": "打回返工", "note": "批注"}[action]
+                target = "boss" if ag.get("report_to") == "boss" else "lead"
+                approver = "老板大虎虎" if target == "boss" else "老大猫头鹰"
                 logs = ag.setdefault("logs", [])
-                logs.append(f"{now} 老板大虎虎{verb}" + (f"：{message}" if message else ""))
+                logs.append(f"{now} {approver}{verb}" + (f"：{message}" if message else ""))
                 ag["review"] = {
-                    "by": "大虎虎",
+                    "by": approver,
+                    "report_to": target,
                     "action": action,
                     "at": datetime.now().isoformat(timespec="seconds"),
                     "message": message,
@@ -302,14 +305,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if action == "accept":
                     ag["reporting"] = False
                     ag["status"] = "done"
+                    ag["report_to"] = ""
                     ag["finished_at"] = ag.get("finished_at") or datetime.now().isoformat(timespec="seconds")
-                    logs.append(f"{now} 验收完成，离开老板工位回到座位")
+                    logs.append(f"{now} 验收完成，离开汇报工位回到座位")
                 elif action == "reject":
                     ag["last_report"] = ag.get("report_msg", "")
                     ag["report_msg"] = ""
                     ag["reporting"] = False
+                    ag["report_to"] = ""
                     ag["status"] = "running"
-                    logs.append(f"{now} 返回工位继续处理：" + (message or "按老板意见返工"))
+                    logs.append(f"{now} 返回工位继续处理：" + (message or "按验收意见返工"))
                 save_registry(reg)
             self._send(200, json.dumps({
                 "ok": True, "agent": ag.get("name"), "action": action,

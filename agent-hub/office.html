@@ -47,7 +47,7 @@
   .status.idle{background:#ede9fe;color:#6d28d9}
   .status.reporting{background:#dbeafe;color:#1d4ed8}
   .sprite{width:66px;height:86px;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.15))}
-  .boss-tiger{width:96px;height:120px;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.2))}
+  .boss-tiger{width:152px;height:152px;filter:drop-shadow(3px 5px 0 rgba(0,0,0,.22))}
   .tiger-badge{background:#fff7ed;border:2px solid #c2410c;color:#9a3412;font-weight:800;border-radius:8px;padding:1px 8px;font-size:12px}
   .station.working .sprite{animation:typeBob .9s ease-in-out infinite alternate}
   .station.resting .sprite{opacity:.72}
@@ -147,6 +147,12 @@
   .report-desk{margin:0 20px 14px;background:rgba(255,255,255,.93);border:3px solid #8a5a2b;border-radius:14px;padding:10px 14px;box-shadow:0 6px 0 #7a4e22}
   .report-desk .rd-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;color:#3b2a14;font-size:13px;margin-bottom:8px;flex-wrap:wrap}
   .report-desk .rd-empty{font-size:12px;color:#6b5233;padding:4px 0}
+  .rd-block{padding:6px 0}.rd-block + .rd-block{border-top:2px dashed #d6c3a1;margin-top:8px;padding-top:12px}
+  .rd-block.lead .report-card{background:#f0f9ff;border-color:#7dd3fc}
+  .rd-block.lead .report-card .rc-msg{border-left-color:#0284c7}
+  .reporters.lead-reporters{min-height:32px;margin-top:2px}
+  .reporter.mini .speech{font-size:10px;max-width:155px;margin-bottom:18px;padding:3px 6px}
+  .reporter.mini .sprite{width:32px;height:42px}
   .report-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
   .report-card{background:#fffbeb;border:2px solid #fbbf24;border-radius:12px;padding:10px 12px}
   .report-card .rc-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -183,7 +189,7 @@
   <section class="office">
     <div class="wall">
       <div class="win"></div>
-      <div class="sign">LINGUA · 大虎虎工作室 · 汇报请到老板工位 · 摸鱼请低调</div>
+      <div class="sign">LINGUA · 大虎虎工作室 · 版本/方案找老板 · 日常找老大 · 摸鱼请低调</div>
       <div style="display:flex;align-items:center;gap:12px">
         <div class="clock" id="wallClock">--:--</div>
         <div class="plant" onclick="openDecor('plant')" title="看看绿植角">🪴🌿</div>
@@ -198,15 +204,16 @@
         <div id="bossSprite" style="margin-top:-6px"></div>
       </div>
       <div class="center-lead">
-        <div class="boss-bubble">活干完了？来我工位汇报！</div>
+        <div class="boss-bubble">版本上线 / 版本方案，才来找我汇报！</div>
         <div id="reporters" class="reporters"></div>
       </div>
       <div class="boss-desk">
         <div class="desk" style="max-width:230px">
-          <div class="monitor">🦉 老大 · 猫头鹰 · 调度中</div>
-          <div class="plate">LEAD · 派单 / 验收</div>
+          <div class="monitor">🦉 老大 · 猫头鹰 · 日常验收</div>
+          <div class="plate">LEAD · 派单 / 日常验收</div>
         </div>
         <div id="leadSprite" style="margin-top:-6px"></div>
+        <div id="leadReporters" class="reporters lead-reporters"></div>
       </div>
     </div>
     <div id="reportDesk" class="report-desk"></div>
@@ -283,11 +290,12 @@
     </div>
   </section>
   <div class="legend">
-    <span><b>状态</b>：工作中（黄圈点头敲键盘）· 汇报中（蓝圈跑到老板工位）· 摸鱼（紫圈，轮播趣味文案）· 暂停（趴桌休息）</span>
+    <span><b>状态</b>：工作中（黄圈点头敲键盘）· 汇报中（蓝圈跑到对应验收工位）· 摸鱼（紫圈，轮播趣味文案）· 暂停（趴桌休息）</span>
+    <span><b>汇报分级</b>：新版本上线 / 版本方案 → 大虎虎；其他所有任务 → 老大猫头鹰；两边都可在审批台看完整汇报并验收/打回/批注</span>
     <span><b>设施</b>：饮水机 · 茶水角 · 绿植角 · 洗手间 · 摸鱼公告栏（点一下有彩蛋）</span>
     <span><b>工区</b>：同一岗位的 Agent 坐在一起，各自的配色（色相偏转）与配饰（🎧 👓 🧢 🎀 🧣 🥽 🎩）不同</span>
     <span><b>形象</b>：老板=大老虎 · 老大=猫头鹰 · 工程师：狐狸/小熊/柴犬/猫咪/青蛙/企鹅/兔子</span>
-    <span><b>规则</b>：每个工程师完成后要到老板工位汇报，老板/老大验收后回工位；点任意工位小人或工区标题看运行日志</span>
+    <span><b>规则</b>：工程师完成后按汇报分级跑到对应工位，验收后回座位；点任意工位小人或工区标题看运行日志</span>
   </div>
 </main>
 <script>
@@ -430,47 +438,75 @@ function leadOwl(){
 }
 
 function bossTiger(){
-  return `<svg class="sprite boss-tiger" viewBox="0 0 48 60" xmlns="http://www.w3.org/2000/svg">
-    <path d="M39 46 q10 3 6 12" fill="none" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/>
-    <path d="M42 50 l4 1 M43 55 l4 0" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
-    <rect x="15" y="46" width="7" height="11" rx="3" fill="#ea580c"/>
-    <rect x="26" y="46" width="7" height="11" rx="3" fill="#ea580c"/>
-    <rect x="13" y="55" width="10" height="4" rx="2" fill="#7c2d12"/>
-    <rect x="25" y="55" width="10" height="4" rx="2" fill="#7c2d12"/>
-    <rect x="12" y="30" width="24" height="20" rx="8" fill="#fb923c"/>
-    <ellipse cx="24" cy="41" rx="7" ry="8" fill="#fffbeb"/>
-    <rect x="12" y="34" width="5" height="2" fill="#1f2937"/>
-    <rect x="12" y="39" width="5" height="2" fill="#1f2937"/>
-    <rect x="31" y="34" width="5" height="2" fill="#1f2937"/>
-    <rect x="31" y="39" width="5" height="2" fill="#1f2937"/>
-    <rect x="7" y="32" width="6" height="12" rx="3" fill="#fb923c"/>
-    <rect x="35" y="32" width="6" height="12" rx="3" fill="#fb923c"/>
-    <circle cx="9.5" cy="45" r="3" fill="#fff7ed"/>
-    <circle cx="38.5" cy="45" r="3" fill="#fff7ed"/>
-    <path d="M24 31 l-3 3 l3 10 l3 -10z" fill="#dc2626"/>
-    <circle cx="9.5" cy="9" r="5.5" fill="#fb923c"/><circle cx="9.5" cy="9" r="2.6" fill="#fecaca"/>
-    <circle cx="38.5" cy="9" r="5.5" fill="#fb923c"/><circle cx="38.5" cy="9" r="2.6" fill="#fecaca"/>
-    <rect x="7" y="4" width="34" height="28" rx="14" fill="#fb923c"/>
-    <rect x="19" y="8" width="10" height="2" fill="#1f2937"/>
-    <rect x="21" y="11" width="6" height="2" fill="#1f2937"/>
-    <rect x="19" y="14" width="10" height="2" fill="#1f2937"/>
-    <rect x="7" y="13" width="4" height="2" fill="#1f2937"/>
-    <rect x="8" y="18" width="4" height="2" fill="#1f2937"/>
-    <rect x="37" y="13" width="4" height="2" fill="#1f2937"/>
-    <rect x="36" y="18" width="4" height="2" fill="#1f2937"/>
-    <circle cx="17" cy="19" r="3.4" fill="#fff"/><circle cx="31" cy="19" r="3.4" fill="#fff"/>
-    <circle cx="17.8" cy="19.4" r="1.7" fill="#111827"/><circle cx="30.2" cy="19.4" r="1.7" fill="#111827"/>
-    <circle cx="16.6" cy="18.2" r="0.6" fill="#fff"/><circle cx="29" cy="18.2" r="0.6" fill="#fff"/>
-    <ellipse cx="24" cy="27" rx="10" ry="6.4" fill="#fffbeb"/>
-    <path d="M21 24.5 h6 l-3 3 z" fill="#f472b6" stroke="#7f1d1d" stroke-width="0.6"/>
-    <path d="M24 27.5 v1.8 M24 29.3 q-3 2 -5 0 M24 29.3 q3 2 5 0" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-linecap="round"/>
-    <path d="M14 26 l-6 -2 M14 28 l-6 0 M14 30 l-5 2 M34 26 l6 -2 M34 28 l6 0 M34 30 l5 2" stroke="#1f2937" stroke-width="0.9" fill="none" stroke-linecap="round"/>
-    <path d="M17 5 l0 -5 l4 3 l3 -5 l3 5 l4 -3 l0 5 z" fill="#fbbf24" stroke="#b45309" stroke-width="0.8"/>
-    <circle cx="24" cy="2" r="1.4" fill="#ef4444"/>
+  // 大虎虎：高背老板椅上的霸气坐姿（翘腿、墨镜、王冠、金链、披风、甩尾）
+  return `<svg class="sprite boss-tiger" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <!-- 霸气金光 -->
+    <circle cx="48" cy="40" r="34" fill="none" stroke="#fbbf24" stroke-width="2.4" opacity=".65"/>
+    <path d="M48 2 v5 M12 22 l4 3 M84 22 l-4 3 M6 46 h5 M90 46 h-5" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+    <!-- 老板椅：高背 / 头枕 / 气压杆 / 五星脚轮 -->
+    <path d="M22 20 Q22 8 32 8 H64 Q74 8 74 20 V64 H22 Z" fill="#4a2511" stroke="#fbbf24" stroke-width="2.4"/>
+    <path d="M27 22 Q27 15 33 15 H63 Q69 15 69 22 V60 H27 Z" fill="#6b3418"/>
+    <rect x="34" y="9" width="28" height="10" rx="4" fill="#3b1d0d" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="48" y="17" text-anchor="middle" font-size="7" font-weight="bold" fill="#fbbf24" font-family="sans-serif">BOSS</text>
+    <rect x="45" y="72" width="6" height="12" fill="#334155"/>
+    <path d="M48 83 L27 90 M48 83 L69 90 M48 83 L38 92 M48 83 L58 92" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="27" cy="91" r="3" fill="#0f172a"/><circle cx="69" cy="91" r="3" fill="#0f172a"/>
+    <circle cx="38" cy="93" r="2.6" fill="#0f172a"/><circle cx="58" cy="93" r="2.6" fill="#0f172a"/>
+    <!-- 王者披风 -->
+    <path d="M32 40 Q10 44 11 74 L24 67 Q24 53 32 48 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+    <path d="M64 40 Q86 44 85 74 L72 67 Q72 53 64 48 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+    <!-- 粗尾巴甩出 -->
+    <path d="M64 62 Q87 60 85 38 Q84 30 78 31" fill="none" stroke="#fb923c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M84 46 l3 -1 M83 38 l3 0" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- 椅面 + 扶手 -->
+    <rect x="19" y="60" width="58" height="11" rx="5" fill="#3b1d0d" stroke="#fbbf24" stroke-width="1.8"/>
+    <rect x="12" y="54" width="16" height="7" rx="3" fill="#4a2511" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="68" y="54" width="16" height="7" rx="3" fill="#4a2511" stroke="#fbbf24" stroke-width="1.5"/>
+    <rect x="14" y="61" width="5" height="16" fill="#3b1d0d"/><rect x="77" y="61" width="5" height="16" fill="#3b1d0d"/>
+    <!-- 翘二郎腿 -->
+    <rect x="31" y="62" width="14" height="17" rx="6" fill="#ea580c"/>
+    <ellipse cx="39" cy="79" rx="10" ry="4.6" fill="#ea580c" stroke="#9a3412" stroke-width="1"/>
+    <ellipse cx="43" cy="80" rx="4" ry="2.6" fill="#fff7ed"/>
+    <path d="M52 62 Q68 62 65 71 L49 73 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1"/>
+    <ellipse cx="56" cy="72" rx="8.5" ry="4" fill="#fb923c" stroke="#9a3412" stroke-width="1"/>
+    <ellipse cx="51" cy="73" rx="3.5" ry="2.3" fill="#fff7ed"/>
+    <!-- 躯干 / 白肚皮 / 条纹 / 金链 -->
+    <rect x="30" y="37" width="36" height="28" rx="12" fill="#fb923c"/>
+    <ellipse cx="48" cy="54" rx="11.5" ry="11" fill="#fffbeb"/>
+    <rect x="31" y="42" width="6" height="2.5" fill="#1f2937"/><rect x="59" y="42" width="6" height="2.5" fill="#1f2937"/>
+    <rect x="31" y="49" width="5" height="2.5" fill="#1f2937"/><rect x="60" y="49" width="5" height="2.5" fill="#1f2937"/>
+    <path d="M38 41 Q48 49 58 41" fill="none" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="48" cy="47" r="3.2" fill="#fde047" stroke="#b45309" stroke-width="1"/>
+    <!-- 手臂搭扶手 -->
+    <path d="M32 44 Q19 47 18 55" fill="none" stroke="#fb923c" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="18" cy="56" r="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1"/>
+    <path d="M64 44 Q77 47 78 55" fill="none" stroke="#fb923c" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="78" cy="56" r="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1"/>
+    <rect x="81" y="46" width="7" height="9" rx="2" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+    <path d="M82 46 h5" stroke="#fffbeb" stroke-width="1.5"/>
+    <!-- 虎头 / 王字 / 墨镜 / 自信笑 / 胡须 -->
+    <circle cx="30" cy="19" r="6.5" fill="#fb923c"/><circle cx="30" cy="19" r="3.2" fill="#fecaca"/>
+    <circle cx="66" cy="19" r="6.5" fill="#fb923c"/><circle cx="66" cy="19" r="3.2" fill="#fecaca"/>
+    <rect x="26" y="16" width="44" height="30" rx="15" fill="#fb923c" stroke="#c2410c" stroke-width="1.2"/>
+    <rect x="44" y="20" width="8" height="2" fill="#1f2937"/><rect x="46" y="23" width="4" height="2" fill="#1f2937"/><rect x="44" y="26" width="8" height="2" fill="#1f2937"/>
+    <rect x="27" y="22" width="5" height="2" fill="#1f2937"/><rect x="64" y="22" width="5" height="2" fill="#1f2937"/>
+    <path d="M30 28 h15 v7 q-7.5 3 -15 0 z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.3"/>
+    <path d="M51 28 h15 v7 q-7.5 3 -15 0 z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.3"/>
+    <rect x="45" y="29" width="6" height="2" fill="#fbbf24"/>
+    <path d="M33 30 l4 4 M54 30 l4 4" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="48" cy="39" rx="10" ry="5.5" fill="#fffbeb"/>
+    <path d="M45 36 h6 l-3 3 z" fill="#f472b6" stroke="#7f1d1d" stroke-width=".6"/>
+    <path d="M48 39 v2 M48 41 q-4 3 -7 0 M48 41 q4 3 7 0" fill="none" stroke="#7f1d1d" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M36 38 l-7 -2 M36 40 l-7 0 M60 38 l7 -2 M60 40 l7 0" stroke="#1f2937" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <!-- 金色皇冠 -->
+    <path d="M37 16 l0 -8 l5 4 l6 -8 l6 8 l5 -4 l0 8 z" fill="#fbbf24" stroke="#b45309" stroke-width="1.2"/>
+    <circle cx="48" cy="7" r="2" fill="#ef4444"/>
   </svg>`;
 }
 
-const STATUS = { running:"工作中", done:"摸鱼", paused:"暂停", idle:"摸鱼", reporting:"去老板工位汇报" };
+const STATUS = { running:"工作中", done:"摸鱼", paused:"暂停", idle:"摸鱼", reporting:"去汇报" };
+function isReporting(a){ return a && (a.reporting === true || a.status === "reporting"); }
+function reportTarget(a){ return a && a.report_to === "boss" ? "boss" : "lead"; }
 const FISH_QUOTES = [
   "中午吃什么？🍜", "元旦节去哪里玩？🎆", "再刷五分钟就开工～",
   "这杯咖啡能续命吗 ☕", "饮水机排队了吗 🚰", "刷会儿招聘网站…遣遣闷",
@@ -504,8 +540,9 @@ function effRank(a){ return a.reporting === true ? "reporting" : (a.status || "i
 function render(){
   const allAg = STATE.agents || [];
   const nRun = allAg.filter(a => a.status === "running" && a.reporting !== true).length;
-  const nRep = allAg.filter(a => a.reporting === true || a.status === "reporting").length;
-  document.getElementById("updated").textContent = "更新于 " + STATE.updated_at + " · 在岗 " + nRun + " 人 · 来汇报 " + nRep + " 人";
+  const nBoss = allAg.filter(a => isReporting(a) && reportTarget(a) === "boss").length;
+  const nLead = allAg.filter(a => isReporting(a) && reportTarget(a) === "lead").length;
+  document.getElementById("updated").textContent = "更新于 " + STATE.updated_at + " · 在岗 " + nRun + " 人 · 老板汇报 " + nBoss + " · 老大汇报 " + nLead;
   document.getElementById("bossSprite").innerHTML = bossTiger();
   document.getElementById("leadSprite").innerHTML = leadOwl();
 
@@ -521,7 +558,7 @@ function render(){
       const rawSt = (a.reporting === true || a.status === "reporting") ? "reporting" : (a.status || "idle");
       const stt = (rawSt === "done" || rawSt === "idle") ? "idle" : rawSt;
       const isFish = stt === "idle";
-      const label = stt === "running" ? "typing…" : stt === "reporting" ? "→ 老板工位" : stt === "paused" ? "zzz…" : "摸鱼 🐟";
+      const label = stt === "running" ? "typing…" : stt === "reporting" ? (reportTarget(a) === "boss" ? "→ 大虎虎" : "→ 猫头鹰") : stt === "paused" ? "zzz…" : "摸鱼 🐟";
       return `<div class="seat ${stt}" onclick="openAgent('${a.id}')" title="${esc(a.name)} · ${esc(a.summary || "")}（点击看日志）">
         ${look.acc ? `<span class="acc" title="配饰">${look.acc}</span>` : ""}
         <span class="dotx ${stt}"></span>
@@ -559,18 +596,17 @@ function render(){
   floor.appendChild(lounge);
   if (MODAL.role && document.getElementById("modalMask").classList.contains("open")) drawModal();
 
+  const rs = (STATE.agents || []).filter(isReporting);
+  const bossRs = rs.filter(a => reportTarget(a) === "boss");
+  const leadRs = rs.filter(a => reportTarget(a) === "lead");
   const reporters = document.getElementById("reporters");
-  const rs = (STATE.agents || []).filter(a => a.reporting === true || a.status === "reporting");
-  if (!rs.length){
-    reporters.innerHTML = `<div style="color:#5b3a12;font-size:12px;background:rgba(255,255,255,.55);padding:4px 10px;border-radius:8px">老板工位暂时安静，没人来汇报～</div>`;
-  } else {
-    reporters.innerHTML = rs.map(a => `<div class="reporter" onclick="openAgent('${a.id}')" title="点击查看 ${esc(a.name)} 的运行日志">
-        <div class="speech"><b>${esc(a.name)}</b>：${esc(a.report_msg || ("老板，#" + (a.tasks||[]).join("、") + " 已交付，请过目！"))}</div>
-        ${sprite(a.role)}
-      </div>`).join("");
-  }
+  reporters.innerHTML = bossRs.length ? bossRs.map(a => reporterHtml(a, false)).join("")
+    : `<div style="color:#5b3a12;font-size:12px;background:rgba(255,255,255,.55);padding:4px 10px;border-radius:8px">老板工位暂时安静 · 版本上线 / 方案才来找我</div>`;
+  const leadReporters = document.getElementById("leadReporters");
+  if (leadReporters) leadReporters.innerHTML = leadRs.length ? leadRs.map(a => reporterHtml(a, true)).join("")
+    : `<div style="color:#5b3a12;font-size:11px;background:rgba(255,255,255,.55);padding:3px 8px;border-radius:8px">日常交付直接找老大验收</div>`;
   updateFishPanel();
-  renderReportDesk(rs);
+  renderReportDesk(bossRs, leadRs);
 }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
 
@@ -608,39 +644,46 @@ async function submitReview(id, action, btn){
     if (btn) btn.disabled = false;
   }
 }
-function renderReportDesk(rs){
+function reporterHtml(a, mini){
+  return `<div class="reporter${mini ? " mini" : ""}" onclick="openAgent('${a.id}')" title="点击查看 ${esc(a.name)} 的运行日志">
+    <div class="speech"><b>${esc(a.name)}</b>：${esc(a.report_msg || ("#" + (a.tasks||[]).join("、") + " 已交付，请过目！"))}</div>
+    ${sprite(a.role)}
+  </div>`;
+}
+function reportCard(a){
+  const rt = ratingOf(a.name);
+  const tids = a.tasks || [];
+  const tLine = tids.length
+    ? tids.map(id => { const t = taskOf(id); return "#" + id + (t ? " " + t.title : ""); }).join(" · ")
+    : "无关联任务";
+  const logs = (a.logs || []).slice(-4);
+  return `<div class="report-card">
+    <div class="rc-top">
+      <span class="rc-sprite">${sprite(a.role)}</span>
+      <div><div class="rc-name">${esc(a.name)} <span style="font-size:10px;color:#1d4ed8">· 来汇报</span></div>
+      <div class="rc-role">${esc(a.role)} · ${ANIMAL[a.role] || ""}</div></div>
+      ${rt ? `<span class="m-score">五方 ${rt.avg}</span>` : ""}
+    </div>
+    <div class="rc-msg">${esc(a.report_msg || ("#" + tids.join("、") + " 已交付，请过目！"))}</div>
+    ${a.summary ? `<div class="rc-sum">${esc(a.summary)}</div>` : ""}
+    <div class="rc-meta">📌 关联任务：${esc(tLine)}</div>
+    ${logs.length ? `<div class="rc-logs">${logs.map(l => "· " + esc(l)).join("<br>")}</div>` : ""}
+    ${reviewControls(a)}
+    ${a.review ? `<div class="rc-review">最近审批：${esc(a.review.by)} ${esc(a.review.action)} · ${esc(a.review.at)} ${esc(a.review.message || "")}</div>` : ""}
+  </div>`;
+}
+function renderReportDesk(bossRs, leadRs){
   const desk = document.getElementById("reportDesk");
   if (!desk) return;
-  if (!rs.length){
-    desk.innerHTML = `<div class="rd-head"><span>📥 老板汇报审批台</span><span style="font-size:11px;font-weight:400;color:#6b5233">暂无待审批汇报，全员在岗或摸鱼中</span></div>`;
-    return;
-  }
-  const cards = rs.map(a => {
-    const rt = ratingOf(a.name);
-    const tids = a.tasks || [];
-    const tLine = tids.length
-      ? tids.map(id => { const t = taskOf(id); return "#" + id + (t ? " " + t.title : ""); }).join(" · ")
-      : "无关联任务";
-    const logs = (a.logs || []).slice(-4);
-    return `<div class="report-card">
-      <div class="rc-top">
-        <span class="rc-sprite">${sprite(a.role)}</span>
-        <div><div class="rc-name">${esc(a.name)} <span style="font-size:10px;color:#1d4ed8">· 来汇报</span></div>
-        <div class="rc-role">${esc(a.role)} · ${ANIMAL[a.role] || ""}</div></div>
-        ${rt ? `<span class="m-score">五方 ${rt.avg}</span>` : ""}
-      </div>
-      <div class="rc-msg">${esc(a.report_msg || ("老板，#" + tids.join("、") + " 已交付，请过目！"))}</div>
-      ${a.summary ? `<div class="rc-sum">${esc(a.summary)}</div>` : ""}
-      <div class="rc-meta">📌 关联任务：${esc(tLine)}</div>
-      ${logs.length ? `<div class="rc-logs">${logs.map(l => "· " + esc(l)).join("<br>")}</div>` : ""}
-      ${reviewControls(a)}
-      ${a.review ? `<div class="rc-review">最近审批：${esc(a.review.action)} · ${esc(a.review.at)} ${esc(a.review.message || "")}</div>` : ""}
-    </div>`;
-  }).join("");
-  desk.innerHTML = `<div class="rd-head">
-      <span>📥 老板汇报审批台 <span style="color:#b45309">· ${rs.length} 条待您决策</span></span>
-      <span style="font-size:11px;font-weight:400;color:#6b5233">看完整汇报后可直接验收通过 / 打回返工 / 批注，结果同步到指挥中心</span>
-    </div><div class="report-cards">${cards}</div>`;
+  const block = (kind, title, sub, rs, empty) => `<div class="rd-block ${kind}">
+    <div class="rd-head"><span>${title}</span><span style="font-size:11px;font-weight:400;color:#6b5233">${sub}</span></div>
+    ${rs.length ? `<div class="report-cards">${rs.map(reportCard).join("")}</div>` : `<div class="rd-empty">${empty}</div>`}
+  </div>`;
+  desk.innerHTML =
+    block("boss", "📥 老板大虎虎 · 版本/上线审批台", `${bossRs.length} 条待老板决策 · 仅新版本上线 / 版本方案`, bossRs,
+      "暂无版本级汇报 · 只有新版本上线或版本方案才来大虎虎工位")
+    + block("lead", "🦉 老大猫头鹰 · 日常验收台", `${leadRs.length} 条待老大验收 · 其余全部任务`, leadRs,
+      "暂无待老大验收的日常汇报");
 }
 
 let STATE = { agents: [], updated_at: "-" };
@@ -695,7 +738,7 @@ function drawModal(){
     </div>`;
   if (ag.reporting === true || ag.status === "reporting"){
     html += `<div class="m-sec" style="background:#fffbeb;color:#3b2a14;border-radius:10px;padding:10px 12px">
-      <h3 style="color:#b45309">📥 老板审批 · ${esc(ag.name)} 的汇报</h3>
+      <h3 style="color:#b45309">📥 ${reportTarget(ag) === "boss" ? "老板大虎虎" : "老大猫头鹰"}审批 · ${esc(ag.name)} 的汇报</h3>
       <div style="font-size:13px;font-weight:700;line-height:1.45">${esc(ag.report_msg || ("老板，#" + (ag.tasks || []).join("、") + " 已交付，请过目！"))}</div>
       ${reviewControls(ag)}
     </div>`;
